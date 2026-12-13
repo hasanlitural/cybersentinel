@@ -1,0 +1,617 @@
+"""Bounded, offline file readers for the desktop. No data-driven code loading."""
+
+from __future__ import annotations
+
+import csv
+import io
+import json
+import os
+import re
+import stat
+from collections.abc import Iterator
+from contextlib import contextmanager
+from datetime import UTC, datetime
+from ipaddress import ip_address
+from pathlib import Path
+from typing import Any, TextIO
+
+Event = dict[str, Any]
+MAX_RECORD = 65536
+MAX_DOCUMENT = 8 * 1024 * 1024
+_MONTHS = [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sep",
+    "Oct",
+    "Nov",
+    "Dec",
+]
+_FIELDS = [
+    "time",
+    "original_time",
+    "host",
+    "user",
+    "ip",
+    "dst",
+    "port",
+    "dport",
+    "protocol",
+    "category",
+    "action",
+    "outcome",
+    "severity",
+    "process",
+    "event_id",
+    "status",
+    "bytes",
+    "method",
+    "uri",
+    "user_agent",
+    "query",
+    "error",
+]
+_ISO = r"\d{4}-\d\d-\d\d[T ]\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|[+-]\d\d:?\d\d)?"
+_SYSLOG = re.compile(
+    rf"^(?:<\d{{1,3}}>)?(?P<stamp>[A-Za-z]{{3}} +\d{{1,2}} \d\d:\d\d:\d\d|{_ISO})"
+    r" +(?P<host>\S+) +(?P<process>[^: \[]+)(?:\[(?P<pid>\d+)\])?: *(?P<message>.*)"
+)
+_SIMPLE = re.compile(rf"^({_ISO})\s+(\S+)\s+(\S+)\s+(\S+)")
+_OUTCOMES = {
+    "failed": "failure",
+    "failure": "failure",
+    "success": "success",
+    "successful": "success",
+}
+_ACCESS = re.compile(
+    r"^(?P<ip>\S+) \S+ (?P<user>\S+) \[(?P<stamp>[^\]]+)\] "
+    r'"(?P<method>\S+) (?P<uri>\S+) (?P<protocol>[^"]+)" '
+    r'(?P<status>\d{3}) (?P<bytes>\d+|-)(?: "[^"]*" "(?P<user_agent>[^"]*)")?'
+)
+_SSH = re.compile(
+    r"^(?P<result>Failed|Accepted) (?P<auth_method>\S+) for (?:invalid user )?"
+    r"(?P<user>\S+) from (?P<ip>\S+)(?: port (?P<port>\d+))?"
+)
+
+
+def _timestamp(stamp: str, event: Event) -> str:
+    # Avoid platform-specific English month handling in strptime.
+    if stamp[:3] in _MONTHS:
+        month, day, clock = stamp.split()
+        year = datetime.now(UTC).year
+        event["inferred_year"] = year
+        stamp = f"{year}-{_MONTHS.index(month) + 1:02}-{int(day):02}T{clock}"
+    elif re.match(r"\d\d/[A-Za-z]{3}/", stamp):
+        day, month, rest = stamp.split("/", 2)
+        year_str, clock = rest.split(":", 1)
+        stamp = (
+            f"{year_str}-{_MONTHS.index(month) + 1:02}-{day}T{clock.replace(' ', '')}"
+        )
+    elif re.match(r"\d{4}/", stamp):
+        stamp = stamp.replace("/", "-")
+    if not re.fullmatch(_ISO, stamp):
+        raise ValueError("Expected a full timestamp")
+    dt = datetime.fromisoformat(stamp)
+    if dt.tzinfo is None:
+        event["assumed_zone"] = "UTC"
+        dt = dt.replace(tzinfo=UTC)
+    return dt.astimezone(UTC).isoformat(timespec="microseconds")
+
+
+def _event(raw: str, parser: str, **fields: Any) -> Event:
+    event: Event = dict.fromkeys(_FIELDS)
+    event.update(raw=raw, parser=parser, message=raw)
+    event.update(fields)
+    errors = []
+    stamp = event["original_time"]
+    if stamp:
+        try:
+            event["time"] = _timestamp(stamp, event)
+        except (ValueError, OverflowError):
+            errors.append("Invalid timestamp")
+    for name in ("ip", "dst"):
+        address = event[name]
+        if address in ("-", ""):
+            event[name] = None
+        elif address:
+            try:
+                if "%" in address:
+                    raise ValueError("Zone identifiers unsupported")
+                event[name] = str(ip_address(address))
+            except ValueError:
+                errors.append(f"Invalid {name}")
+                event[name] = None
+    for name, limit in (
+        ("port", 65535),
+        ("dport", 65535),
+        ("status", 999),
+        ("bytes", 2**63 - 1),
+    ):
+        value = event[name]
+        if value in (None, "", "-"):
+            event[name] = None
+        elif len(value) <= 19 and value.isdecimal() and int(value) <= limit:
+            event[name] = int(value)
+        else:
+            errors.append(f"Invalid {name}")
+            event[name] = None
+    if errors:
+        event["error"] = "; ".join(errors)
+    return event
+
+
+def _web(line: str) -> Event | None:
+    access = _ACCESS.match(line)
+    if access:
+        fields = access.groupdict()
+        if fields["user"] == "-":
+            fields["user"] = None
+        return _event(
+            line,
+            "apache",
+            original_time=fields.pop("stamp"),
+            category="web",
+            action=fields["method"],
+            **fields,
+        )
+    nginx = re.match(r"^(\d{4}/\d\d/\d\d \d\d:\d\d:\d\d) \[(\w+)\]", line)
+    apache = re.match(
+        r"^\[\w{3} (\w{3}) +(\d{1,2}) ([\d:.]+) (\d{4})\] \[(?:\w+:)?(\w+)\]", line
+    )
+    if nginx:
+        stamp, level = nginx.groups()
+    elif apache:
+        month, day, clock, year, level = apache.groups()
+        stamp = f"{int(day):02}/{month}/{year}:{clock}"
+    else:
+        return None
+    client = re.search(r"\bclient:? ([^,\] ]+)", line)
+    address = client[1] if client else None
+    if address and address.count(":") == 1:
+        address = address.partition(":")[0]
+    event = _event(
+        line,
+        "web_error",
+        category="web",
+        severity=level,
+        original_time=stamp,
+        ip=address,
+    )
+    if apache:
+        event["original_time"] = line[1 : line.index("]")]
+    return event
+
+
+def _firewall(message: str) -> Event | None:
+    if "SRC=" not in message or "DST=" not in message:
+        return None
+    values = dict(re.findall(r"\b(SRC|DST|PROTO|SPT|DPT|LEN)=(\S+)", message))
+    if not {"SRC", "DST"} <= values.keys():
+        return None
+    action = re.search(r"\b(ACCEPT|DROP|REJECT|BLOCK|ALLOW|DENY)\b", message)
+    return {
+        "category": "firewall",
+        "action": action[1] if action else None,
+        "ip": values["SRC"],
+        "dst": values["DST"],
+        "protocol": values.get("PROTO"),
+        "port": values.get("SPT"),
+        "dport": values.get("DPT"),
+        "bytes": values.get("LEN"),
+    }
+
+
+def _dns(message: str) -> Event | None:
+    query = re.search(r"\bquery\[(\w+)\] (\S+) from (\S+)", message)
+    if query:
+        kind, domain, client = query.groups()
+    else:
+        bind = re.search(
+            r"\bclient (?:@\S+ )?([^# ]+)#\d+ (?:\([^)]*\): )?query: (\S+) IN (\w+)",
+            message,
+        )
+        if not bind:
+            return None
+        client, domain, kind = bind.groups()
+    return {
+        "category": "dns",
+        "action": "query",
+        "query": domain,
+        "query_type": kind,
+        "ip": client,
+    }
+
+
+def _auth(message: str) -> Event | None:
+    login = _SSH.match(message)
+    if login:
+        fields = login.groupdict()
+        result = fields.pop("result")
+        return dict(
+            category="auth",
+            action="login",
+            outcome="success" if result == "Accepted" else "failure",
+            **fields,
+        )
+    invalid = re.match(r"^Invalid user (\S+) from (\S+)", message)
+    if invalid:
+        return {
+            "category": "auth",
+            "action": "invalid user",
+            "user": invalid[1],
+            "ip": invalid[2],
+        }
+    session = re.search(r"\bsession (opened|closed) for user ([^ (]+)", message)
+    if session:
+        return {
+            "category": "auth",
+            "action": f"session {session[1]}",
+            "user": session[2],
+        }
+    if "authentication failure" in message:
+        pam = dict(re.findall(r"\b(user|rhost|ruser)=(\S+)", message))
+        return {
+            "category": "auth",
+            "action": "authentication",
+            "outcome": "failure",
+            "ip": pam.get("rhost"),
+            "user": pam.get("ruser") or pam.get("user"),
+            "target_user": pam.get("user"),
+        }
+    return None
+
+
+# Pure message matchers return only the fields that the payload supports.
+_MATCHERS = {"Firewall": _firewall, "DNS": _dns, "Auth": _auth}
+MODES = ["Auto", "Text", "Syslog", "Web", *_MATCHERS, "CSV", "JSON", "JSON Lines"]
+
+
+def _text(line: str, mode: str) -> Event:
+    if mode == "Text":
+        return _event(line, "text", category="text")
+    if mode in ("Auto", "Web"):
+        web = _web(line)
+        if web:
+            return web
+    if mode in ("Auto", "Auth"):
+        simple = _SIMPLE.match(line)
+        if simple:
+            stamp, ip, state, user = simple.groups()
+            if ip.lower() in _OUTCOMES:
+                state, ip = ip, state
+            if state.lower() in _OUTCOMES:
+                return _event(
+                    line,
+                    "auth",
+                    category="auth",
+                    action="login",
+                    original_time=stamp,
+                    ip=ip,
+                    user=user,
+                    outcome=_OUTCOMES[state.lower()],
+                )
+    context = {}
+    prefix = _SYSLOG.match(line)
+    if prefix:
+        context = prefix.groupdict()
+        context["original_time"] = context.pop("stamp")
+    message = context.get("message", line)
+    for name, match in _MATCHERS.items():
+        if mode in ("Auto", name) and (fields := match(message)):
+            return _event(line, name.lower(), **context, **fields)
+    if prefix and mode in ("Auto", "Syslog", "Auth"):
+        if context["process"] == "sudo" and "COMMAND=" in message:
+            user = message.partition(" : ")[0] if " : " in message else None
+            target = re.search(r"\bUSER=(\S+)", message.partition("COMMAND=")[0])
+            return _event(
+                line,
+                "auth",
+                category="auth",
+                action="sudo",
+                user=user,
+                target_user=target[1] if target else None,
+                **context,
+            )
+        return _event(line, "syslog", category="syslog", **context)
+    if mode == "Auto":
+        iso = re.match(_ISO, line)
+        return _event(
+            line, "text", category="text", original_time=iso[0] if iso else None
+        )
+    return _event(line, mode.lower(), error=f"Unrecognized {mode} record")
+
+
+# Aliases are case-insensitive. Source properties never override provenance.
+_ALIASES = {
+    "original_time": "timestamp time @timestamp eventtime datetime timegenerated timecreated date",
+    "user": "targetusername username user account",
+    "host": "hostname host computer machinename workstationname",
+    "ip": "src_ip ipaddress ip sourceaddress source_ip sourceip remoteip",
+    "dst": "dst_ip dst destinationip destination_ip destinationaddress",
+    "port": "src_port port sourceport source_port ipport",
+    "dport": "dst_port dport destinationport destination_port",
+    "process": "processname process service newprocessname",
+    "message": "message eventdescription description event",
+    "event_id": "eventid event_id",
+    "category": "category eventcategory",
+    "severity": "severity level",
+    "action": "action",
+    "outcome": "outcome result",
+    "protocol": "protocol proto",
+    "method": "method",
+    "uri": "uri url",
+    "query": "query",
+    "user_agent": "user_agent useragent",
+    "bytes": "bytes",
+    "auth_method": "authpackage authenticationpackagename",
+}
+
+
+def _structured(raw: str, parser: str, item: Any) -> Event:
+    if not isinstance(item, dict) or not item:
+        return _event(raw, parser, error="Expected a non-empty object")
+    values = {key.lower(): value for key, value in item.items()}
+    if len(values) != len(item):
+        return _event(raw, parser, error="Ambiguous field names")
+    fields: Event = {}
+    for target, aliases in _ALIASES.items():
+        for alias in aliases.split():
+            if alias in values:
+                value = values[alias]
+                if isinstance(value, (str, int, float)) and not isinstance(value, bool):
+                    fields[target] = str(value)
+                break
+    status = str(values.get("status", ""))
+    if status.isdecimal():
+        fields["status"] = status
+    result = fields.get("outcome", status).lower()
+    if result in _OUTCOMES:
+        fields["outcome"] = _OUTCOMES[result]
+    code = fields.get("event_id")
+    if code in ("4624", "4625"):
+        fields.update(
+            category="auth",
+            action="login",
+            outcome="success" if code == "4624" else "failure",
+        )
+    if "category" in fields:
+        fields["category"] = fields["category"].lower()
+    elif code:
+        fields["category"] = "windows"
+    elif fields.get("action", "").lower() in ("login", "logon", "authentication"):
+        fields["category"] = "auth"
+    elif "uri" in fields:
+        fields["category"] = "web"
+    else:
+        fields["category"] = parser
+    if fields["category"] in ("auth", "authentication"):
+        fields["category"] = "auth"
+        if fields.get("action", "").lower() in ("login", "logon"):
+            fields["action"] = "login"
+    return _event(raw, parser, extra=item, **fields)
+
+
+def _unique(pairs: list[tuple[str, Any]]) -> dict:
+    result = dict(pairs)
+    if any("\0" in key for key in result):
+        raise ValueError("NUL in JSON key")
+    if len(result) != len(pairs):
+        raise ValueError("Duplicate key")
+    return result
+
+
+def _validate(data: Any) -> None:
+    # Reject nonfinite numbers, lone surrogates and embedded NUL before storage.
+    json.dumps(data, allow_nan=False, ensure_ascii=False).encode("utf-8")
+    pending = [(data, 0)]
+    while pending:
+        obj, depth = pending.pop()
+        if depth > 32:
+            raise ValueError("Excessive JSON depth")
+        if isinstance(obj, str) and "\0" in obj:
+            raise ValueError("NUL in JSON string")
+        if isinstance(obj, (dict, list)):
+            if len(obj) > 100_000:
+                raise ValueError("Too many JSON items")
+            pending.extend(
+                (item, depth + 1)
+                for item in (obj.values() if isinstance(obj, dict) else obj)
+            )
+
+
+def _load(raw: str) -> Any:
+    data = json.loads(raw, object_pairs_hook=_unique)
+    _validate(data)
+    return data
+
+
+def parse_line(raw: str, mode: str = "Auto") -> Event:
+    """Parse one record independently. CSV requires a header and read_events."""
+    if mode not in MODES or mode == "CSV":
+        raise ValueError("Select a single-line mode")
+    raw = raw.rstrip("\r\n")
+    if len(raw) > MAX_RECORD:
+        raise ValueError("Record exceeds 65,536 characters")
+    if "\0" in raw:
+        raise ValueError("Binary data is unsupported")
+    if mode in ("JSON", "JSON Lines") or (
+        mode == "Auto" and raw.lstrip().startswith("{")
+    ):
+        try:
+            return _structured(raw, "json", _load(raw))
+        except (ValueError, RecursionError):
+            return _event(raw, "json", error="Invalid or unsupported JSON record")
+    return _text(raw, mode)
+
+
+@contextmanager
+def _open(path: Path) -> Iterator[TextIO]:
+    if str(path).startswith(("//", "\\\\")) or path.is_symlink() or not path.is_file():
+        raise ValueError("Select a regular local log file")
+
+    def regular_file(name: str, flags: int) -> int:
+        # Recheck the opened descriptor below. Refuse last-component races
+        # with links or named pipes where the host offers these flags.
+        return os.open(
+            name, flags | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
+        )
+
+    with open(path, "rb", opener=regular_file) as stream:
+        if not stat.S_ISREG(os.fstat(stream.fileno()).st_mode):
+            raise ValueError("Expected regular file")
+        data = stream.peek(4)
+        encoding = (
+            "utf-16" if data.startswith((b"\xff\xfe", b"\xfe\xff")) else "utf-8-sig"
+        )
+        with io.TextIOWrapper(stream, encoding=encoding, newline="") as text:
+            yield text
+
+
+def preview(path: Path) -> str:
+    """Return a bounded preview, without writing, executing or rendering content."""
+    with _open(Path(path)) as stream:
+        data = stream.read(4096)
+        if "\0" in data:
+            raise ValueError("Binary data is unsupported")
+        return data
+
+
+def _lines(stream: TextIO) -> Iterator[str]:
+    while raw := stream.readline(MAX_RECORD + 3):
+        raw = raw.rstrip("\r\n")
+        if len(raw) > MAX_RECORD:
+            raise ValueError(
+                "Record exceeds 65,536 characters. Use JSON mode for arrays."
+            )
+        if "\0" in raw:
+            raise ValueError("Binary data is unsupported")
+        if raw.strip():
+            yield raw
+
+
+def _csv(stream: TextIO) -> Iterator[Event]:
+    lines = _lines(stream)
+    try:
+        headers = next(csv.reader([next(lines)], strict=True))
+    except (csv.Error, StopIteration) as exc:
+        raise ValueError("Missing or invalid CSV header") from exc
+    if (
+        len(headers) > 256
+        or any(not h.strip() or len(h) > 128 for h in headers)
+        or len({name.lower() for name in headers}) != len(headers)
+    ):
+        raise ValueError("Use 1–256 named, unique CSV columns")
+    for raw in lines:
+        try:
+            values = next(csv.reader([raw], strict=True))
+            if len(values) != len(headers):
+                raise ValueError("Mismatched columns")
+            yield _structured(raw, "csv", dict(zip(headers, values)))
+        except (ValueError, csv.Error):
+            yield _event(raw, "csv", error="Invalid CSV record")
+
+
+def _array(raw: str) -> Iterator[Event]:
+    """Extract array records verbatim, validating separators and trailing data."""
+    decoder = json.JSONDecoder(object_pairs_hook=_unique)
+    token = re.compile(r"[^ \n\t\r]")
+    pos = 1
+    while match := token.search(raw, pos):
+        start = match.start()
+        if raw[start] == "]" and pos == 1 and not token.search(raw, start + 1):
+            return
+        item, end = decoder.raw_decode(raw, start)
+        if end - start > MAX_RECORD:
+            raise ValueError("JSON record too large")
+        _validate(item)
+        yield _structured(raw[start:end], "json", item)
+        separator = token.search(raw, end)
+        if not separator:
+            break
+        pos = separator.end()
+        if separator[0] == "]" and not token.search(raw, pos):
+            return
+        if separator[0] != ",":
+            break
+    raise ValueError("Incomplete or malformed JSON array")
+
+
+def _document(stream: TextIO) -> Iterator[Event]:
+    if os.fstat(stream.fileno()).st_size > MAX_DOCUMENT:
+        raise ValueError("Use JSON Lines for documents above 8 MiB")
+    raw = stream.read(MAX_DOCUMENT + 1)
+    if len(raw) > MAX_DOCUMENT:
+        raise ValueError("JSON document too large")
+    try:
+        if raw.lstrip().startswith("["):
+            yield from _array(raw.lstrip())
+            return
+        doc = _load(raw)
+    except (ValueError, RecursionError) as exc:
+        raise ValueError(
+            "Invalid JSON document. For one object per line, select JSON Lines."
+        ) from exc
+    if isinstance(doc, dict):
+        for name in ("events", "logs", "records", "data", "entries"):
+            if isinstance(doc.get(name), list):
+                doc = doc[name]
+                break
+    if not isinstance(doc, list):
+        if len(raw) > MAX_RECORD:
+            raise ValueError("JSON record too large")
+        yield _structured(raw, "json", doc)
+        return
+    for item in doc:
+        rendered = json.dumps(item, ensure_ascii=False)
+        if len(rendered) > MAX_RECORD:
+            raise ValueError("JSON record too large")
+        yield _structured(rendered, "json", item) | {"raw_reencoded": True}
+
+
+def _detect(path: Path, start: str) -> str:
+    if path.suffix.lower() in (".jsonl", ".ndjson"):
+        return "JSON Lines"
+    if path.suffix.lower() == ".csv":
+        return "CSV"
+    if re.match(r"^\[\s*(?:\{|\]|$)", start):
+        return "JSON"
+    first = start.partition("\n")[0].strip()
+    if first.startswith("{") and first.endswith("}") and len(start.splitlines()) > 1:
+        return "JSON Lines"
+    if first.startswith("{") or path.suffix.lower() == ".json":
+        return "JSON"
+    if re.match(
+        r'^"?(?:timestamp|ip|time|username|message|eventid|src_ip)"?,',
+        first,
+        re.IGNORECASE,
+    ):
+        return "CSV"
+    return "Auto"
+
+
+def read_events(path: Path, mode: str = "Auto") -> Iterator[Event]:
+    """Yield records in source order. Retain repetitions as potential evidence."""
+    if mode not in MODES:
+        raise ValueError("Unknown log format")
+    path = Path(path)
+    with _open(path) as stream:
+        if mode == "Auto":
+            mode = _detect(path, stream.read(4096).lstrip())
+            stream.seek(0)
+        if mode == "CSV":
+            records = _csv(stream)
+        elif mode == "JSON":
+            records = _document(stream)
+        else:
+            records = (parse_line(line, mode) for line in _lines(stream))
+        seen = False
+        for event in records:
+            seen = True
+            yield event
+        if not seen:
+            raise ValueError("No records found")
