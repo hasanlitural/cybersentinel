@@ -23,3 +23,12 @@ reports/
 # System files
 .DS_Store
 Thumbs.db
+
+build/
+dist/
+*.egg-info/
+.coverage*
+.hypothesis/
+.mypy_cache/
+.ruff_cache/
+*.sqlite*
