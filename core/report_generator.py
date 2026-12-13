@@ -4,17 +4,12 @@ Produces self-contained HTML reports.
 """
 
 import json
-import logging
-from datetime import datetime, timezone
-from pathlib import Path
-from typing import Optional
+from datetime import UTC, datetime
 
 import pandas as pd
 from jinja2 import Template
 
-from config.settings import APP_TITLE, APP_VERSION, SEVERITY_LEVELS
-
-logger = logging.getLogger(__name__)
+from config.settings import APP_SUBTITLE, APP_TITLE, APP_VERSION
 
 # ─── HTML template ────────────────────────────────────────────────────────────
 
@@ -23,6 +18,7 @@ _REPORT_TEMPLATE = """
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>{{ title }} — Security Report</title>
 <style>
@@ -120,7 +116,7 @@ _REPORT_TEMPLATE = """
 {% endif %}
 
 {% if alerts %}
-<h2>🚨 Security Alerts</h2>
+<h2>🚨 Security Alerts (showing {{ alerts|length }} of {{ total_alerts }})</h2>
 <table>
   <thead>
     <tr>
@@ -185,7 +181,7 @@ def _get_recommendations(alerts_df: pd.DataFrame) -> list[str]:
     """Generate contextual security recommendations based on detected alerts."""
     recs = []
     if alerts_df.empty:
-        return ["No threats detected. Continue monitoring."]
+        return ["No alerts in this analysis. Review source coverage and continue monitoring."]
 
     categories = set(alerts_df.get("category", pd.Series()).tolist())
     rules = set(alerts_df.get("rule_id", pd.Series()).tolist())
@@ -226,7 +222,7 @@ def _get_recommendations(alerts_df: pd.DataFrame) -> list[str]:
 def generate_html_report(
     log_df: pd.DataFrame,
     alerts_df: pd.DataFrame,
-    ml_summary: Optional[dict] = None,
+    ml_summary: dict | None = None,
     filename: str = "",
 ) -> str:
     """
@@ -243,7 +239,7 @@ def generate_html_report(
     -------
     HTML string
     """
-    now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
+    now = datetime.now(UTC).strftime("%Y-%m-%d %H:%M:%S UTC")
 
     # Alert stats
     total_events = len(log_df) if not log_df.empty else 0
@@ -297,7 +293,7 @@ def generate_html_report(
     recommendations = _get_recommendations(alerts_df)
     subtitle = f"Source: {filename}" if filename else APP_SUBTITLE
 
-    template = Template(_REPORT_TEMPLATE)
+    template = Template(_REPORT_TEMPLATE, autoescape=True)
     return template.render(
         title=APP_TITLE,
         subtitle=subtitle,
@@ -322,7 +318,7 @@ def generate_html_report(
 def generate_json_report(
     log_df: pd.DataFrame,
     alerts_df: pd.DataFrame,
-    ml_results: Optional[dict] = None,
+    ml_results: dict | None = None,
     filename: str = "",
 ) -> str:
     """
@@ -339,7 +335,7 @@ def generate_json_report(
     -------
     JSON string
     """
-    now = datetime.now(timezone.utc).isoformat()
+    now = datetime.now(UTC).isoformat()
     total_events = len(log_df) if not log_df.empty else 0
     total_alerts = len(alerts_df) if not alerts_df.empty else 0
 
