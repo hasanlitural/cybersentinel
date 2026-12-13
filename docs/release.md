@@ -1,0 +1,157 @@
+# Building and reviewing the 1.0.0b1 beta
+
+Keep all artifacts private until rights, third-party notices, security
+findings and platform tests are resolved. All builds here are unsigned.
+A digest detects changed bytes only if the expected digest comes from a
+trusted channel. Compare hashes before installation.
+
+## Python and Linux
+
+PyPI already lists `cybersentinel` as a different product. The registry
+returned HTTP 404 for `cybersentinel-desktop` during development. This
+does not reserve the name. Install the locally built wheel. Avoid a
+shared site-packages directory because legacy imports use short top-level
+names such as `config` and `core`.
+
+Use a clean checkout of the selected revision without local data. Run
+from its root with CPython 3.12. On Debian-like systems use a graphical
+session with OpenGL, EGL and Qt's XCB runtime libraries. See
+[CI](../.github/workflows/verify.yml) for the Ubuntu packages. Record
+the actual OS and architecture. The constraints reproduce the reference
+Python dependency versions, while platform-specific dependencies, native
+libraries and compiler tools may differ.
+
+```sh
+python3.12 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements-dev.txt -c packaging/constraints-py312.txt
+python -m pip check
+python -m pytest tests
+python test_cli.py
+python test_custom_auth.py
+python test_pipeline.py
+python -m build
+python packaging/freeze.py
+dist/CyberSentinel/CyberSentinel --smoke
+tar -czf dist/CyberSentinel-linux-x86_64.tar.gz -C dist CyberSentinel
+(cd dist && sha256sum *.whl *.tar.gz > SHA256SUMS && sha256sum -c SHA256SUMS)
+```
+
+The build frontend creates the wheel from the source archive. Use the
+following clean-install test outside the checkout to avoid importing
+the source tree by accident. Keep the temporary environment if desired.
+
+```sh
+target=$(mktemp -d)
+python -m venv "$target/venv"
+"$target/venv/bin/python" -m pip install dist/*.whl -c packaging/constraints-py312.txt
+(
+  cd "$target" || exit 1
+  . venv/bin/activate
+  python -m pip check
+  python -c 'from core.threat_engine import RULES; assert RULES'
+  cybersentinel-cli rules
+  cybersentinel --smoke
+)
+```
+
+For a regular launch, omit `--smoke`. For the Linux bundle, extract
+the reviewed tarball into an empty user-owned directory and run
+`./CyberSentinel/CyberSentinel`. Keep its sibling files together.
+For a per-user menu entry, place a symlink named `cybersentinel`
+to this executable on the desktop session's PATH (or expose the
+wheel's scripts directory). Copy `packaging/cybersentinel.desktop` to
+`~/.local/share/applications/` and `sentinel/icon.png` to
+`~/.local/share/icons/cybersentinel.png`. Check for existing files
+first. For upgrades, close the app, back up local workspaces, install to
+a new directory and switch the launcher after testing. To uninstall,
+remove your launcher, symlink, icon and dedicated bundle or venv. Keep
+case data until its owner approves deletion.
+
+The PyInstaller one-directory approach keeps shared libraries separately
+replaceable, avoids unpacking into temporary directories on every launch
+and can use the same build entry on Windows. Linux builds depend on
+compatible glibc and system GUI libraries. Do not infer portability to
+older distributions. AppImage and Debian archive support are unverified.
+No Docker daemon is needed. Container distribution is outside this beta.
+
+## Windows x64
+
+Build on Windows with Python 3.12 and Inno Setup 6 installed. From
+PowerShell in the checkout use a fresh environment.
+
+```powershell
+$env:PYTHONUTF8 = '1'
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt -c packaging\constraints-py312.txt
+.\.venv\Scripts\python.exe -m pytest tests
+.\.venv\Scripts\python.exe packaging\freeze.py
+& "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" packaging\windows.iss
+Get-FileHash dist\CyberSentinel-Setup.exe -Algorithm SHA256
+```
+
+Stop on any failure. The standalone directory must remain intact.
+Review the installer in an isolated standard-user VM before distributing.
+The per-user target is `%LOCALAPPDATA%\Programs\CyberSentinel`, with a
+Start menu entry and optional desktop shortcut. Close the app and back
+up workspaces before an upgrade. Reuse the same location. Check the
+upgrade for stale libraries. Remove via Windows Installed apps.
+
+Run the manual CI build to exercise silent install, first launch, reinstall,
+relaunch and removal at a path containing spaces and Unicode. Separately
+test the installer interactively on a clean offline Windows host without
+Python, using a Unicode profile and a non-English locale. Import the
+synthetic log, inspect a detection, create a case, export and reopen the
+report, restart and verify persistence. Exercise an upgrade from a previous
+version when available. Verify shortcuts, no elevation requirement and
+uninstall without deleting evidence. An installer build or a reinstall
+of one version cannot establish those results.
+
+## Review and publication
+
+1. Run review on the exact release commit. Resolve test, static analysis,
+   dependency audit and secret scan findings. Confirm the source archive
+   contains only intended source, tests, documentation and sample data.
+   Check every dynamically loaded component, license and corresponding
+   source obligation. The notices collected by `packaging/freeze.py`
+   are incomplete until manually reconciled with the frozen binary inventory.
+   Do not choose a project license on someone else's behalf.
+2. Keep the version in pyproject.toml, packaging/version.txt and
+   packaging/windows.iss aligned. Start the verification workflow manually
+   for desktop artifacts. Check each job separately. Retrieve both review
+   archives within seven days, verify their SHA256SUMS and retain a signed
+   or otherwise independently authenticated manifest for release.
+3. For a future **authorized** PyPI upload, configure a protected GitHub
+   environment named `pypi` requiring an independent reviewer. In PyPI
+   configure a pending trusted publisher for `cybersentinel-desktop`, owner
+   `hasanlitural`, repository `cybersentinel`, workflow `verify.yml` and
+   environment `pypi`. Only after authorization add the following job to
+   that workflow. Ensure the selected tag and Linux artifact are from the
+   reviewed commit. No long-lived registry token is required.
+
+```yaml
+  publish:
+    needs: [checks, test]
+    if: github.ref_type == 'tag' && github.event_name == 'push'
+    environment: pypi
+    runs-on: ubuntu-24.04
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          name: beta-review-Linux
+          path: reviewed
+      - run: |
+          (cd reviewed && sha256sum -c SHA256SUMS)
+          mkdir dist
+          cp reviewed/cybersentinel_desktop-*.whl reviewed/cybersentinel_desktop-*.tar.gz dist/
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086
+```
+
+4. Approve only the tested version. Confirm that PyPI shows both expected
+   hashes and perform another clean installation. When authorized to
+   create a GitHub release, create a new draft at the reviewed tag,
+   attach the matching artifacts and checksums, include exact test
+   platforms, security results, known limitations and upgrade instructions.
+   Mark beta versions as prereleases. Never replace an existing release.

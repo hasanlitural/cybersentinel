@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cybersentinel-desktop"
+version = "1.0.0b1"
+description = "Local desktop log analysis and incident investigation"
+readme = "README.md"
+requires-python = ">=3.11"
+dynamic = ["dependencies"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Topic :: System :: Logging",
+  "Topic :: Security",
+  "Programming Language :: Python :: 3",
+]
+
+[project.urls]
+Repository = "https://github.com/hasanlitural/cybersentinel"
+
+[project.gui-scripts]
+cybersentinel = "sentinel.desktop:main"
+
+[project.scripts]
+cybersentinel-cli = "cli:main"
+
+[tool.setuptools]
+packages = ["sentinel", "core", "config", "utils", "data.rules"]
+py-modules = ["cli"]
+include-package-data = false
+
+[tool.setuptools.dynamic]
+dependencies = {file = ["requirements.txt"]}
+
+[tool.setuptools.package-data]
+sentinel = ["icon.png", "icon.ico"]
+"data.rules" = ["detection_rules.json"]
+
+[tool.setuptools.data-files]
+"share/applications" = ["packaging/cybersentinel.desktop"]
+"share/doc/cybersentinel" = ["docs/detection.md", "packaging/notices/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+qt_api = "pyside6"
+pythonpath = ["."]
