@@ -23,7 +23,7 @@ logger = logging.getLogger(__name__)
 def _load_rules() -> list[dict]:
     """Load detection rules from JSON file."""
     try:
-        with open(RULES_PATH, "r") as f:
+        with open(RULES_PATH, "r", encoding="utf-8") as f:
             data = json.load(f)
         return data.get("rules", [])
     except Exception as e:

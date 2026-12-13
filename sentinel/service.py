@@ -1,0 +1,232 @@
+"""Bounded offline analysis and polling. No Qt event loop required."""
+
+import stat
+from collections.abc import Callable, Iterator
+from hashlib import sha256
+from pathlib import Path
+from sqlite3 import Connection
+from threading import Event
+
+from . import detect, ingest, models
+from .store import Store, add, encode, now
+
+MAX_EVENTS = 250_000
+MAX_BYTES = 256 * 1024 * 1024
+
+
+class Tail:
+    """Only consume complete lines. Use a short previous suffix to detect copy-truncate."""
+
+    def __init__(self, path: Path):
+        self.path = path
+        self.offset = 0
+        self.identity = None
+        self.last = b""
+
+    def poll(self) -> Iterator[dict]:
+        if self.path.is_symlink() or not self.path.is_file():
+            raise ValueError("Monitoring requires a regular local file")
+        with self.path.open("rb") as f:
+            import os
+
+            info = os.fstat(f.fileno())
+            if not stat.S_ISREG(info.st_mode):
+                raise ValueError("Source is no longer a file")
+            key = (info.st_dev, info.st_ino)
+            f.seek(self.offset - len(self.last))
+            if (
+                self.identity != key
+                or info.st_size < self.offset
+                or f.read(len(self.last)) != self.last
+            ):
+                self.offset = 0
+                self.last = b""
+                self.identity = key
+            f.seek(self.offset)
+            for _ in range(500):
+                line = f.readline(65539)
+                if len(line) > 65538:
+                    raise ValueError("Live record exceeds 64 KiB")
+                if not line.endswith(b"\n"):
+                    break
+                self.offset = f.tell()
+                self.last = line[-64:]
+                text = line.decode("utf-8-sig").rstrip("\r\n")
+                if "\0" in text:
+                    raise ValueError("Choose a UTF-8 text log")
+                if text:
+                    yield ingest.parse_line(text)
+
+
+def _addresses(db: Connection, sid: int, stop: Event) -> None:
+    rows = db.execute(
+        """WITH e AS (
+      SELECT json_extract(data,'$.ip') address,count(*) n,
+      sum(json_extract(data,'$.outcome')='failure' AND json_extract(data,'$.category')='auth') failures,
+      sum(json_extract(data,'$.outcome')='success' AND json_extract(data,'$.category')='auth') successes,
+      min(json_extract(data,'$.time')) first,max(json_extract(data,'$.time')) last
+      FROM records WHERE session=? AND kind='events' AND json_extract(data,'$.ip') IS NOT NULL GROUP BY address
+    ), d AS (SELECT json_extract(data,'$.ip') address,count(*) hits FROM records WHERE session=? AND kind='detections' GROUP BY address)
+    SELECT e.*,coalesce(d.hits,0) FROM e LEFT JOIN d USING(address) ORDER BY hits DESC,n DESC""",
+        (sid, sid),
+    )
+    for ip, n, failed, success, first, last, hits in rows:
+        if stop.is_set():
+            raise InterruptedError
+        add(
+            db,
+            sid,
+            "ips",
+            dict(
+                ip=ip,
+                events=n,
+                failures=failed or 0,
+                successes=success or 0,
+                first=first,
+                last=last,
+                detections=hits,
+                **models.risk(ip, n, failed or 0, hits),
+            ),
+        )
+
+
+def analyze(
+    store: Store,
+    paths: list[Path],
+    name: str,
+    mode: str = "Auto",
+    contamination: float = 0.05,
+    stop: Event | None = None,
+    progress: Callable[[str], None] = lambda _: None,
+    interval: int = 0,
+) -> int:
+    if not paths or len(paths) > 32 or not name.strip() or len(name) > 120:
+        raise ValueError("Name this session and select 1–32 files")
+    if interval and (len(paths) != 1 or not 1 <= interval <= 300):
+        raise ValueError("Monitor one file every 1–300 seconds")
+    if any(str(p).startswith(("//", chr(92) * 2)) or not p.is_file() for p in paths):
+        raise ValueError("Choose regular local files")
+    if not interval and sum(p.stat().st_size for p in paths) > MAX_BYTES:
+        raise ValueError("Select at most 256 MiB per session")
+    stop = stop or Event()
+    revision, rules = store.versions()[0]
+    engine = detect.Engine(rules)
+    meta = {
+        "name": name,
+        "created": now(),
+        "sources": [p.name for p in paths],
+        "mode": mode,
+        "events": 0,
+        "detections": 0,
+        "errors": 0,
+        "duplicates": 0,
+        "anomalies": 0,
+        "revision": revision,
+        "model": "Off",
+        "state": "Monitoring" if interval else "Complete",
+    }
+    sample: list[dict] = []
+    budget = 0
+    with store.connect() as db:
+        db.execute(
+            "CREATE TEMP TABLE seen(hash BLOB PRIMARY KEY,original INTEGER) WITHOUT ROWID"
+        )
+        sid = db.execute(
+            "INSERT INTO sessions(meta) VALUES(?)", (encode(meta),)
+        ).lastrowid
+
+        def checkpoint():
+            db.execute("UPDATE sessions SET meta=? WHERE id=?", (encode(meta), sid))
+
+        def accept(row: dict, source: str) -> None:
+            nonlocal budget
+            meta["events"] += 1
+            i = meta["events"]
+            if i > MAX_EVENTS or meta["detections"] >= MAX_EVENTS:
+                raise ValueError(
+                    "Session limit reached. Split input below 250,000 events and findings."
+                )
+            row.update(source=source, id=i)
+            digest = sha256(encode([source, row["raw"]]).encode()).digest()
+            original = db.execute(
+                "SELECT original FROM seen WHERE hash=?", (digest,)
+            ).fetchone()
+            if original:
+                meta["duplicates"] += 1
+                row["duplicate_of"] = original[0]
+            else:
+                db.execute("INSERT INTO seen VALUES(?,?)", (digest, i))
+            budget += len(encode(row).encode())
+            if budget > MAX_BYTES * 3:
+                raise ValueError("Normalized evidence exceeds 768 MiB")
+            add(db, sid, "events", row)
+            if row["error"]:
+                meta["errors"] += 1
+                return
+            # Retain repeats; identical lines can represent different actions.
+            if (
+                contamination
+                and not interval
+                and len(sample) < 5000
+                and budget <= 16 * 1024 * 1024
+            ):
+                sample.append(row)
+            for hit in engine.feed(row):
+                hit.update(
+                    time=row["time"],
+                    ip=row["ip"],
+                    user=row["user"],
+                    host=row["host"],
+                    source=source,
+                )
+                add(db, sid, "detections", hit)
+                meta["detections"] += 1
+
+        if interval:
+            tail = Tail(paths[0])
+            while not stop.is_set():
+                for row in tail.poll():
+                    accept(row, tail.path.name)
+                    if stop.is_set():
+                        break
+                checkpoint()
+                db.commit()
+                progress(
+                    f"Monitoring · {meta['events']:,} events · {meta['detections']:,} detections · {now()}"
+                )
+                stop.wait(interval)
+            meta["state"] = "Stopped"
+        else:
+            for index, path in enumerate(paths, 1):
+                progress(f"File {index} of {len(paths)} · {path.name}")
+                for row in ingest.read_events(path, mode):
+                    if stop.is_set():
+                        raise InterruptedError
+                    accept(row, path.name)
+                    if meta["events"] % 1000 == 0:
+                        progress(
+                            f"{meta['events']:,} events · {meta['detections']:,} detections"
+                        )
+            if not meta["events"]:
+                raise ValueError("No events found. Check the format or file contents.")
+            if contamination:
+                progress("Comparing Isolation Forest and LOF")
+                try:
+                    anomalies = models.analyze(sample, contamination)
+                except (ImportError, ValueError, ArithmeticError, RuntimeError) as exc:
+                    meta["model"] = f"Unavailable ({type(exc).__name__}) · rules only"
+                else:
+                    meta["model"] = (
+                        f"IF + LOF · {len(sample):,} sampled · {contamination:.0%} tail"
+                        if len(sample) >= 20
+                        else "Insufficient data (<20)"
+                    )
+                    for item in anomalies:
+                        add(db, sid, "anomalies", item)
+                    meta["anomalies"] = len(anomalies)
+        progress("Indexing observed addresses")
+        _addresses(db, sid, Event() if interval else stop)
+        if not interval and stop.is_set():
+            raise InterruptedError
+        checkpoint()
+        return sid

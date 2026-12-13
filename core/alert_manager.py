@@ -18,7 +18,7 @@ logger = logging.getLogger(__name__)
 def _alert_fingerprint(alert: dict) -> str:
     """Generate a deduplication fingerprint for an alert."""
     key = f"{alert.get('rule_id')}:{alert.get('src_ip')}:{alert.get('username')}"
-    return hashlib.md5(key.encode()).hexdigest()[:12]
+    return hashlib.sha256(key.encode()).hexdigest()
 
 
 def deduplicate_alerts(alerts_df: pd.DataFrame,
@@ -34,16 +34,21 @@ def deduplicate_alerts(alerts_df: pd.DataFrame,
     alerts_df["_fp"] = alerts_df.apply(_alert_fingerprint, axis=1)
     alerts_df["count"] = 1
 
-    # Group by fingerprint, keep last occurrence, sum counts
+    # Split activity after a quiet interval. Unknown times cannot establish proximity.
+    if window_minutes <= 0:
+        raise ValueError("Window must be positive")
+    alerts_df = alerts_df.sort_values("timestamp")
+    gaps = alerts_df.groupby("_fp")["timestamp"].diff()
+    alerts_df["_window"] = (gaps.isna() | gaps.gt(pd.Timedelta(minutes=window_minutes))).groupby(alerts_df["_fp"]).cumsum()
     deduped = (
         alerts_df.sort_values("timestamp", ascending=False)
-        .groupby("_fp", as_index=False)
+        .groupby(["_fp", "_window"], as_index=False)
         .agg({
-            **{col: "first" for col in alerts_df.columns if col not in ("_fp", "count")},
+            **{col: "first" for col in alerts_df.columns if col not in ("_fp", "_window", "count")},
             "count": "sum",
         })
     )
-    deduped = deduped.drop(columns=["_fp"])
+    deduped = deduped.drop(columns=["_fp", "_window"])
     return deduped.sort_values("severity_score", ascending=False).reset_index(drop=True)
 
 
