@@ -1,0 +1,72 @@
+# Interpreting local model results
+
+The desktop ranks observations within a sample. A flag asks an analyst to inspect
+the original event and compare it with its peers. Neither model establishes
+malicious activity. The CLI retains its earlier pandas pipeline and Z-score
+summary, so the two interfaces can return different counts.
+
+## Anomaly ranking
+
+The scorer accepts at most 5,000 normalized events. It skips parse errors and
+needs at least 20 rows with some usable data. A constant sample yields no
+candidates. Repeating an analysis with the same input order, parameters and
+library versions gives reproducible rankings. Different samples can change
+both the reference population and the scores.
+
+The event details preserve the following values before preprocessing.
+
+- UTC minute of day as sine and cosine, keeping midnight close to 23:59.
+- Sample counts for the canonical source address and exact user string.
+- A 400–599 HTTP error indicator when a valid HTTP status exists.
+- Recorded transfer size in bytes and raw record length in characters.
+
+An absent or invalid measurement stays null for inspection. Inside the model,
+columns with no data are dropped, gaps use the sample column median, constant
+columns are removed and features are standardized. The per-event features are
+inputs, not estimates of causal importance. Mixed log formats and missing
+measurements can distort the ranking.
+
+Isolation Forest uses 100 trees and seed 42. It measures how easily an event
+can be isolated. Local Outlier Factor (LOF) compares densities across nearby
+feature vectors. Repeated vectors can produce zero-distance neighborhoods, so
+LOF fits each distinct vector once. Its neighborhood size is the smaller of
+20 and half the distinct count rounded down. The score is mapped back to each
+matching event. This reduces LOF's sensitivity to repeated identical activity.
+
+Both displayed scores reverse scikit-learn's sign. Larger means more unusual
+within that model. Their scales differ. For a contamination setting of 5%,
+each model flags scores strictly above its event-level 95th percentile. LOF
+also requires a score above 1. Ties can reduce the count. Either model can
+flag a row, so the combined count can exceed 5%. Even ordinary activity can
+appear in the tail.
+
+## Local address score
+
+Each address receives 15 points per attributed detection, capped at 60, plus
+`round(40 × failures / (events + 5))`. Five extra observations in the
+denominator limit the influence of a single failure. A counted failure can
+also contribute to a detection. The score is a prioritization heuristic.
+High traffic alone earns no points. No provider is queried, and the score
+cannot establish ownership, geolocation or reputation.
+
+Private means RFC 1918 or IPv6 unique local. IPv4-mapped IPv6 is evaluated as
+IPv4. The standard library classifies other scopes, including special-use
+ranges. Classification may vary with Python's address registry updates.
+Invalid addresses receive no numeric score.
+
+## Reproducing a check
+
+Run `python -m pytest -q tests/test_models.py`. The planted outlier test creates
+99 small HTTP responses and one 4 GiB error from a different address at an
+unusual time. With a 1% cutoff both models selected just that row on Debian 13,
+Python 3.12.14, NumPy 2.5.5 and scikit-learn 1.10.0. This deliberately simple
+case produced one true positive, 99 true negatives and zero false positives
+or misses against the **synthetic outlier** label. Precision, recall and F1
+were 1 and false-positive rate was 0 for that single fixture.
+
+The labels never enter preprocessing or fitting. These are in-sample rankings,
+with no estimate of future accuracy. For an independent evaluation, freeze the
+parameters first, separate later sessions by host and time, rerun the ranking
+within each new session, then compare against withheld analyst labels. Avoid
+sharing duplicate events or frequency counts across the split. Report both
+per-session and aggregate counts, including unscored observations.
