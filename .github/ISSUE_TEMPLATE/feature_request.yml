@@ -1,0 +1,21 @@
+name: Feature request
+description: Propose a defensive workflow or usability improvement.
+body:
+  - type: textarea
+    id: workflow
+    attributes:
+      label: What task is difficult today?
+      description: Describe the analyst's goal and current workaround without using sensitive data.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: How could we verify an improvement?
+      description: Include a synthetic example and expected outcome.
+    validations:
+      required: true
+  - type: textarea
+    id: risks
+    attributes:
+      label: Privacy, resource and accessibility considerations

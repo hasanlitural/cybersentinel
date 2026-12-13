@@ -1,0 +1,52 @@
+# Contributing to CyberSentinel
+
+Start with a small, reproducible problem. [The roadmap](ROADMAP.md) lists tasks
+with acceptance checks. Search [existing issues](https://github.com/hasanlitural/cybersentinel/issues)
+before proposing a change. Send suspected vulnerabilities through the
+[security process](SECURITY.md). Follow the [code of conduct](CODE_OF_CONDUCT.md).
+
+The initial repository has no project license. The owner must resolve reuse
+and contribution terms before accepting outside code for distribution. For
+now, reproducible bug reports, accessibility observations and design feedback
+are especially useful. Never submit data you lack permission to share.
+
+## Local verification
+
+Use the existing environment when provisioned. For a new authorized checkout,
+use CPython 3.12 and a virtual environment. From the project root run
+`python -m venv .venv`, then activate with `source .venv/bin/activate` on Linux
+or `.\.venv\Scripts\Activate.ps1` in PowerShell.
+
+```sh
+python -m pip install -r requirements-dev.txt -c packaging/constraints-py312.txt
+python -m pip check
+python -m pytest tests
+python test_cli.py
+python test_custom_auth.py
+python test_pipeline.py
+```
+
+Use `QT_QPA_PLATFORM=offscreen` for headless Qt tests. Verify actual keyboard
+focus, scaling and window interactions on the desktop for UI changes.
+Run the [CI checks](.github/workflows/verify.yml) relevant to your diff,
+including lint and formatting. Record any network-dependent checks that
+couldn't run. Never silence failures to pass CI.
+
+## Review criteria
+
+- Reproduce the problem with a synthetic fixture. Include the expected and
+  observed result, rollback behavior and a regression test.
+- Preserve raw evidence in the workspace. Keep parsers, scoring and storage
+  independent of Qt. Validate sizes, escapes, missing data and cancellation.
+- For a rule, document required fields, evidence IDs, time bounds, benign
+  lookalikes and the source for any ATT&CK mapping. Test both positive and
+  negative cases. For a model, describe the sample, labels and error rates.
+- Include synthetic-only screenshots for UI changes. Review all themes, a
+  narrow window, keyboard navigation and clear empty and error states.
+- State why a new dependency is needed. Review its license, upstream source
+  and advisories. Keep CI actions pinned to reviewed commit hashes.
+- Review `git diff --cached` before committing. Exclude local settings, real
+  reports, workspace databases, secrets, compiled binaries and private paths.
+
+Keep a pull request focused on one outcome. Describe the analyst's workflow,
+verification commands, platform, remaining limitations and migration impact.

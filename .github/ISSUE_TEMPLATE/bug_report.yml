@@ -1,0 +1,27 @@
+name: Bug report
+description: Report reproducible behavior with synthetic examples.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Report vulnerabilities privately using SECURITY.md. Keep real logs, workspaces and credentials out of this form.
+  - type: input
+    id: environment
+    attributes:
+      label: Version or commit, operating system and install method
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps using synthetic data
+      description: Include the parser, relevant rule or model settings and display scale if applicable.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and observed results
+      description: Include only sanitized error text and synthetic screenshots.
+    validations:
+      required: true
