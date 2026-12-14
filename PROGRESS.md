@@ -26,3 +26,12 @@ All eight integrated pytest-qt tests passed on Linux offscreen, including the th
 session switching, live stop, cancellation, recovery, restart and worker shutdown.
 The installed entry point supports --smoke with a disposable analysis and PDF. Source smoke passed.
 Next verify the frozen Linux build, distribution archives, screenshots and final regression gates.
+
+## Linux validation after c32d124 and 05c9014
+
+166 tests passed with 89% statement coverage across sentinel on CPython 3.12.14.
+Ruff checks, formatting, mypy on store.py, Bandit at medium severity/confidence and Gitleaks passed.
+PyInstaller built an unsigned Linux directory. Its --smoke launch verified local sample analysis, models and PDF export.
+The offline Docker check used a read-only root and a non-root user. It reported 201 sample events, 57 alerts and 32 anomaly flags.
+The Qt sample capture measured 175 ms from window construction through first paint after imports, 2.499 s through the 555-event overview, a 67.5 ms maximum observed gap with a 20 ms timer and 9 ms close.
+Next check the clean wheel install and hosted CI, review runtime redistribution and finish release documentation.

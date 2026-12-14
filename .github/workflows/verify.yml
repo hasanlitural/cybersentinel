@@ -2,7 +2,7 @@ name: Verify CyberSentinel
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, 'desktop-beta-*']
     tags: ['v*']
   workflow_dispatch:
 permissions:
@@ -109,15 +109,15 @@ jobs:
           cybersentinel-cli rules
           xvfb-run -a env QT_QPA_PLATFORM=xcb cybersentinel --smoke
       - name: Freeze desktop application
-        if: matrix.python == '3.12' && (github.event_name == 'workflow_dispatch' || github.ref_type == 'tag')
+        if: matrix.python == '3.12' && (github.event_name == 'workflow_dispatch' || github.ref_type == 'tag' || startsWith(github.ref, 'refs/heads/desktop-beta-'))
         run: python packaging/freeze.py
       - name: Exercise standalone Linux bundle
-        if: runner.os == 'Linux' && matrix.python == '3.12' && (github.event_name == 'workflow_dispatch' || github.ref_type == 'tag')
+        if: runner.os == 'Linux' && matrix.python == '3.12' && (github.event_name == 'workflow_dispatch' || github.ref_type == 'tag' || startsWith(github.ref, 'refs/heads/desktop-beta-'))
         run: |
           xvfb-run -a env QT_QPA_PLATFORM=xcb dist/CyberSentinel/CyberSentinel --smoke
           tar -czf dist/CyberSentinel-linux-x86_64.tar.gz -C dist CyberSentinel
       - name: Build, install, smoke, upgrade and remove per-user installer
-        if: runner.os == 'Windows' && (github.event_name == 'workflow_dispatch' || github.ref_type == 'tag')
+        if: runner.os == 'Windows' && (github.event_name == 'workflow_dispatch' || github.ref_type == 'tag' || startsWith(github.ref, 'refs/heads/desktop-beta-'))
         env:
           QT_QPA_PLATFORM: windows
         run: |
@@ -135,7 +135,7 @@ jobs:
           Invoke-Checked "$target\unins000.exe" '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART'
           if (Test-Path "$target\CyberSentinel.exe") { throw 'Uninstall incomplete' }
       - name: Hash artifacts
-        if: matrix.python == '3.12' && (github.event_name == 'workflow_dispatch' || github.ref_type == 'tag')
+        if: matrix.python == '3.12' && (github.event_name == 'workflow_dispatch' || github.ref_type == 'tag' || startsWith(github.ref, 'refs/heads/desktop-beta-'))
         shell: bash
         run: |
           cd dist
@@ -143,7 +143,7 @@ jobs:
           mv ../SHA256SUMS .
           sha256sum -c SHA256SUMS
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
-        if: matrix.python == '3.12' && (github.event_name == 'workflow_dispatch' || github.ref_type == 'tag')
+        if: matrix.python == '3.12' && (github.event_name == 'workflow_dispatch' || github.ref_type == 'tag' || startsWith(github.ref, 'refs/heads/desktop-beta-'))
         with:
           name: beta-review-${{ runner.os }}
           if-no-files-found: error

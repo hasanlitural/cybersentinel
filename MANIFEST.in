@@ -7,3 +7,5 @@ include docs/*.md
 exclude .env
 include docs/demo.log.sample docs/example.html
 include benchmarks/*.py
+include docs/screens/*.png
+include CONTRIBUTING.md SECURITY.md CODE_OF_CONDUCT.md CHANGELOG.md ROADMAP.md SUPPORT.md

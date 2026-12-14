@@ -13,7 +13,7 @@ on:
       - utils/terminal_view.py
       - data/**
   push:
-    branches: [main]
+    branches: [main, 'desktop-beta-*']
 permissions:
   contents: read
 jobs:
