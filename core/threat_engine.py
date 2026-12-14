@@ -11,8 +11,9 @@ from typing import Optional
 
 import pandas as pd
 
+from config import settings
 from config.settings import (
-    RULES_PATH, BRUTE_FORCE_THRESHOLD, BRUTE_FORCE_WINDOW,
+    RULES_PATH,
     PORT_SCAN_THRESHOLD, PORT_SCAN_WINDOW, AFTER_HOURS_START, AFTER_HOURS_END,
     SUSPICIOUS_AGENTS, MALICIOUS_PORTS, SEVERITY_LEVELS,
 )
@@ -86,12 +87,15 @@ def detect_brute_force(df: pd.DataFrame) -> list[dict]:
         grp = grp.sort_values("timestamp")
         # Sliding window count
         timestamps = grp["timestamp"].dropna().tolist()
+        end = 0
         for i, ts in enumerate(timestamps):
             if pd.isna(ts):
                 continue
-            window_end = ts + timedelta(seconds=BRUTE_FORCE_WINDOW)
-            window_hits = [t for t in timestamps[i:] if t <= window_end]
-            if len(window_hits) >= BRUTE_FORCE_THRESHOLD:
+            window_end = ts + timedelta(seconds=settings.BRUTE_FORCE_WINDOW)
+            while end < len(timestamps) and timestamps[end] <= window_end:
+                end += 1
+            if end - i >= settings.BRUTE_FORCE_THRESHOLD:
+                window_hits = timestamps[i:end]
                 rule = next((r for r in RULES if r["id"] == "AUTH-001"), {
                     "id": "AUTH-001", "name": "SSH Brute Force Attack",
                     "category": "Authentication", "severity": "CRITICAL",
@@ -99,11 +103,11 @@ def detect_brute_force(df: pd.DataFrame) -> list[dict]:
                     "mitre_tactic": "Credential Access",
                     "mitre_technique": "T1110.001", "action": "ALERT",
                 })
-                first_row = grp.iloc[0]
+                first_row = grp.iloc[i]
                 alerts.append(_make_alert(
                     rule, first_row,
                     detail=f"IP {ip}: {len(window_hits)} failed attempts in "
-                           f"{BRUTE_FORCE_WINDOW}s window",
+                           f"{settings.BRUTE_FORCE_WINDOW}s window",
                     evidence=[str(t) for t in window_hits],
                 ))
                 break  # one alert per IP burst
@@ -172,6 +176,22 @@ def detect_privilege_escalation(df: pd.DataFrame) -> list[dict]:
     return alerts
 
 
+def _sql_tokens(uri: str) -> bool:
+    """Match ordered tokens with linear searches instead of chained wildcards."""
+    uri = uri.lower()
+    for tokens in (("union", "select"), ("select", "from"), ("insert", "into"),
+                   ("drop", "table"), ("'", "or", "'", "=", "'")):
+        cursor = 0
+        for token in tokens:
+            index = uri.find(token, cursor)
+            if index < 0:
+                break
+            cursor = index + len(token)
+        else:
+            return True
+    return False
+
+
 def detect_web_attacks(df: pd.DataFrame) -> list[dict]:
     """Detect web application attacks: SQLi, XSS, traversal, scanners."""
     alerts = []
@@ -185,8 +205,7 @@ def detect_web_attacks(df: pd.DataFrame) -> list[dict]:
     checks = {
         "WEB-001": {
             "pattern": re.compile(
-                r"union.*select|select.*from|insert.*into|drop.*table|"
-                r"'.*or.*'.*=.*'|--\s*$|;\s*drop|exec\(|xp_cmdshell",
+                r"--\s*$|;\s*drop|exec\(|xp_cmdshell",
                 re.IGNORECASE
             ),
             "detail_tmpl": "SQL injection attempt: {uri}",
@@ -220,9 +239,11 @@ def detect_web_attacks(df: pd.DataFrame) -> list[dict]:
             "description": "", "mitre_tactic": "Initial Access",
             "mitre_technique": "T1190", "action": "ALERT"})
         uri_col = "uri" if "uri" in web_df.columns else "message"
-        matched = web_df[web_df[uri_col].fillna("").str.contains(
-            cfg["pattern"], na=False, regex=True
-        )]
+        values = web_df[uri_col].fillna("").astype(str)
+        mask = values.str.contains(cfg["pattern"], na=False, regex=True)
+        if rule_id == "WEB-001":
+            mask |= values.map(_sql_tokens)
+        matched = web_df[mask]
         for _, row in matched.iterrows():
             uri = row.get("uri") or row.get("message", "")
             alerts.append(_make_alert(
@@ -606,7 +627,7 @@ def run_all_rules(df: pd.DataFrame) -> pd.DataFrame:
             found = detector(df)
             all_alerts.extend(found)
         except Exception as e:
-            logger.error(f"Detector {detector.__name__} failed: {e}")
+            logger.error("Detector %s failed (%s)", detector.__name__, type(e).__name__)
 
     if not all_alerts:
         return pd.DataFrame(columns=[

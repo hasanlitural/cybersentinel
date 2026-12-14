@@ -61,12 +61,33 @@ def print_section(title: str, icon: str = "▶"):
     print(f"{Colors.DIM}{'─' * (len(title) + 4)}{Colors.RESET}")
 
 
+class _Styled(str):
+    """A cell styled here with trusted ANSI sequences."""
+
+
+def plain(value: object) -> str:
+    """Escape non-printable characters before terminal presentation."""
+    text = str(value)
+    if text.isprintable():
+        return text
+    return "".join(c if c.isprintable() else repr(c)[1:-1] for c in text)
+
+
+def _cell(value: object, width: int) -> str:
+    if isinstance(value, _Styled):
+        return value
+    text = plain(str(value)[:width + 1])
+    return text if len(text) <= width else text[:width - 3] + "..."
+
+
 def render_table(headers: List[str], rows: List[List[Any]], max_col_widths: Optional[Dict[int, int]] = None):
     """Render a clean, aligned ASCII table."""
     if not rows:
         print(f"{Colors.DIM}  (No entries){Colors.RESET}")
         return
 
+    rows = [[_cell(value, (max_col_widths or {}).get(i, 120))
+             for i, value in enumerate(row)] for row in rows]
     # Calculate column widths
     col_count = len(headers)
     widths = [len(str(h)) for h in headers]
@@ -124,7 +145,7 @@ def display_executive_summary(log_df: pd.DataFrame, alerts_df: pd.DataFrame, ml_
     elif not alerts_df.empty:
         risk_lvl = f"{Colors.GREEN}🟢 LOW{Colors.RESET}"
     else:
-        risk_lvl = f"{Colors.BLUE}🔵 CLEAR / NORMAL{Colors.RESET}"
+        risk_lvl = f"{Colors.BLUE}🔵 NO ALERTS{Colors.RESET}"
 
     # Time range
     ts_span_str = "N/A"
@@ -135,8 +156,8 @@ def display_executive_summary(log_df: pd.DataFrame, alerts_df: pd.DataFrame, ml_
         ts_span_str = f"{t_min.strftime('%Y-%m-%d %H:%M')} -> {t_max.strftime('%Y-%m-%d %H:%M')} UTC ({span_days} day(s))"
 
     print_section("EXECUTIVE AUDIT SUMMARY", icon="📊")
-    print(f"  • Source File:       {Colors.BOLD}{filename}{Colors.RESET}")
-    print(f"  • Log Type:          {Colors.BOLD}{log_format.upper()}{Colors.RESET}")
+    print(f"  • Source File:       {Colors.BOLD}{plain(filename)}{Colors.RESET}")
+    print(f"  • Log Type:          {Colors.BOLD}{plain(log_format.upper())}{Colors.RESET}")
     print(f"  • Log Timespan:      {ts_span_str}")
     print(f"  • Total Events:      {Colors.BOLD}{total_events:,}{Colors.RESET}")
     print(f"  • Unique Source IPs: {Colors.BOLD}{unique_ips}{Colors.RESET}")
@@ -153,7 +174,7 @@ def display_executive_summary(log_df: pd.DataFrame, alerts_df: pd.DataFrame, ml_
         f"{Colors.BOLD}{len(alerts_df)}{Colors.RESET}",
         f"{Colors.CYAN}{ml_summary.get('total_anomalies', 0)}{Colors.RESET}",
     ]]
-    render_table(headers, rows)
+    render_table(headers, [[_Styled(cell) for cell in rows[0]]])
 
 
 def display_alerts_table(alerts_df: pd.DataFrame, severity_filter: Optional[str] = None, limit: int = 50):
@@ -161,7 +182,7 @@ def display_alerts_table(alerts_df: pd.DataFrame, severity_filter: Optional[str]
     print_section("SECURITY ALERTS & DETECTED THREATS", icon="🚨")
 
     if alerts_df.empty:
-        print(f"  {Colors.GREEN}✔ No security alerts detected. The analyzed log appears clean.{Colors.RESET}")
+        print(f"  {Colors.GREEN}✔ No matching security alerts. Review input coverage.{Colors.RESET}")
         return
 
     df = alerts_df.copy()
@@ -175,7 +196,7 @@ def display_alerts_table(alerts_df: pd.DataFrame, severity_filter: Optional[str]
     headers = ["SEV", "RULE ID", "THREAT NAME", "SOURCE IP", "USER", "MITRE", "TIMESTAMP", "ACTION", "DETAILS"]
     rows = []
     for _, row in df.head(limit).iterrows():
-        sev = str(row.get("severity", "INFO"))
+        sev = plain(row.get("severity", "INFO"))
         color = SEV_COLORS.get(sev, Colors.WHITE)
         sev_label = f"{color}{sev[:4].center(4)}{Colors.RESET}"
 
@@ -183,7 +204,7 @@ def display_alerts_table(alerts_df: pd.DataFrame, severity_filter: Optional[str]
         ts_str = ts.strftime("%m-%d %H:%M") if pd.notna(ts) else "—"
 
         rows.append([
-            sev_label,
+            _Styled(sev_label),
             str(row.get("rule_id", "—")),
             str(row.get("rule_name", "—")),
             str(row.get("src_ip") or "—"),
@@ -237,7 +258,7 @@ def display_ml_insights(ml_results: dict):
 
             rows.append([
                 str(row.get("src_ip", "—")),
-                score_str,
+                _Styled(score_str),
                 str(row.get("event_count", 0)),
                 f"{err_rate:.1f}%",
                 f"{ah_ratio:.1f}%",
@@ -255,12 +276,12 @@ def display_rules_table(rules_list: List[dict], category_filter: Optional[str] =
     for r in rules_list:
         if category_filter and r.get("category", "").lower() != category_filter.lower():
             continue
-        sev = r.get("severity", "INFO")
+        sev = plain(r.get("severity", "INFO"))
         color = SEV_COLORS.get(sev, Colors.WHITE)
         sev_cell = f"{color}{sev}{Colors.RESET}"
         rows.append([
             r.get("id", "—"),
-            sev_cell,
+            _Styled(sev_cell),
             r.get("category", "—"),
             r.get("mitre_tactic", "—"),
             r.get("mitre_technique", "—"),

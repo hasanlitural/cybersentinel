@@ -4,7 +4,6 @@ Professional Blue Team log analysis, threat detection, and report generation CLI
 """
 
 import sys
-import os
 import argparse
 from pathlib import Path
 
@@ -17,6 +16,7 @@ if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 import pandas as pd
+from config.local import FilePolicyError, write_private
 from config.settings import (
     APP_TITLE, APP_VERSION, APP_SUBTITLE, RULES_PATH, LOG_FORMATS,
     get_config, update_config,
@@ -27,7 +27,7 @@ from core.ml_detector import run_ml_analysis
 from core.alert_manager import deduplicate_alerts, enrich_alerts, filter_alerts, summarise_alerts
 from core.report_generator import generate_html_report, generate_json_report
 from utils.terminal_view import (
-    print_banner, print_section, Colors,
+    print_banner, print_section, Colors, plain,
     display_executive_summary, display_alerts_table,
     display_ml_insights, display_rules_table, render_table,
 )
@@ -36,26 +36,27 @@ from utils.terminal_view import (
 def cmd_analyze(args):
     """Run full log analysis, threat detection, and ML anomaly detection on a file."""
     filepath = Path(args.file)
-    if not filepath.exists():
-        print(f"{Colors.RED}Error: File '{args.file}' not found.{Colors.RESET}", file=sys.stderr)
-        sys.exit(1)
 
     if not args.quiet:
         print_banner()
 
     fmt = args.format
     if not args.quiet:
-        print(f"{Colors.DIM}[*] Reading and parsing '{filepath.name}'...{Colors.RESET}")
+        print(f"{Colors.DIM}[*] Reading and parsing '{plain(filepath.name)}'...{Colors.RESET}")
 
     # Temporary runtime overrides
-    if args.brute_force_threshold:
-        update_config("BRUTE_FORCE_THRESHOLD", str(args.brute_force_threshold), persist=False)
-    if args.contamination:
-        update_config("ANOMALY_CONTAMINATION", str(args.contamination), persist=False)
+    if args.brute_force_threshold is not None and not update_config(
+        "BRUTE_FORCE_THRESHOLD", str(args.brute_force_threshold), persist=False
+    ):
+        raise FilePolicyError("Expected a positive threshold up to 250,000")
+    if args.contamination is not None and not update_config(
+        "ANOMALY_CONTAMINATION", str(args.contamination), persist=False
+    ):
+        raise FilePolicyError("Expected contamination above zero and at most 0.5")
 
     df = parse_log_file(str(filepath), log_format=fmt)
     if df.empty:
-        print(f"{Colors.RED}Error: Could not parse any log events from '{args.file}'.{Colors.RESET}", file=sys.stderr)
+        print(f"{Colors.RED}Error: Could not parse any log events from '{plain(args.file)}'.{Colors.RESET}", file=sys.stderr)
         sys.exit(1)
 
     detected_format = df["log_type"].mode()[0] if "log_type" in df.columns and not df["log_type"].empty else "unknown"
@@ -73,7 +74,7 @@ def cmd_analyze(args):
     if not args.no_ml:
         if not args.quiet:
             print(f"{Colors.DIM}[*] Running ML behavioral anomaly detection...{Colors.RESET}")
-        contamination = args.contamination or 0.05
+        contamination = get_config()["ANOMALY_CONTAMINATION"]
         ml_results = run_ml_analysis(df, contamination=contamination)
     else:
         ml_results = {
@@ -122,26 +123,23 @@ def cmd_analyze(args):
     if args.export_html:
         html_out = Path(args.export_html)
         report_html = generate_html_report(df, alerts_df, ml_results.get("summary"), filepath.name)
-        html_out.write_text(report_html, encoding="utf-8")
-        print(f"\n{Colors.GREEN}{Colors.BOLD}✔ HTML Report exported to: {html_out.resolve()}{Colors.RESET}")
+        write_private(html_out, report_html, source=filepath)
+        print(f"\n{Colors.GREEN}{Colors.BOLD}✔ HTML Report exported to: {plain(html_out.resolve())}{Colors.RESET}")
 
     if args.export_json:
         json_out = Path(args.export_json)
         report_json = generate_json_report(df, alerts_df, ml_results, filepath.name)
-        json_out.write_text(report_json, encoding="utf-8")
-        print(f"\n{Colors.GREEN}{Colors.BOLD}✔ JSON Report exported to: {json_out.resolve()}{Colors.RESET}")
+        write_private(json_out, report_json, source=filepath)
+        print(f"\n{Colors.GREEN}{Colors.BOLD}✔ JSON Report exported to: {plain(json_out.resolve())}{Colors.RESET}")
 
 
 def cmd_alerts(args):
     """Scan and list security alerts for a log file directly."""
     filepath = Path(args.file)
-    if not filepath.exists():
-        print(f"{Colors.RED}Error: File '{args.file}' not found.{Colors.RESET}", file=sys.stderr)
-        sys.exit(1)
 
     df = parse_log_file(str(filepath), log_format=args.format or "auto")
     if df.empty:
-        print(f"{Colors.RED}Error: Could not parse any log events from '{args.file}'.{Colors.RESET}", file=sys.stderr)
+        print(f"{Colors.RED}Error: Could not parse any log events from '{plain(args.file)}'.{Colors.RESET}", file=sys.stderr)
         sys.exit(1)
 
     raw_alerts = run_all_rules(df)
@@ -162,17 +160,20 @@ def cmd_rules(args):
 def cmd_config(args):
     """View or update configuration settings and thresholds."""
     print_banner()
+    failed = False
     if args.set:
         for item in args.set:
             if "=" not in item:
-                print(f"{Colors.RED}Error: Format must be KEY=VALUE (got '{item}'){Colors.RESET}", file=sys.stderr)
+                failed = True
+                print(f"{Colors.RED}Error: Format must be KEY=VALUE (got '{plain(item)}'){Colors.RESET}", file=sys.stderr)
                 continue
             k, v = item.split("=", 1)
             success = update_config(k, v, persist=True)
             if success:
-                print(f"{Colors.GREEN}✔ Updated {k.strip().upper()} = {v.strip()} (saved to .env){Colors.RESET}")
+                print(f"{Colors.GREEN}✔ Updated {plain(k.strip().upper())} = {plain(v.strip())} (saved to .env){Colors.RESET}")
             else:
-                print(f"{Colors.RED}✖ Failed to update '{k}'. Invalid key or value.{Colors.RESET}", file=sys.stderr)
+                failed = True
+                print(f"{Colors.RED}✖ Failed to update '{plain(k)}'. Invalid key or value.{Colors.RESET}", file=sys.stderr)
 
     # Show current settings
     cfg = get_config()
@@ -183,9 +184,9 @@ def cmd_config(args):
         "APP_VERSION": "Engine version identifier",
         "BRUTE_FORCE_THRESHOLD": "Failed authentication count before brute-force alert",
         "BRUTE_FORCE_WINDOW_SECONDS": "Time window in seconds for brute-force grouping",
-        "PORT_SCAN_THRESHOLD": "Connection drops/attempts before port-scan alert",
-        "PORT_SCAN_WINDOW": "Port scan time window (seconds)",
-        "ANOMALY_CONTAMINATION": "Isolation Forest anomaly sensitivity ratio (0.01 - 0.20)",
+        "PORT_SCAN_THRESHOLD": "Legacy setting (NET-001 uses 3 events)",
+        "PORT_SCAN_WINDOW": "Legacy setting (NET-001 groups by source)",
+        "ANOMALY_CONTAMINATION": "Isolation Forest anomaly sensitivity ratio (0 < value <= 0.5)",
         "AFTER_HOURS_START": "Hour (24h) when after-hours policy begins (e.g. 22 = 10 PM)",
         "AFTER_HOURS_END": "Hour (24h) when after-hours policy ends (e.g. 6 = 6 AM)",
     }
@@ -194,25 +195,24 @@ def cmd_config(args):
         desc = descriptions.get(k, "Configuration parameter")
         rows.append([k, str(v), desc])
     render_table(headers, rows)
+    if failed:
+        sys.exit(1)
 
 
 def cmd_report(args):
     """Generate and export a security report (HTML or JSON) from a log file."""
     filepath = Path(args.file)
-    if not filepath.exists():
-        print(f"{Colors.RED}Error: File '{args.file}' not found.{Colors.RESET}", file=sys.stderr)
-        sys.exit(1)
 
     df = parse_log_file(str(filepath), log_format=args.format or "auto")
     if df.empty:
-        print(f"{Colors.RED}Error: Could not parse log events from '{args.file}'.{Colors.RESET}", file=sys.stderr)
+        print(f"{Colors.RED}Error: Could not parse log events from '{plain(args.file)}'.{Colors.RESET}", file=sys.stderr)
         sys.exit(1)
 
     alerts_df = deduplicate_alerts(run_all_rules(df))
     if not alerts_df.empty:
         alerts_df = enrich_alerts(alerts_df)
 
-    ml_results = run_ml_analysis(df)
+    ml_results = run_ml_analysis(df, contamination=get_config()["ANOMALY_CONTAMINATION"])
     out_path = Path(args.output)
 
     report_fmt = args.type.lower() if args.type else ("json" if out_path.suffix.lower() == ".json" else "html")
@@ -222,16 +222,15 @@ def cmd_report(args):
     else:
         report_str = generate_html_report(df, alerts_df, ml_results.get("summary"), filepath.name)
 
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    out_path.write_text(report_str, encoding="utf-8")
-    print(f"{Colors.GREEN}{Colors.BOLD}✔ Successfully generated {report_fmt.upper()} report: {out_path.resolve()}{Colors.RESET}")
+    write_private(out_path, report_str, source=filepath)
+    print(f"{Colors.GREEN}{Colors.BOLD}✔ Successfully generated {report_fmt.upper()} report: {plain(out_path.resolve())}{Colors.RESET}")
 
 
 def build_parser() -> argparse.ArgumentParser:
     """Build the argument parser for the CyberSentinel CLI."""
     parser = argparse.ArgumentParser(
         prog="cybersentinel",
-        description=f"🛡️ {APP_TITLE} v{APP_VERSION} — {APP_SUBTITLE}",
+        description=f"🛡️ {plain(APP_TITLE)} v{plain(APP_VERSION)} — {APP_SUBTITLE}",
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
 
@@ -296,7 +295,16 @@ def main():
         parser.print_help()
         sys.exit(0)
 
-    args.func(args)
+    try:
+        args.func(args)
+    except FileNotFoundError:
+        parser.error("File not found. Check the source path.")
+    except OSError as exc:
+        parser.error(f"File operation failed ({type(exc).__name__}). Check paths and permissions.")
+    except FilePolicyError as exc:
+        parser.error(str(exc))
+    except (ValueError, RecursionError, OverflowError):
+        parser.error("Malformed or deeply nested input. Check the selected format.")
 
 
 if __name__ == "__main__":

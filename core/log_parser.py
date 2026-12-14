@@ -11,12 +11,13 @@ import csv
 import io
 import logging
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Optional
 from dateutil import parser as dt_parser
 
 import pandas as pd
 
-from config.settings import LOG_FORMATS
+from config.local import FilePolicyError, read_limited
 
 logger = logging.getLogger(__name__)
 
@@ -397,6 +398,8 @@ def _parse_json_log(content: str) -> list[dict]:
         else:
             items = []
 
+        if len(items) > 250000:
+            raise FilePolicyError("Split inputs above 250,000 events")
         for item in items:
             if not isinstance(item, dict):
                 continue
@@ -423,13 +426,13 @@ def _parse_json_log(content: str) -> list[dict]:
                     _extract_username(str(item)))
             rows.append({
                 "timestamp": _parse_timestamp(str(ts_val)) if ts_val else None,
-                "src_ip": ip,
-                "username": user,
+                "src_ip": ip if isinstance(ip, str) else None,
+                "username": user if isinstance(user, str) else None,
                 "message": str(msg)[:500],
                 "log_type": "json",
                 "raw": json.dumps(item)[:500],
                 **{k: v for k, v in item.items()
-                   if k not in ("timestamp", "time", "message", "Message")
+                   if k not in ("timestamp", "time", "message", "Message", "src_ip", "username", "log_type", "raw")
                    and not isinstance(v, (dict, list))},
             })
     except json.JSONDecodeError:
@@ -460,6 +463,8 @@ def _parse_csv_log(content: str) -> list[dict]:
     rows = []
     try:
         reader = csv.DictReader(io.StringIO(content))
+        if reader.fieldnames and len(reader.fieldnames) > 512:
+            raise FilePolicyError("CSV has more than 512 fields")
         for row in reader:
             # Detect timestamp column
             ts_val = ""
@@ -497,10 +502,11 @@ def _parse_csv_log(content: str) -> list[dict]:
                 "message": str(msg_val)[:500],
                 "log_type": "csv",
                 "raw": str(dict(row))[:500],
-                **{k: v for k, v in row.items()},
+                **{k: v for k, v in row.items()
+                   if k and k not in ("timestamp", "message", "src_ip", "username", "log_type", "raw")},
             })
-    except Exception as e:
-        logger.warning(f"CSV parse error: {e}")
+    except csv.Error as exc:
+        raise FilePolicyError("Invalid or oversized CSV field") from exc
     return rows
 
 
@@ -525,14 +531,14 @@ def detect_log_format(content: str, filename: str = "") -> str:
         return "csv"
 
     # Content hints
-    first_lines = "\n".join(content.splitlines()[:20])
+    first_lines = "\n".join(content[:8192].splitlines()[:20])
     if _SIMPLE_AUTH_RE.search(first_lines) or _SIMPLE_AUTH_RE2.search(first_lines):
         return "auth"
-    if re.search(r'\d{4}-\d{2}-\d{2}.*(?:\bSUCCESS\b|\bFAILED\b|\bFAILURE\b)', first_lines, re.I):
+    if re.search(r'\d{4}-\d{2}-\d{2}', first_lines) and re.search(r'\b(?:SUCCESS|FAILED|FAILURE)\b', first_lines, re.I):
         return "auth"
-    if re.search(r'\d+\.\d+\.\d+\.\d+.*\[.*\].*"[A-Z]+ .* HTTP', first_lines):
+    if any(_APACHE_RE.match(line) for line in first_lines.splitlines()):
         return "apache"
-    if re.search(r'kernel:.*SRC=.*DST=', first_lines):
+    if "kernel:" in first_lines and "SRC=" in first_lines and "DST=" in first_lines:
         return "firewall"
     if first_lines.strip().startswith('{') or first_lines.strip().startswith('['):
         return "json"
@@ -575,6 +581,8 @@ def parse_log(content: str, log_format: str = "auto",
         log_format = detect_log_format(content, filename)
 
     lines = content.splitlines()
+    if len(lines) > 250000:
+        raise FilePolicyError("Split inputs above 250,000 lines")
 
     parsers = {
         "auth":     lambda: _parse_auth_log(lines),
@@ -591,6 +599,12 @@ def parse_log(content: str, log_format: str = "auto",
     if not rows:
         return pd.DataFrame()
 
+    # pandas materializes the union of all fields for every record.
+    columns: set[str] = set()
+    for row in rows:
+        columns.update(row)
+        if len(columns) > 512 or len(columns) * len(rows) > 8_000_000:
+            raise FilePolicyError("Too many fields for batch analysis. Split the log or use the desktop.")
     df = pd.DataFrame(rows)
 
     # Ensure required columns exist
@@ -615,7 +629,16 @@ def parse_log(content: str, log_format: str = "auto",
 
 def parse_log_file(filepath: str, log_format: str = "auto") -> pd.DataFrame:
     """Read a log file from disk and parse it."""
-    with open(filepath, "r", encoding="utf-8", errors="replace") as f:
-        content = f.read()
-    import os
-    return parse_log(content, log_format, os.path.basename(filepath))
+    path = Path(filepath)
+    data = read_limited(path, 64 * 1024 * 1024)
+    if data.count(b"\n") > 250000 or data.count(b"\r") > 250000:
+        raise FilePolicyError("Split inputs above 250,000 lines")
+    content = data.decode("utf-8", errors="replace")
+    if log_format == "auto":
+        log_format = detect_log_format(content, path.name)
+    if log_format == "json":
+        if len(data) > 8 * 1024 * 1024:
+            raise FilePolicyError("Split JSON inputs above 8 MiB")
+    elif any(len(line) > 65536 for line in io.StringIO(content, newline=None)):
+        raise FilePolicyError("Split records above 65,536 characters")
+    return parse_log(content, log_format, path.name)

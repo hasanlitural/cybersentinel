@@ -125,7 +125,7 @@ def isolation_forest_detect(df: pd.DataFrame,
             f"Isolation Forest: {result['if_anomaly'].sum()} anomalies in {len(df)} events"
         )
     except Exception as e:
-        logger.error(f"Isolation Forest failed: {e}")
+        logger.error(f"Isolation Forest failed ({type(e).__name__})")
 
     return result
 
@@ -164,7 +164,7 @@ def lof_detect(df: pd.DataFrame, contamination: float = 0.05) -> pd.DataFrame:
             f"LOF: {result['lof_anomaly'].sum()} anomalies in {len(df)} events"
         )
     except Exception as e:
-        logger.error(f"LOF failed: {e}")
+        logger.error(f"LOF failed ({type(e).__name__})")
 
     return result
 
@@ -209,7 +209,7 @@ def zscore_detect(df: pd.DataFrame, threshold: float = 3.0) -> pd.DataFrame:
             f"Z-Score: {result['zscore_anomaly'].sum()} anomalies in {len(df)} events"
         )
     except Exception as e:
-        logger.error(f"Z-Score detection failed: {e}")
+        logger.error(f"Z-Score detection failed ({type(e).__name__})")
 
     return result
 
@@ -250,7 +250,7 @@ def timeseries_anomaly(df: pd.DataFrame,
             "anomalous_bins": ts[ts["is_anomaly"]],
         }
     except Exception as e:
-        logger.error(f"Timeseries anomaly failed: {e}")
+        logger.error(f"Timeseries anomaly failed ({type(e).__name__})")
         return {"bins": pd.DataFrame(), "anomalous_bins": pd.DataFrame()}
 
 
