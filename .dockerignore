@@ -1,0 +1,17 @@
+**
+!Dockerfile
+!LICENSE
+!packaging/constraints-py312.txt
+!cli.py
+!config/__init__.py
+!config/local.py
+!config/settings.py
+!core/__init__.py
+!core/alert_manager.py
+!core/log_parser.py
+!core/ml_detector.py
+!core/report_generator.py
+!core/threat_engine.py
+!data/rules/detection_rules.json
+!utils/__init__.py
+!utils/terminal_view.py
