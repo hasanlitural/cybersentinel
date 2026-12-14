@@ -35,3 +35,13 @@ PyInstaller built an unsigned Linux directory. Its --smoke launch verified local
 The offline Docker check used a read-only root and a non-root user. It reported 201 sample events, 57 alerts and 32 anomaly flags.
 The Qt sample capture measured 175 ms from window construction through first paint after imports, 2.499 s through the 555-event overview, a 67.5 ms maximum observed gap with a 20 ms timer and 9 ms close.
 Next check the clean wheel install and hosted CI, review runtime redistribution and finish release documentation.
+
+## Desktop inspection and CI follow-up
+
+In a live Linux desktop session, the extracted executable opened the native file picker,
+previewed docs/demo.log.sample and showed 40 events, two findings and three anomalies.
+The initial one-day chart reduced the sample to a single bar. It now uses 24 UTC hour bins
+for a single active day, with a matching event drill-down. All 16 desktop and service tests passed.
+The first hosted run passed static checks, Docker and Ubuntu 3.11. Windows pytest and
+Ubuntu 3.12 XCB smoke failed. The proxy blocked detailed job logs. Check the subsequent
+run's test annotations and explicit Qt library checks before considering the platform gates.

@@ -85,3 +85,58 @@ def test_tail(tmp_path):
     store = Store(tmp_path)
     analyze(store, [f], "live", interval=1, stop=stop, progress=lambda _: stop.set())
     assert store.history()[0]["state"] == "Stopped"
+
+
+def test_hour_drilldown_and_active_incidents(tmp_path):
+    s = Store(tmp_path)
+    sid = analyze(s, [Path("docs/demo.log.sample")], "Single day", contamination=0)
+    hours = s.overview(sid)["hours"]
+    assert len(hours) > 1 and sum(hours.values()) == 40
+    for hour, count in hours.items():
+        assert s.page(sid, "events", filters={"hour": hour})[0] == count
+    for state in ["New", "Archived", "Resolved"]:
+        s.incident(sid, "Test", state, "MEDIUM", "note", {})
+    assert s.page(sid, "incidents", filters={"active": True})[0] == 1
+
+
+def test_unavailable_model_preserves_rules(tmp_path, monkeypatch):
+    from sentinel import models
+
+    def unavailable(*_):
+        raise ImportError("No model")
+
+    monkeypatch.setattr(models, "analyze", unavailable)
+    s = Store(tmp_path)
+    sid = analyze(s, [Path("docs/demo.log.sample")], "Rules only")
+    assert s.history()[0]["model"].startswith("Unavailable")
+    assert s.page(sid, "detections")[0] == 2
+
+
+def test_streaming_limits_and_duplicate_markers(tmp_path, monkeypatch):
+    from sentinel import service
+
+    s = Store(tmp_path)
+    src = tmp_path / "example.log"
+    src.write_bytes(b"abc\nabc\n")
+    sid = analyze(s, [src], "Two", contamination=0)
+    assert s.page(sid, "events")[1][1]["duplicate_of"] == 1
+    assert s.history()[0]["duplicates"] == 1
+    monkeypatch.setattr(service, "MAX_EVENTS", 1)
+    with pytest.raises(ValueError, match="Session limit"):
+        analyze(s, [src], "Overflow")
+    assert len(s.history()) == 1
+    with pytest.raises(ValueError, match="1.32 files"):
+        analyze(s, [], "Empty")
+
+
+def test_live_invalid_input(tmp_path):
+    f = tmp_path / "source"
+    tail = Tail(f)
+    with pytest.raises(ValueError, match="regular local file"):
+        list(tail.poll())
+    f.write_bytes(b"x" * 65540)
+    with pytest.raises(ValueError, match="64 KiB"):
+        list(tail.poll())
+    f.write_bytes(b"binary\0record\n")
+    with pytest.raises(ValueError, match="UTF-8"):
+        list(tail.poll())

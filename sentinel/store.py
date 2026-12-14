@@ -133,6 +133,9 @@ class Store:
             if value:
                 if key == "active":
                     sql += " AND json_extract(data,'$.status') IN ('New','Investigating','Confirmed')"
+                elif key == "hour":
+                    sql += " AND substr(json_extract(data,'$.time'),1,13)=?"
+                    args.append(value)
                 elif key == "date":
                     sql += " AND substr(json_extract(data,'$.time'),1,10)=?"
                     args.append(value)
@@ -224,6 +227,16 @@ class Store:
                     (sid,),
                 )
             )
+            hours = {}
+            if len(days) == 1:
+                hours = dict(
+                    db.execute(
+                        """SELECT substr(json_extract(data,'$.time'),1,13) AS hour,count(*)
+                       FROM records WHERE session=? AND kind='events' AND hour IS NOT NULL
+                       GROUP BY hour ORDER BY hour""",
+                        (sid,),
+                    )
+                )
             active = db.execute(
                 """SELECT count(*) FROM records WHERE session=? AND kind='incidents'
                 AND json_extract(data,'$.status') IN ('New','Investigating','Confirmed')""",
@@ -231,6 +244,7 @@ class Store:
             ).fetchone()[0]
             return {
                 "days": days,
+                "hours": hours,
                 "active": active,
                 "severity": groups("detections", "severity"),
                 "categories": groups("detections", "category"),

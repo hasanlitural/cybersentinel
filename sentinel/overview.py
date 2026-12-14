@@ -47,6 +47,7 @@ class Overview(QScrollArea):
         self.chart.setMouseEnabled(x=True, y=False)
         self.chart.scene().sigMouseClicked.connect(self.clicked)
         self.days = []
+        self.timeline = label("Event activity   /   UTC", "section")
         self.span = combo(
             ["Last 60 active days", "Last 30 active days", "Last 7 active days"],
             "Timeline range",
@@ -54,7 +55,7 @@ class Overview(QScrollArea):
         self.span.currentIndexChanged.connect(self.redraw)
         self.box.addLayout(
             row(
-                label("Event activity   /   UTC", "section"),
+                self.timeline,
                 None,
                 self.span,
                 button("Reset zoom", self.redraw),
@@ -109,7 +110,10 @@ class Overview(QScrollArea):
         if self.days:
             i = round(self.chart.getViewBox().mapSceneToView(event.scenePos()).x())
             if 0 <= i < len(self.days):
-                self.drill.emit("events", {"date": self.days[i]})
+                self.drill.emit(
+                    "events",
+                    {("hour" if self.data.get("hours") else "date"): self.days[i]},
+                )
 
     def evidence(self):
         index = self.grid.currentIndex()
@@ -119,7 +123,7 @@ class Overview(QScrollArea):
     def update_data(self, meta, data):
         self.data = data
         self.summary.setText(
-            f"{len(meta['sources'])} sources    /    {meta['errors']:,} record errors    /    {meta['duplicates']:,} repeats retained    /    {meta['model']}"
+            f"{len(meta['sources'])} {'source' if len(meta['sources']) == 1 else 'sources'}    /    {meta['errors']:,} record errors    /    {meta['duplicates']:,} repeats retained    /    {meta['model']}"
         )
         for k, b in self.metrics.items():
             count = data["active"] if k == "incidents" else meta[k]
@@ -135,14 +139,24 @@ class Overview(QScrollArea):
 
     def redraw(self):
         self.chart.clear()
-        data = self.data.get("days", {})
-        self.days = sorted(data)[-(60, 30, 7)[self.span.currentIndex()] :]
+        hours = self.data.get("hours")
+        self.span.setVisible(not hours and bool(self.data.get("days")))
+        data = hours or self.data.get("days", {})
+        if hours:
+            day = next(iter(hours))[:10]
+            self.days = [f"{day}T{hour:02d}" for hour in range(24)]
+            self.timeline.setText(f"Hourly activity   /   {day} UTC")
+        else:
+            self.days = sorted(data)[-(60, 30, 7)[self.span.currentIndex()] :]
+            self.timeline.setText(
+                "Active days   /   UTC" if self.days else "No valid timestamps"
+            )
         self.chart.setVisible(bool(self.days))
         if not self.days:
             return
-        counts = [data[d] for d in self.days]
+        counts = [data.get(d, 0) for d in self.days]
         ticks = [
-            (i, d)
+            (i, d[-2:] + ":00" if hours else d)
             for i, d in enumerate(self.days)
             if i % ((len(self.days) + 5) // 6) == 0
         ]
