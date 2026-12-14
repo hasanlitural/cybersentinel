@@ -11,6 +11,16 @@ from PyInstaller.__main__ import run
 
 def collect_notices(dest: Path) -> None:
     shutil.copytree("packaging/notices", dest)
+    shutil.copyfile("LICENSE", dest / "CyberSentinel-MIT.txt")
+    shutil.copyfile(
+        Path(sys.base_prefix)
+        / (
+            "LICENSE.txt"
+            if sys.platform == "win32"
+            else f"lib/python{sys.version_info.major}.{sys.version_info.minor}/LICENSE.txt"
+        ),
+        dest / "Python-LICENSE.txt",
+    )
     shutil.copyfile("docs/detection.md", dest / "detection.md")
     dependencies = Path("requirements.txt").read_text().splitlines()
     dependencies.append("pyinstaller")

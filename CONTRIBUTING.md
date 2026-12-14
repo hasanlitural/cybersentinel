@@ -5,10 +5,9 @@ with acceptance checks. Search [existing issues](https://github.com/hasanlitural
 before proposing a change. Send suspected vulnerabilities through the
 [security process](SECURITY.md). Follow the [code of conduct](CODE_OF_CONDUCT.md).
 
-The initial repository has no project license. The owner must resolve reuse
-and contribution terms before accepting outside code for distribution. For
-now, reproducible bug reports, accessibility observations and design feedback
-are especially useful. Never submit data you lack permission to share.
+Original CyberSentinel code is available under the [MIT License](LICENSE).
+Submit only code you have the right to contribute under these terms. Include
+third-party notices. Never submit data you lack permission to share.
 
 ## Local verification
 

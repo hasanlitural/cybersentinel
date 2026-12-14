@@ -11,3 +11,10 @@ for automated Qt tests. No installation is needed on this machine.
 - On recovery all 14 legacy security regressions and all three original scripts passed, including 13 CLI checks. The scripts ran from a fresh temporary copy to protect local settings.
 
 Next gate is the integrated Qt workflow, including async navigation, cancellation and screenshots. Then complete package installation tests, scans, documentation and rights review. Do not publish an unverified build.
+
+## License checkpoint after 868cce0
+
+Tural Hasanli confirmed ownership/control and authorized MIT licensing for original code.
+The packaging notice collector reproduced the license byte-for-byte alongside Python and upstream notices.
+The dependency inventory uses permissive licensing, Qt LGPL terms and PyInstaller's bundler exception.
+Retain the MITRE notice, Qt notices and replacement rights. Inspect native bundle contents before any public distribution.

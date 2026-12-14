@@ -6,7 +6,7 @@ turning one into an issue.
 
 ## Before stable distribution
 
-- Confirm project ownership, license terms and redistribution obligations.
+- Reconcile the native library inventory and redistribution obligations before publishing binaries.
   Review packaged third-party notices before any public release.
 - Verify clean Windows installation, offline analysis, upgrade and removal
   as a standard user. Include a Unicode profile, a path with spaces and a

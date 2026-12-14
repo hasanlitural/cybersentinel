@@ -67,7 +67,7 @@ Windows installation, failure recovery and reproducible evaluation.
 ## Gaps before submission
 
 1. Verify current official requirements and confirm the actual applicant's role.
-2. Obtain an authorized license and review third-party redistribution terms.
+2. The owner authorized MIT licensing for the original code. Verify third-party redistribution terms and the public license file.
    A public repository alone does not establish open-source status.
 3. Publish a reviewed revision only with appropriate authorization. Replace
    local references with accessible, verified test, CI and release evidence.
