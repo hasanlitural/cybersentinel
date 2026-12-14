@@ -1,0 +1,111 @@
+from pathlib import Path
+
+from PySide6.QtWidgets import (
+    QCheckBox,
+    QDialog,
+    QDialogButtonBox,
+    QFormLayout,
+    QPlainTextEdit,
+    QSpinBox,
+    QVBoxLayout,
+)
+
+from . import export, ingest
+from .store import LEVELS, STATES
+from .widgets import combo, label, line, viewer
+
+
+class Form(QDialog):
+    def __init__(self, parent, title, action):
+        super().__init__(parent)
+        self.setWindowTitle(title)
+        self.resize(560, 400)
+        layout = QVBoxLayout(self)
+        self.form = QFormLayout()
+        layout.addLayout(self.form, 1)
+        box = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
+        box.accepted.connect(self.accept)
+        box.rejected.connect(self.reject)
+        self.ok = box.button(QDialogButtonBox.Ok)
+        self.ok.setText(action)
+        self.ok.setObjectName("primary")
+        layout.addWidget(box)
+
+
+class Import(Form):
+    def __init__(self, parent, files: list[Path], live=False):
+        super().__init__(
+            parent,
+            "Monitor a local log" if live else "Import local logs",
+            "Start monitoring" if live else "Analyze",
+        )
+        self.name = line("Session name")
+        self.name.setMaxLength(120)
+        self.name.setText(
+            files[0].name + (f" + {len(files) - 1}" if len(files) > 1 else "")
+        )
+        self.mode = combo(ingest.MODES, "Parser")
+        self.form.addRow("Session", self.name)
+        self.interval = QSpinBox()
+        self.interval.setRange(1, 300)
+        self.interval.setValue(3)
+        self.interval.setSuffix(" s")
+        if live:
+            self.form.addRow("Poll every", self.interval)
+        else:
+            self.form.addRow("Format", self.mode)
+        preview = viewer("First source preview")
+        preview.setPlainText(ingest.preview(files[0]))
+        self.form.addRow(f"First file preview   /   {len(files)} selected", preview)
+        info = label(
+            "Only import authorized data. Raw records are saved locally until deleted. "
+            + (
+                "Starts from the beginning. UTF-8, one record per line. Stop to finalize IP scores."
+                if live
+                else "Evidence is processed in selection order. Use chronological files."
+            ),
+            "hint",
+        )
+        info.setWordWrap(True)
+        self.form.addRow(info)
+
+
+class Incident(Form):
+    def __init__(self, parent, item):
+        super().__init__(parent, "Incident record", "Save incident")
+        self.title = line("Investigation title")
+        self.title.setText(item.get("title", item.get("name", "")))
+        self.state = combo(STATES, "Status")
+        self.state.setCurrentText(
+            item.get("status", "New") if "timeline" in item else "New"
+        )
+        self.level = combo(LEVELS, "Severity")
+        self.level.setCurrentText(item.get("severity") or "MEDIUM")
+        self.note = QPlainTextEdit()
+        self.note.setAccessibleName("New timeline note")
+        self.form.addRow("Title", self.title)
+        self.form.addRow("Status", self.state)
+        self.form.addRow("Severity", self.level)
+        self.form.addRow("Timeline note", self.note)
+
+
+class Report(Form):
+    def __init__(self, parent):
+        super().__init__(parent, "Export session report", "Choose destination…")
+        self.sections = {}
+        for name in export.SECTIONS:
+            field = QCheckBox(name.title())
+            field.setChecked(name != "events")
+            self.sections[name] = field
+            self.form.addRow(field)
+        self.kind = combo(["HTML", "JSON", "CSV", "PDF"], "File type")
+        self.form.addRow("Format", self.kind)
+        self.redact = QCheckBox("Redact to aggregate counts only")
+        self.redact.setChecked(True)
+        self.form.addRow(self.redact)
+        warning = label(
+            "Full reports can contain sensitive evidence. Each section is capped at 10,000 rows or 4 million JSON characters. Reports mark truncation.",
+            "warning",
+        )
+        warning.setWordWrap(True)
+        self.form.addRow(warning)

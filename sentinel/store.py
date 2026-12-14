@@ -131,7 +131,9 @@ class Store:
             args.append(query)
         for key, value in (filters or {}).items():
             if value:
-                if key == "date":
+                if key == "active":
+                    sql += " AND json_extract(data,'$.status') IN ('New','Investigating','Confirmed')"
+                elif key == "date":
                     sql += " AND substr(json_extract(data,'$.time'),1,10)=?"
                     args.append(value)
                 else:

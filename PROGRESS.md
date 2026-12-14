@@ -18,3 +18,11 @@ Tural Hasanli confirmed ownership/control and authorized MIT licensing for origi
 The packaging notice collector reproduced the license byte-for-byte alongside Python and upstream notices.
 The dependency inventory uses permissive licensing, Qt LGPL terms and PyInstaller's bundler exception.
 Retain the MITRE notice, Qt notices and replacement rights. Inspect native bundle contents before any public distribution.
+
+## Native application checkpoint after e07cef8
+
+All eight integrated pytest-qt tests passed on Linux offscreen, including the three themes at
+1024×720 and 1366×768, search, file selection, drag/drop, evidence, incidents, report export,
+session switching, live stop, cancellation, recovery, restart and worker shutdown.
+The installed entry point supports --smoke with a disposable analysis and PDF. Source smoke passed.
+Next verify the frozen Linux build, distribution archives, screenshots and final regression gates.
