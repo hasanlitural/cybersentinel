@@ -3,3 +3,7 @@ anti-ai-slop: all changes and reviews
 desktop: Qt, interaction, visual verification, accessibility
 evidence: parsers, data, SOC, correlation, forensics, models, evaluation
 release: testing, security, performance, packaging and recovery
+security: trust boundaries, privacy, dependencies and threat model
+recovery: checkpoint recovery, Git continuity and context management
+anti-vibe-coding: implementation, regression checks and refactoring
+maintainer: contribution review, documentation and public evidence

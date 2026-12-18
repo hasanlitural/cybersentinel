@@ -61,3 +61,11 @@ A new isolated environment installed the local wheel outside the repository,
 passed pip check, loaded AUTH-001 via cybersentinel-cli and completed the GUI
 analysis and PDF smoke test. Both archives contain the license, desktop module,
 icon and bundled notices and exclude local .env. See reports/ANTI_AI_SLOP_AUDIT.md.
+
+## Maintenance checkpoint after 3210c53
+
+Eight project skills resolve from the registry with matching YAML names and
+descriptions. The added security, recovery, maintainer and anti-vibe-coding
+procedures share the existing domain skills. All Markdown file links checked
+locally. Run 50390287681 passed the Windows desktop and legacy scripts.
+Await the installer result before closing distribution checks.
