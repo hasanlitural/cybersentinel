@@ -53,3 +53,11 @@ tests reported width 1186 instead of 1024. Reproduced oversized page minimums
 with large text locally. Page-local scrolling and wrapping restored 1024 at
 16 and 18 pt. Original layout assertions and a new 22 pt rule action reachability
 test passed locally. Verify the Windows runner and installer next.
+
+## 784d77f local release validation
+
+All 171 pytest cases passed on Linux with 90% statement coverage of sentinel.
+A new isolated environment installed the local wheel outside the repository,
+passed pip check, loaded AUTH-001 via cybersentinel-cli and completed the GUI
+analysis and PDF smoke test. Both archives contain the license, desktop module,
+icon and bundled notices and exclude local .env. See reports/ANTI_AI_SLOP_AUDIT.md.

@@ -1,0 +1,42 @@
+# CyberSentinel 1.0.0b1 review
+
+Reviewed the beta implementation at 784d77f. The stable release review remains open.
+The reference workflow imports a local log, selects a finding, inspects the
+supporting events, records a decision and exports selected report sections.
+
+## Findings and corrections
+
+| Area | Observation and correction | Verification |
+|---|---|---|
+| Layout | Windows minimum-size hints forced 1186 pixels in a 1024-pixel window. Page-local scrolling keeps controls reachable. Heading hints wrap. | Original three layout tests plus a 22-point action visibility check in tests/test_desktop.py. |
+| Evidence | A single daily bar obscured within-day activity. Single-day sessions now use hourly UTC buckets. | tests/test_service.py checks each hour against its event query. |
+| Interaction | A worker could lose the signal receiver before delivery, leaving empty views. The window owns the receiver through completion. Searches discard obsolete results. | Desktop import, investigative navigation, cancellation and shutdown tests. |
+| Alert quality | Legacy grouping merged separate bursts. A quiet interval now starts a new group. The desktop preserves supporting IDs and displays its confidence rationale in the rule guide. | Legacy window regression and [detection evaluation](../docs/detection.md). |
+| Input safety | Imported text could reach HTML or the terminal unchanged. Escaping, output controls, file limits and private writes now cover both analysis workflows. | [Threat model](../docs/security.md) and export, parser and legacy security suites. |
+| Delivery | The initial documentation described the CLI alone. Installation, synthetic investigation, license and release boundaries now accompany real captures. | [README](../README.md) and [release procedure](../docs/release.md). |
+
+## Visual and performance evidence
+
+Inspected the [dark overview](../docs/screens/overview.png), [light finding details](../docs/screens/detections.png)
+and [AMOLED rule manager](../docs/screens/rules.png) at 1366×800.
+Counts and the activity plot reflect the included samples, with no production seed data.
+The overview shows active days only. Adjacent bars can represent nonconsecutive dates.
+Tables expose additional fields by scrolling and selection. Navigation has text labels,
+keyboard search and a reduced-motion setting. Severity uses text independently of color.
+OS screen readers, high-contrast modes and mixed-DPI monitors still need manual checks.
+
+Run `python -m benchmarks.desktop` in a disposable checkout to regenerate these captures.
+On the Linux offscreen run, first paint after module imports took 133 ms.
+Processing through overview took 1.68 s for 555 records. Median and maximum
+observed intervals of a 20 ms timer were 19.9 and 68.8 ms. Close took 3.2 ms.
+One observation cannot establish latency percentiles or an end-to-end cold start.
+See [larger inputs](../docs/performance.md) and the [CLI baseline](../docs/baseline.md).
+
+## Release concerns
+
+171 local tests passed with 90% statement coverage of sentinel. The synthetic
+authentication evaluation missed two scenarios and flagged one benign scenario.
+Evidence retention is manual, files are unencrypted, custom rules are limited
+to constrained matching and monitoring covers individual files. Review provenance,
+native libraries, source distribution obligations, installer signing and platform
+results in [PROGRESS.md](../PROGRESS.md) before any stable release.

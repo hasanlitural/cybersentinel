@@ -1,86 +1,53 @@
-CyberSentinel is a Python-based command-line cybersecurity tool that focuses on log analysis and threat detection. It is designed to identify suspicious activities and potential threats utilizing a combination of rule-based detection and machine learning techniques, catering to defensive security and security automation.
+# CyberSentinel
 
-### Features
-- **Multi-Format Log Analysis:** Supports various log formats including Linux authentication logs, Syslog, Apache access logs, and Windows Event Logs.
-- **Rule-Based Threat Detection:** Incorporates 18 detection rules addressing issues like brute-force attacks, web attacks, and privilege escalations.
-- **ML Anomaly Detection:** Utilizes methods such as Isolation Forest and Local Outlier Factor to spot unusual behaviors.
-- **IP Risk Scoring:** Evaluates behavioral risk scores for source IPs.
-- **MITRE ATT&CK Mapping:** Links detection rules with relevant attack techniques.
-- **Terminal Interface:** Allows user interaction through the command line.
-- **Report Generation:** Can export findings in HTML or JSON formats.
-- **Automated Testing:** Includes test suites for various functionalities.
+CyberSentinel is an offline desktop application for investigating security logs. Import authorized records, follow a detection to its supporting events and keep an investigation timeline in a local SQLite workspace. The optional batch CLI remains available.
 
-### Technologies Used
-The system is built with:
-- Python 3, Pandas, NumPy
-- Scikit-learn for machine learning components
-- Regular Expressions for log parsing
-- JSON for data handling
-- Argparse for command-line functionality
+**1.0.0b1 is a beta.** See [verification results](PROGRESS.md) and [remaining release checks](ROADMAP.md). No account, server or API key is required.
 
-### Installation Steps
-1. Requirements: Python 3.10+, pip.
-2. Clone repository:
-   ```bash
-   git clone https://github.com/hasanlitural/cybersentinel.git
-   cd cybersentinel
-   ```
-3. Install dependencies:
-   ```bash
-   python -m pip install -r requirements.txt
-   ```
+![Dark overview showing the four included log samples](docs/screens/overview.png)
 
-### Usage
-The command-line interface provides various functionalities:
-- **Analyze Security Logs:** 
-  ```bash
-  python cli.py analyze data/sample_logs/auth.log.sample --limit 5
-  ```
-- **View Detection Rules:**
-  ```bash
-  python cli.py rules
-  ```
-- **Generate Security Reports:**
-  ```bash
-  python cli.py report data/sample_logs/auth.log.sample -o reports/analysis.json -t json
-  ```
-- Additional commands include alerts and configuration help.
+## Install and launch
 
-### Threat Detection Capabilities
-CyberSentinel includes rules that cover different security concerns:
-- **Authentication:** Monitoring logs for unauthorized access attempts.
-- **Web Security:** Safeguarding against vulnerabilities like SQL injections.
-- **Network Security:** Detecting port scans and unusual connection patterns.
-- **System Security:** Tracking suspicious processes and file permissions.
+Use an unsigned review build only after confirming its provenance and SHA-256 digest. The [build guide](docs/release.md) describes platform requirements, artifact checks and removal.
 
-### Machine Learning Application
-The system applies various ML techniques, including:
-- **Isolation Forest** for anomaly detection
-- **Local Outlier Factor** for density-based anomalies
-- **Z-Score Analysis** for detecting statistical deviations
-- **Time-Series Analysis** for activity volume monitoring
+- **Windows x64** — In the Windows review artifact, verify the installer with `Get-FileHash .\CyberSentinel-Setup.exe -Algorithm SHA256`. Run it as your normal user. Launch CyberSentinel from Start. To uninstall, use Installed apps. Manage evidence separately under Workspaces.
+- **Linux x86-64** — Extract the Linux tarball into a private folder and run `./CyberSentinel/CyberSentinel`. Keep the adjacent libraries and notices. A graphical desktop with Qt platform dependencies is required. Remove the extracted directory to uninstall.
+- **From this checkout** — Use Python 3.11 or 3.12 with a dedicated virtual environment. The existing PyPI project named `cybersentinel` is unrelated. This distribution uses `cybersentinel-desktop`.
 
-Machine learning findings are indicative and not definitive, warranting further investigation.
+```sh
+python -m venv .venv
+# On Windows PowerShell use .\.venv\Scripts\Activate.ps1
+source .venv/bin/activate
+python -m pip install .
+cybersentinel
+```
 
-### Project Structure
-The project consists of a robust directory and file organization, including the main application scripts, data samples, configuration files, test scripts, and utility modules.
+For existing development environments, run `python -m sentinel.desktop`. A verified local wheel can replace the dot in the install command.
 
-### Testing
-The project includes comprehensive testing with a verified CLI test run encountering no failures, ensuring reliability in command handling and log format support.
+## Investigate a sign-in
 
-### Limitations
-CyberSentinel acknowledges certain limitations:
-- Possible false positives in detection rules.
-- Issues with log format normalization and missing IP data affecting reporting.
-- Machine learning anomalies requiring additional validation.
+1. Create a training workspace. Import [the synthetic SSH sample](docs/demo.log.sample) with Ctrl+O. Keep Auto, default rules and the 5% model tail.
+2. Select **Threat detection**. Open AUTH-001 for the five failures at events 33–37. Compare AUTH-004 with events 35–38. A later success warrants checking the account owner's activity.
+3. Inspect the address in **IP intelligence**. Compare the three outlier candidates under **Anomalies**. Isolation Forest and Local Outlier Factor rank relative behavior within the sample. Neither proves compromise.
+4. Search **MITRE ATT&CK** for T1078. Review the partial mapping and follow the related finding. Choose **Create incident**, record the evidence and update the status when corroboration is available.
+5. Open **Reports**. Select sections and export HTML, JSON, CSV or PDF. Redaction defaults to aggregate counts. Compare with the [example HTML report](docs/example.html) and [export guide](docs/reports.md).
 
-### Future Improvements
-Proposed enhancements include better log parsing, improved threat correlation, diminished false positives, and performance optimization.
+[Light detection view](docs/screens/detections.png) · [AMOLED rule editor](docs/screens/rules.png)
 
-### Ethical Considerations
-CyberSentinel should only be used for authorized security analysis, emphasizing responsible handling of logs and confidentiality.
+## Analysis boundaries
 
-### License
-A license has not been specified yet. Add a LICENSE file before declaring the project open-source.
+- [Import formats](docs/formats.md) include OpenSSH, PAM, traditional syslog, Apache/Nginx, selected firewall and DNS records, CSV, JSON, JSON Lines, Windows JSON exports and plain text. Convert binary EVTX before import. Yearless records assume the current UTC year. Review time assumptions before combining sources.
+- Each session accepts up to 32 files and 256 MiB. The desktop limits event and finding counts to approximately 250,000 each. Supply files in time order. Repeats remain visible and can contribute to thresholds.
+- The desktop has [22 built-in indicators](docs/detection.md), constrained literal custom rules and 13 offline Enterprise ATT&CK v17.1 references. IP scores reflect local observations. [Model limits](docs/models.md) include a bounded sample and a 20-row minimum. Disable models in Settings by setting the tail to zero.
+- **Live monitoring** reads one authorized local UTF-8 text file from the beginning, then polls for complete appended lines. Stop to finalize address scores. Rotation can lose or repeat records. There is no background daemon.
+- [Workspaces](docs/storage.md), notes, original records and backups are unencrypted. Use a private account and trusted storage. Review [security assumptions](docs/security.md) before importing sensitive data. No telemetry or automatic remote lookup runs during analysis.
 
-CyberSentinel v1.0.0 — Blue Team Security Log Analysis with Python
+## Engineering and evaluation
+
+The [Qt shell](docs/architecture.md) submits work to background services. The event explorer pages through SQLite results. In one [Linux benchmark](docs/performance.md), 50,000 synthetic SSH events took 5.133 seconds and peaked at 125.6 MiB. In [12 controlled authentication scenarios](docs/detection.md), three rules yielded four true positives, five true negatives, one false positive and two misses. Those results describe these fixtures only.
+
+For automation, run `cybersentinel-cli analyze data/sample_logs/auth.log.sample --limit 5`, `python cli.py rules` or use the [headless container](docs/docker.md). The CLI retains its separate batch parsers and rule set. Counts can differ from desktop results.
+
+[Contribute](CONTRIBUTING.md) · [Report a vulnerability](SECURITY.md) · [Get support](SUPPORT.md) · [Changes](CHANGELOG.md)
+
+Original CyberSentinel code is [MIT licensed](LICENSE), copyright 2026 Tural Hasanli. Third-party software and ATT&CK content retain their own [notices](packaging/notices/README.md).
