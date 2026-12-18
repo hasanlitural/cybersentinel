@@ -155,3 +155,13 @@ of one version cannot establish those results.
    attach the matching artifacts and checksums, include exact test
    platforms, security results, known limitations and upgrade instructions.
    Mark beta versions as prereleases. Never replace an existing release.
+
+## Reviewing beta artifacts
+
+Pushing a desktop-beta-* branch also runs the platform checks and produces
+seven-day review artifacts on successful Python 3.12 jobs. In the Actions run,
+check the commit, download the ZIP for your operating system and verify the
+archive digest against GitHub's artifact metadata. Extract it in a new directory.
+Verify the installer or tarball against SHA256SUMS inside that ZIP. Do not
+substitute a separately built wheel with the same name. Check the packaging
+and security notes above before redistributing.

@@ -40,3 +40,11 @@ Evidence retention is manual, files are unencrypted, custom rules are limited
 to constrained matching and monitoring covers individual files. Review provenance,
 native libraries, source distribution obligations, installer signing and platform
 results in [PROGRESS.md](../PROGRESS.md) before any stable release.
+
+## Platform follow-up
+
+[GitHub Actions](https://github.com/hasanlitural/cybersentinel/actions/runs/50390287681)
+confirmed the three previously failing Windows layout cases. All build jobs passed,
+including Windows installation, two application launches and uninstallation.
+See [the checkpoint](../PROGRESS.md) for the exact SHA, skipped cases and remaining
+interactive checks. The beta designation still applies.

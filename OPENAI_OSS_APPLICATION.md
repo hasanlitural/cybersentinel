@@ -1,6 +1,6 @@
 # Codex for Open Source application evidence
 
-**Draft, unsubmitted. Eligibility remains unverified.** On 2026-12-13 the
+**Draft, unsubmitted. Eligibility remains unverified.** On 2026-12-13 and on revisiting the application form on 2026-12-18, the
 network proxy denied access to the [OpenAI application page](https://openai.com/form/codex-for-oss/)
 and developer community pages with HTTP 403. The [official Codex repository](https://github.com/openai/codex)
 did not establish the current program requirements. Before applying, check the
@@ -15,7 +15,7 @@ and students follow defensive indicators back to local log evidence. The
 desktop beta aims to support investigations on machines where sensitive
 records must stay offline.
 
-On 2026-12-13 the [GitHub repository API](https://api.github.com/repos/hasanlitural/cybersentinel)
+On 2026-12-13 and on revisiting the application form on 2026-12-18, the [GitHub repository API](https://api.github.com/repos/hasanlitural/cybersentinel)
 reported a public repository owned by `hasanlitural`, zero stars, zero forks,
 zero open issues and no detected project license. The
 [contributor endpoint](https://api.github.com/repos/hasanlitural/cybersentinel/contributors)
@@ -32,7 +32,7 @@ not establish additional public contributors.
 
 ## Development evidence for review
 
-The local `work` branch added model scoring in `768cf23`, session storage in
+The public [desktop-beta-1 branch](https://github.com/hasanlitural/cybersentinel/tree/desktop-beta-1) added model scoring in `768cf23`, session storage in
 `d65009a`, detection and correlation in `a9bbd16`, safe report handling in
 `45efe6d` and bounded ingestion in `79b4202`. The PySide6 desktop uses
 Python services independent of Qt and a local SQLite workspace. Input bounds,
@@ -47,6 +47,21 @@ produced 40 events, two rule matches, three statistical outliers and no parse
 errors. Its built-in rules cited records 33–37 and 35–38 respectively.
 The [model evaluation](docs/models.md) uses a deliberately planted outlier.
 These small fixtures cannot establish production accuracy or user impact.
+
+## Beta evidence as of 2026-12-18
+
+The owner authorized the MIT license for the original project, copyright
+Tural Hasanli. The public default branch still represents the CLI baseline.
+The repository API reported zero stars, forks and open issues on recheck.
+Automated commits and build downloads provide no evidence of adoption.
+
+[Build 784d77f](https://github.com/hasanlitural/cybersentinel/actions/runs/50390287681)
+passed 171 tests on each of Ubuntu Python 3.11 and 3.12. The local development
+run measured 90% statement coverage of the sentinel package. A prior
+[50,000-row synthetic run](docs/performance.md) took 5.133 seconds and peaked
+at 125.6 MiB. The [three-rule exercise](docs/detection.md) produced one
+false positive and two misses. Improving sequence detection with broader
+labeled telemetry is a concrete maintenance need.
 
 ## Proposed maintenance work
 
@@ -69,8 +84,7 @@ Windows installation, failure recovery and reproducible evaluation.
 1. Verify current official requirements and confirm the actual applicant's role.
 2. The owner authorized MIT licensing for the original code. Verify third-party redistribution terms and the public license file.
    A public repository alone does not establish open-source status.
-3. Publish a reviewed revision only with appropriate authorization. Replace
-   local references with accessible, verified test, CI and release evidence.
+3. Link the reviewed release if one is published. Keep beta CI evidence separate from adoption metrics.
 4. Recheck public activity and document genuine adoption if it exists.
    Assess the available evidence against the current selection criteria.
 5. Require explicit authorization before submitting any application.

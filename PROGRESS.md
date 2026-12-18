@@ -69,3 +69,38 @@ descriptions. The added security, recovery, maintainer and anti-vibe-coding
 procedures share the existing domain skills. All Markdown file links checked
 locally. Run 50390287681 passed the Windows desktop and legacy scripts.
 Await the installer result before closing distribution checks.
+
+## Verified beta checkpoint · 2026-12-18
+
+Branch **desktop-beta-1**. Tested executable revision **784d77fe5b6ad4adf93e9c0f4da37feca9179f94**.
+Later documentation, screenshots and skills do not change runtime or test code.
+Use git log -1 for the latest documentation revision.
+
+| Gate | Evidence |
+|---|---|
+| [Windows Server 2025, Python 3.12](https://github.com/hasanlitural/cybersentinel/actions/runs/50390287681/job/155466161591) | 169 passed, zero failures. Two platform skips for symlink privilege and POSIX FIFO support. All three layout tests and all three legacy scripts passed. |
+| Installer | Built by Inno Setup after PyInstaller. Per-user silent install twice in a Unicode path containing spaces, smoke after each install, uninstaller returned success and removed the executable. Each launch used disposable data, rules, models and PDF generation. |
+| [Ubuntu CI](https://github.com/hasanlitural/cybersentinel/actions/runs/50390287681) | 171 passed with no skips on both Python 3.11 and 3.12. Both passed legacy scripts. Wheel and standalone Linux XCB smoke passed. Downloaded tarball passed an additional Debian 13 offscreen smoke. |
+| Security and quality | Ruff, formatting, mypy on store.py, Bandit, pip-audit and Gitleaks passed on the tested revision. No claim of complete native dependency clearance. |
+| [Docker](https://github.com/hasanlitural/cybersentinel/actions/runs/50390287638) | Passed non-root offline analysis. |
+
+Verified both uploaded ZIP digests against GitHub metadata and verified individual SHA-256 values.
+The unsigned binaries have seven-day artifact retention. Preserve copies before expiry.
+Local Python archives in /workspace/delivery were built with updated documentation.
+Use that directory's SHA256SUMS for those archives.
+
+- [Windows artifact](https://github.com/hasanlitural/cybersentinel/actions/runs/50390287681/artifacts/17269335091) installer SHA-256 `1a9909d547c0a9b25490d72bbcca22ac1c90a9c56d3f1b7b9de694b0f888a53b`.
+- [Linux artifact](https://github.com/hasanlitural/cybersentinel/actions/runs/50390287681/artifacts/17266854913) bundle SHA-256 `10dc82e6e41dbf1295573c29f18ea21fd1b12617f3cc321254dfaa50d02a09f1`.
+
+### Resume before stable release
+
+First verify the installer digest in an offline Windows desktop VM without Python.
+Follow docs/release.md for non-English profile and Unicode username checks, shortcut behavior,
+interactive file selection, incident persistence across process restarts and upgrade from a
+distinct version when available. This CI host had development tools. Reinstalling the
+same build did not prove data migration. Review native component redistribution and
+source obligations before public binary publication. Remaining evaluations include
+screen readers, mixed DPI, disk exhaustion, a larger labeled dataset and long-running
+monitoring. No Windows journal, EVTX reader, directory watcher, or external reputation
+provider is included. The beta tracks one text file. There is no stable tag, PyPI upload
+or application submission. Current program terms remain inaccessible from this environment.

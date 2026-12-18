@@ -40,3 +40,14 @@ The [CLI baseline](baseline.md) at `8f8cc88` processed 201 events in 1.730 s. Th
 ### Machine and limitations
 
 Debian 13 x86-64, Xeon Platinum 8573C, five exposed CPUs with a four-core cgroup quota, 32 GiB memory limit. CPython 3.12.14, SQLite 3.53.1, NumPy 2.5.5, SciPy 1.18.1 and scikit-learn 1.10.0. The shared machine was also used for development. Single observations outside query medians give no latency distribution. This exercise covers the Linux backend only. Windows, end-to-end GUI timing, high-cardinality network logs and maximum session sizes require distinct measurements.
+
+## GUI responsiveness
+
+Run `python -m benchmarks.desktop` in a separate copy of the checkout because
+it writes the three sample screenshots. On Debian 13 with Python 3.12.14 and
+the Qt offscreen platform at revision 784d77f, one fresh process recorded
+133 ms to first paint **after imports**, 1.68 s to import the four sample
+files and display the overview, and 3.2 ms to close. During that import
+a 20 ms Qt timer observed median and maximum gaps of 19.9 and 68.8 ms.
+These values include worker scheduling and UI painting. They do not include
+a user's file selection or characterize physical display latency.
