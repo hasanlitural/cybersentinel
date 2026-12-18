@@ -164,3 +164,20 @@ def test_sidebar_animation_and_persistence(window, qtbot, tmp_path):
     assert other.colors.currentText() == "AMOLED"
     assert other.compact.isChecked()
     assert other.ml.value() == 0 and other.rail.width() == 64
+
+
+def test_large_text_keeps_rule_actions_accessible(window, qtbot):
+    window.rules.setStyleSheet("QPushButton, QComboBox { font-size: 22pt; }")
+    window.resize(1024, 720)
+    window.go("rules")
+    viewport = window.stack.currentWidget()
+    qtbot.waitUntil(lambda: viewport.horizontalScrollBar().maximum() > 0)
+    assert window.width() <= 1024
+    viewport.ensureWidgetVisible(window.rules.new_rule)
+    end = window.rules.new_rule.mapTo(
+        viewport.viewport(), window.rules.new_rule.rect().center()
+    )
+    assert viewport.viewport().rect().contains(end)
+    window.go("events")
+    window.find()
+    assert window.views["events"].search.hasFocus()

@@ -34,6 +34,7 @@ from PySide6.QtWidgets import (
     QMainWindow,
     QMessageBox,
     QProgressBar,
+    QScrollArea,
     QSizePolicy,
     QSpinBox,
     QStackedWidget,
@@ -180,8 +181,10 @@ class Window(QMainWindow):
         body.addLayout(row(self.workspace, self.session, self.alerts, self.import_btn))
         self.heading = label("", "title")
         self.subtitle = label("", "hint")
+        self.subtitle.setWordWrap(True)
+        self.subtitle.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
         self.subtitle.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
-        body.addLayout(row(self.heading, None, self.subtitle))
+        body.addLayout(row(self.heading, self.subtitle))
         self.stack = QStackedWidget()
         body.addWidget(self.stack, 1)
         self.views = {}
@@ -214,7 +217,17 @@ class Window(QMainWindow):
             else:
                 page = self.source_controls(key == "live")
             self.views[key] = page
-            self.stack.addWidget(page)
+            # Keep wide page controls reachable without imposing their minimum
+            # width on the window or any other page in the stack.
+            if key in ("rules", "storage") or isinstance(page, Explorer):
+                viewport = QScrollArea()
+                viewport.setFrameShape(QFrame.NoFrame)
+                viewport.setWidgetResizable(True)
+                viewport.setWidget(page)
+                viewport.setFocusProxy(page)
+                self.stack.addWidget(viewport)
+            else:
+                self.stack.addWidget(page)
         self.status = label("", "hint")
         self.status.setWordWrap(True)
         self.status.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
@@ -392,7 +405,7 @@ class Window(QMainWindow):
         self.jump.selectAll()
 
     def find(self):
-        current = self.stack.currentWidget()
+        current = self.views[self.key]
         if isinstance(current, Explorer):
             current.search.setFocus()
         else:

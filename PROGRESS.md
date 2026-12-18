@@ -45,3 +45,11 @@ for a single active day, with a matching event drill-down. All 16 desktop and se
 The first hosted run passed static checks, Docker and Ubuntu 3.11. Windows pytest and
 Ubuntu 3.12 XCB smoke failed. The proxy blocked detailed job logs. Check the subsequent
 run's test annotations and explicit Qt library checks before considering the platform gates.
+
+## Windows layout recovery from 5384812
+
+Run 49212928695 passed both Linux jobs, Docker and checks. Three Windows theme
+tests reported width 1186 instead of 1024. Reproduced oversized page minimums
+with large text locally. Page-local scrolling and wrapping restored 1024 at
+16 and 18 pt. Original layout assertions and a new 22 pt rule action reachability
+test passed locally. Verify the Windows runner and installer next.
