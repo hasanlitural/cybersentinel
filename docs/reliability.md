@@ -1,0 +1,67 @@
+# Beta 2 recovery and monitoring
+
+A running watcher reports activity in the current window. Its durable state is
+**Partial** until a clean stop commits the address summaries. After interruption,
+the last complete batch survives. Reopen the workspace to inspect that session.
+A partial session can lack address scores. Preserve it before starting another
+import. No watcher resumes automatically. Manual age pruning excludes partial cases.
+
+Polling consumes at most 500 complete lines per interval. Idle polls avoid writes.
+After observing a file, a missing pathname triggers up to three retries, each
+one interval apart. An invalid record, an unsafe replacement or prolonged absence
+can end monitoring. The final path component must be a regular file and the
+opened descriptor must have matching identity. On supported platforms the
+reader additionally requests O_NOFOLLOW and O_NONBLOCK. Use a trusted parent
+directory. Rotation can lose unread lines. Overwriting a file with the same
+suffix and length can evade copy-truncate detection.
+
+Run `python -m pytest -q tests/test_resilience.py`. The disk test sets the
+SQLite page cap to the current database size, attempts an oversized insertion,
+requires SQLITE_FULL, reopens the store and checks the previous session and
+SQLite integrity. This exercises a real database allocation failure. OS-level
+journal write failures and power loss need separate qualification.
+
+## Accelerated polling check
+
+One Debian 13 Python 3.12.14 run completed 200 appends of 100 synthetic
+records and 20 replacements in 1.535 seconds. The database held 20,000 unique
+events, zero parsing errors and zero duplicates. Peak process RSS was 16.74 MiB.
+The clock replaces sleeping with a deterministic producer. This checks
+parser, transaction and rotation behavior without simulating real-time
+concurrency or establishing long-duration production reliability.
+
+Run from the repository root in the project environment.
+
+```python
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from threading import Event
+from time import perf_counter
+from resource import getrusage, RUSAGE_SELF
+from sentinel.service import analyze
+from sentinel.store import Store
+
+with TemporaryDirectory() as root:
+    store = Store(Path(root))
+    log = Path(root) / 'live'
+    log.touch()
+    class Clock(Event):
+        tick = 0
+        def wait(self,timeout=None):
+            self.tick += 1
+            if self.tick > 200:
+                self.set()
+            else:
+                if self.tick % 10 == 0:
+                    log.replace(log.with_suffix('.old'))
+                with log.open('ab') as f:
+                    for i in range(100):
+                        f.write(f'2026-01-01T12:00:00Z host app: record {self.tick}-{i}\n'.encode())
+            return self.is_set()
+    start = perf_counter()
+    sid = analyze(store,[log],"Synthetic",stop=Clock(),interval=1)
+    elapsed=perf_counter()-start
+    with store.connect() as db:
+        assert db.execute("SELECT count(DISTINCT json_extract(data,'$.raw')) FROM records WHERE kind='events'").fetchone()[0]==20000
+    print(elapsed,getrusage(RUSAGE_SELF).ru_maxrss/1024,store.history()[0])
+```

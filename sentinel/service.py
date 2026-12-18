@@ -1,5 +1,6 @@
 """Bounded offline analysis and polling. No Qt event loop required."""
 
+import os
 import stat
 from collections.abc import Callable, Iterator
 from hashlib import sha256
@@ -10,6 +11,7 @@ from threading import Event
 from . import detect, ingest, models
 from .store import Store, add, encode, now
 
+ROTATION_RETRIES = 3
 MAX_EVENTS = 250_000
 MAX_BYTES = 256 * 1024 * 1024
 
@@ -24,14 +26,27 @@ class Tail:
         self.last = b""
 
     def poll(self) -> Iterator[dict]:
-        if self.path.is_symlink() or not self.path.is_file():
+        try:
+            before = self.path.lstat()
+        except FileNotFoundError as exc:
+            if self.identity is not None:
+                raise
+            raise ValueError("Monitoring requires a regular local file") from exc
+        if not stat.S_ISREG(before.st_mode):
             raise ValueError("Monitoring requires a regular local file")
-        with self.path.open("rb") as f:
-            import os
 
+        def opener(path: str, flags: int) -> int:
+            return os.open(
+                path,
+                flags | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0),
+            )
+
+        with open(self.path, "rb", opener=opener) as f:
             info = os.fstat(f.fileno())
-            if not stat.S_ISREG(info.st_mode):
-                raise ValueError("Source is no longer a file")
+            if not stat.S_ISREG(info.st_mode) or not os.path.samestat(before, info):
+                raise ValueError(
+                    "Source changed during open. Verify the file and restart monitoring."
+                )
             key = (info.st_dev, info.st_ino)
             f.seek(self.offset - len(self.last))
             if (
@@ -123,7 +138,8 @@ def analyze(
         "anomalies": 0,
         "revision": revision,
         "model": "Off",
-        "state": "Monitoring" if interval else "Complete",
+        # A durable checkpoint cannot guarantee the watcher is still running.
+        "state": "Partial" if interval else "Complete",
     }
     sample: list[dict] = []
     budget = 0
@@ -184,13 +200,31 @@ def analyze(
 
         if interval:
             tail = Tail(paths[0])
+            missing = 0
             while not stop.is_set():
-                for row in tail.poll():
-                    accept(row, tail.path.name)
-                    if stop.is_set():
-                        break
-                checkpoint()
-                db.commit()
+                previous = meta["events"]
+                try:
+                    for row in tail.poll():
+                        accept(row, tail.path.name)
+                        if stop.is_set():
+                            break
+                except FileNotFoundError:
+                    if (
+                        tail.identity is None
+                        or missing >= ROTATION_RETRIES
+                        or previous != meta["events"]
+                    ):
+                        raise
+                    missing += 1
+                    progress(
+                        f"Waiting for rotated file · retry {missing}/{ROTATION_RETRIES}"
+                    )
+                    stop.wait(interval)
+                    continue
+                missing = 0
+                if db.in_transaction:
+                    checkpoint()
+                    db.commit()
                 progress(
                     f"Monitoring · {meta['events']:,} events · {meta['detections']:,} detections · {now()}"
                 )
