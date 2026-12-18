@@ -181,3 +181,17 @@ def test_large_text_keeps_rule_actions_accessible(window, qtbot):
     window.go("events")
     window.find()
     assert window.views["events"].search.hasFocus()
+
+
+def test_keyboard_time_filter(qtbot, window):
+    window.ml.setValue(0)
+    window.start_import([DEMO], "Accessible timeline")
+    overview = window.overview
+    qtbot.waitUntil(lambda: overview.isVisible() and overview.period.count() == 24)
+    assert "Hourly" in overview.chart.accessibleName()
+    overview.period.setFocus()
+    overview.period.setCurrentIndex(7)
+    qtbot.keyClick(overview.period, Qt.Key_Down)
+    view = window.views["events"]
+    qtbot.waitUntil(lambda: view.isVisible() and bool(view.model.rows))
+    assert all(e["time"].startswith("2025-10-14T08") for e in view.model.rows)

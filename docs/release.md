@@ -1,4 +1,4 @@
-# Building and reviewing the 1.0.0b1 beta
+# Building and reviewing the 1.0.0b2 beta
 
 Keep all artifacts private until rights, third-party notices, security
 findings and platform tests are resolved. All builds here are unsigned.

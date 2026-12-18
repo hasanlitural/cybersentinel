@@ -1,3 +1,7 @@
+# 1.0.0b2 · review build
+
+Adds keyboard access to UTC intervals, safer monitoring across rotation, explicit partial sessions, disk exhaustion tests, evaluation of all 22 rules and native component inventories. The installer checks use a Beta 1 baseline and disposable investigation. Back up workspaces before upgrading.
+
 # 1.0.0b1 · review build
 
 The first native desktop beta adds file import, evidence-linked detection,

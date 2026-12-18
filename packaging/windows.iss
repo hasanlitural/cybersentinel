@@ -1,8 +1,8 @@
 [Setup]
 AppId=CyberSentinel.Desktop
 AppName=CyberSentinel
-AppVersion=1.0.0b1
-VersionInfoVersion=1.0.0.1
+AppVersion=1.0.0b2
+VersionInfoVersion=1.0.0.2
 VersionInfoProductName=CyberSentinel
 DefaultDirName={localappdata}\Programs\CyberSentinel
 PrivilegesRequired=lowest

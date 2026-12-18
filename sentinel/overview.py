@@ -52,11 +52,14 @@ class Overview(QScrollArea):
             ["Last 60 active days", "Last 30 active days", "Last 7 active days"],
             "Timeline range",
         )
+        self.period = combo([], "Select UTC interval and event count")
+        self.period.activated.connect(self.open_period)
         self.span.currentIndexChanged.connect(self.redraw)
         self.box.addLayout(
             row(
                 self.timeline,
                 None,
+                self.period,
                 self.span,
                 button("Reset zoom", self.redraw),
             )
@@ -106,14 +109,18 @@ class Overview(QScrollArea):
             axis.setPen(colors[3])
         self.redraw()
 
+    def open_period(self, index):
+        if index >= 0:
+            self.drill.emit(
+                "events",
+                {("hour" if self.data.get("hours") else "date"): self.days[index]},
+            )
+
     def clicked(self, event):
         if self.days:
             i = round(self.chart.getViewBox().mapSceneToView(event.scenePos()).x())
             if 0 <= i < len(self.days):
-                self.drill.emit(
-                    "events",
-                    {("hour" if self.data.get("hours") else "date"): self.days[i]},
-                )
+                self.open_period(i)
 
     def evidence(self):
         index = self.grid.currentIndex()
@@ -151,6 +158,18 @@ class Overview(QScrollArea):
             self.timeline.setText(
                 "Active days   /   UTC" if self.days else "No valid timestamps"
             )
+        self.period.clear()
+        self.period.setVisible(bool(self.days))
+        self.period.setPlaceholderText("Inspect interval…")
+        for day in self.days:
+            count = data.get(day, 0)
+            self.period.addItem(
+                f"{day[-2:] + ':00' if hours else day} UTC · {count:,} events"
+            )
+        self.period.setCurrentIndex(-1)
+        self.chart.setAccessibleName(
+            "Hourly counts in UTC" if hours else "Daily counts in UTC"
+        )
         self.chart.setVisible(bool(self.days))
         if not self.days:
             return

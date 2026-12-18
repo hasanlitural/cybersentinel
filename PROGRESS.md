@@ -104,3 +104,13 @@ screen readers, mixed DPI, disk exhaustion, a larger labeled dataset and long-ru
 monitoring. No Windows journal, EVTX reader, directory watcher, or external reputation
 provider is included. The beta tracks one text file. There is no stable tag, PyPI upload
 or application submission. Current program terms remain inaccessible from this environment.
+
+## Beta 2 candidate · desktop-beta-2
+
+Original Beta 1 checkpoint 4631d20 and five checksummed downloads preserved.
+8b11f19 expands controlled evaluation to all 22 desktop rules. 8a11f7c covers
+SQLite FULL, interrupted monitoring and bounded recovery after rotation.
+473972f inventories native binaries against package metadata. The keyboard
+interval control passed a direct key-event test. All ten integrated desktop tests
+passed locally. A disposable case created by the Beta 1 source was verified with
+the new smoke path. Next check CI on Windows for cross-version installation.

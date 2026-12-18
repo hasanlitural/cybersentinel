@@ -957,6 +957,35 @@ def main():
             f"Check the data folder permissions and database. {type(e).__name__}",
         )
         return 1
+    if smoke and "--upgrade-check" in sys.argv:
+        # Never modify the original case during an upgrade rehearsal.
+        import shutil
+
+        source = (
+            Path(sys.argv[sys.argv.index("--upgrade-check") + 1])
+            / "case-Default.sqlite"
+        )
+        if (
+            not source.is_file()
+            or source.is_symlink()
+            or source.stat().st_size > 10_000_000
+        ):
+            raise ValueError("Invalid upgrade fixture")
+        fixture = Store(path, "Upgrade")
+        shutil.copyfile(source, fixture.path)
+        backup.check(fixture)
+        previous = fixture.history()[0]
+        restored = fixture.report(previous["id"], ["incidents", "events", "detections"])
+        incident = restored["incidents"][0]
+        if (
+            len(restored["events"]) != 40
+            or len(restored["detections"]) != 2
+            or incident["timeline"][0]["note"] != "Check account owner"
+            or incident["evidence"] != [33, 34, 35, 36, 37]
+            or fixture.preference("search-events", "") != "example-ops"
+        ):
+            raise RuntimeError("Upgrade evidence mismatch")
+        export.write(path / "previous.html", restored)
     if smoke:
         # Exercise the installed parsers, model imports and report fonts as well as Qt.
         sample = path / "test.log"

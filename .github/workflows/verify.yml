@@ -49,6 +49,9 @@ jobs:
       - run: pip-audit --local
 
   test:
+    permissions:
+      contents: read
+      actions: read
     runs-on: ${{ matrix.os }}
     timeout-minutes: 35
     strategy:
@@ -137,6 +140,27 @@ jobs:
         run: |
           xvfb-run -a env QT_QPA_PLATFORM=xcb dist/CyberSentinel/CyberSentinel --smoke
           tar -czf dist/CyberSentinel-linux-x86_64.tar.gz -C dist CyberSentinel
+      - name: Prepare pinned Beta 1 upgrade baseline
+        if: runner.os == 'Windows' && (github.event_name == 'workflow_dispatch' || github.ref_type == 'tag' || startsWith(github.ref, 'refs/heads/desktop-beta-'))
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          prior=4631d20e05705966a730f524d86b75b8c538377e
+          git fetch --no-tags --depth=1 "https://github.com/$GITHUB_REPOSITORY.git" "$prior"
+          mkdir baseline
+          git archive "$prior" | tar -xf - -C baseline
+          if gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17269335091/zip" > prior.zip 2>download-error.txt; then
+            echo '51bd4880d09b77393ef6e7c42dafc46cf0ca1289dba09c11f88ff9bedff9b218  prior.zip' | sha256sum -c -
+            unzip -p prior.zip CyberSentinel-Setup.exe > previous.exe
+            echo '1a9909d547c0a9b25490d72bbcca22ac1c90a9c56d3f1b7b9de694b0f888a53b  previous.exe' | sha256sum -c -
+          else
+            echo "::notice::Rebuilding expired or unavailable Beta 1 from pinned source"
+            (cd baseline && python packaging/freeze.py)
+            powershell -NoProfile -Command '& "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" baseline\packaging\windows.iss; exit $LASTEXITCODE'
+            cp baseline/dist/CyberSentinel-Setup.exe previous.exe
+          fi
       - name: Build, install, smoke, upgrade and remove per-user installer
         if: runner.os == 'Windows' && (github.event_name == 'workflow_dispatch' || github.ref_type == 'tag' || startsWith(github.ref, 'refs/heads/desktop-beta-'))
         env:
@@ -149,12 +173,24 @@ jobs:
             if ($p.ExitCode -ne 0) { throw "$Path returned $($p.ExitCode)" }
           }
           $target = Join-Path $env:RUNNER_TEMP 'CyberSentinel test Ω'
-          foreach ($iteration in 1..2) {
-            Invoke-Checked 'dist\CyberSentinel-Setup.exe' "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /DIR=`"$target`""
-            Invoke-Checked "$target\CyberSentinel.exe" '--smoke'
+          $install = "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /DIR=`"$target`""
+          Invoke-Checked '.\previous.exe' $install
+          Invoke-Checked "$target\CyberSentinel.exe" '--smoke'
+          $fixture = Join-Path $env:RUNNER_TEMP 'Upgrade evidence Ω'
+          python packaging/upgrade_fixture.py "$fixture" baseline
+          if ($LASTEXITCODE -ne 0) { throw 'Beta 1 fixture failed' }
+          $before = (Get-FileHash "$fixture\case-Default.sqlite").Hash
+          Invoke-Checked 'dist\CyberSentinel-Setup.exe' $install
+          if ((Get-Item "$target\CyberSentinel.exe").VersionInfo.FileVersion -ne '1.0.0.2') { throw 'Upgrade version mismatch' }
+          $env:PATH = "$env:SystemRoot\system32;$env:SystemRoot"
+          $env:LANG = 'de_DE.UTF-8'
+          foreach ($scale in '1', '1.5') {
+            $env:QT_SCALE_FACTOR = $scale
+            Invoke-Checked "$target\CyberSentinel.exe" "--smoke --upgrade-check `"$fixture`""
           }
           Invoke-Checked "$target\unins000.exe" '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART'
           if (Test-Path "$target\CyberSentinel.exe") { throw 'Uninstall incomplete' }
+          if ((Get-FileHash "$fixture\case-Default.sqlite").Hash -ne $before) { throw "Evidence changed" }
           $digest = (Get-FileHash -Algorithm SHA256 dist\CyberSentinel-Setup.exe).Hash
           Write-Output "::notice::CyberSentinel-Setup.exe SHA256 $digest"
       - name: Hash artifacts

@@ -2,7 +2,7 @@
 
 CyberSentinel is an offline desktop application for investigating security logs. Import authorized records, follow a detection to its supporting events and keep an investigation timeline in a local SQLite workspace. The optional batch CLI remains available.
 
-**1.0.0b1 is a beta.** See [verification results](PROGRESS.md) and [remaining release checks](ROADMAP.md). No account, server or API key is required.
+**1.0.0b2 is a beta.** See [verification results](PROGRESS.md) and [remaining release checks](ROADMAP.md). No account, server or API key is required.
 
 ![Dark overview showing the four included log samples](docs/screens/overview.png)
 
@@ -51,3 +51,11 @@ For automation, run `cybersentinel-cli analyze data/sample_logs/auth.log.sample 
 [Contribute](CONTRIBUTING.md) · [Report a vulnerability](SECURITY.md) · [Get support](SUPPORT.md) · [Changes](CHANGELOG.md)
 
 Original CyberSentinel code is [MIT licensed](LICENSE), copyright 2026 Tural Hasanli. Third-party software and ATT&CK content retain their own [notices](packaging/notices/README.md).
+
+## Beta 2 verification
+
+Use the interval selector beside the activity plot to inspect a UTC hour or day
+with the keyboard. Monitoring now retries briefly after rotation and identifies
+unfinished sessions as Partial. See [reliability checks](docs/reliability.md),
+[all-rule synthetic evaluation](docs/scenarios.md) and the
+[native license review](docs/licensing.md).
