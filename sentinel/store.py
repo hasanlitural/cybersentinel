@@ -240,37 +240,56 @@ class Store:
                 )
                 return {k: n for k, n in rows if k}
 
-            days = dict(
-                db.execute(
-                    """SELECT substr(json_extract(data,'$.time'),1,10) AS day,count(*)
-                FROM records WHERE session=? AND kind='events' AND day IS NOT NULL GROUP BY day ORDER BY day DESC LIMIT 60""",
-                    (sid,),
+            # Project only chart fields once. Keep aggregation in SQLite so
+            # high-cardinality logs cannot grow an unbounded Python counter.
+            # OFFSET 0 prevents query flattening on SQLite versions before
+            # and after 3.35 without requiring the MATERIALIZED keyword.
+            charts: dict[str, dict] = {
+                "days": {},
+                "hours": {},
+                "sources": {},
+                "outcomes": {},
+            }
+            rows = db.execute(
+                """WITH events AS (
+                    SELECT substr(json_extract(data,'$.time'),1,13) AS hour,
+                           json_extract(data,'$.source') AS source,
+                           json_extract(data,'$.outcome') AS outcome
+                    FROM records WHERE session=? AND kind='events' LIMIT -1 OFFSET 0
+                ), days AS (
+                    SELECT substr(hour,1,10) AS day, count(*) AS n FROM events
+                    WHERE hour IS NOT NULL GROUP BY day ORDER BY day DESC LIMIT 60
+                ), sources AS (
+                    SELECT source, count(*) AS n FROM events
+                    GROUP BY source ORDER BY n DESC, source DESC LIMIT 10
+                ), outcomes AS (
+                    SELECT outcome, count(*) AS n FROM events
+                    GROUP BY outcome ORDER BY n DESC, outcome DESC LIMIT 10
+                ), hours AS (
+                    SELECT hour, count(*) AS n FROM events
+                    WHERE hour IS NOT NULL AND (SELECT count(*) FROM days)=1
+                    GROUP BY hour ORDER BY hour
                 )
+                SELECT 'days', day, n FROM days
+                UNION ALL SELECT 'hours', hour, n FROM hours
+                UNION ALL SELECT 'sources', source, n FROM sources
+                UNION ALL SELECT 'outcomes', outcome, n FROM outcomes""",
+                (sid,),
             )
-            hours = {}
-            if len(days) == 1:
-                hours = dict(
-                    db.execute(
-                        """SELECT substr(json_extract(data,'$.time'),1,13) AS hour,count(*)
-                       FROM records WHERE session=? AND kind='events' AND hour IS NOT NULL
-                       GROUP BY hour ORDER BY hour""",
-                        (sid,),
-                    )
-                )
+            for chart, label, count in rows:
+                if label or chart in ("days", "hours"):
+                    charts[chart][label] = count
             active = db.execute(
                 """SELECT count(*) FROM records WHERE session=? AND kind='incidents'
                 AND json_extract(data,'$.status') IN ('New','Investigating','Confirmed')""",
                 (sid,),
             ).fetchone()[0]
             return {
-                "days": days,
-                "hours": hours,
+                **charts,
                 "active": active,
                 "severity": groups("detections", "severity"),
                 "categories": groups("detections", "category"),
                 "addresses": groups("detections", "ip"),
-                "sources": groups("events", "source"),
-                "outcomes": groups("events", "outcome"),
                 "recent": self.page(sid, "detections", desc=True, limit=6)[1],
             }
 

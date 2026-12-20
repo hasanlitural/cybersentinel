@@ -35,7 +35,7 @@ B = Externally blocked. Evidence for the release baseline is in
 |25|Database and Local Storage|P|SQLite recovery tested. Unencrypted files require OS protection|
 |26|Security Hardening|P|Runtime pins, SBOM, project-only upload checks. Native advisory and licensing review open|
 |27|Offline-First and Privacy|V|Local analysis and non-networked container check|
-|28|Performance Engineering|P|50k benchmark. Large overview latency needs attention|
+|28|Performance Engineering|P|50k overview measured before and after shared query. High cardinality pending|
 |29|Reliability and Error Recovery|P|Disk full, interrupted batches, unread stop and rotation checked. Long soak pending|
 |30|Accessibility and Desktop Usability|B|Keyboard, Qt announcement and restored warning verified. Narrator and physical mixed DPI require Windows|
 |31|Automated Testing|V|Extended Python CI matrix, legacy scripts and security scans|

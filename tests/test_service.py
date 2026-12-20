@@ -6,7 +6,7 @@ import pytest
 
 from core.alert_manager import deduplicate_alerts
 from sentinel.service import Tail, analyze
-from sentinel.store import Store
+from sentinel.store import Store, add
 
 AUTH = Path("data/sample_logs/auth.log.sample")
 
@@ -154,3 +154,45 @@ def test_web_peer_exercise_preserves_unattributed_evidence(tmp_path):
         "192.0.2.3",
         "2001:db8::2",
     }
+
+
+def test_overview_bounds_dates_groups_and_undated_events(tmp_path):
+    from datetime import date, timedelta
+
+    store = Store(tmp_path)
+    days = [(date(2025, 1, 1) + timedelta(days=i)).isoformat() for i in range(61)]
+    with store.connect() as db:
+        sid = db.execute("INSERT INTO sessions(meta) VALUES('{}')").lastrowid
+        for i, day in enumerate(days):
+            add(
+                db,
+                sid,
+                "events",
+                {
+                    "source": f"source-{i:02d}",
+                    "outcome": "ok",
+                    "time": day + "T12:00:00Z",
+                },
+            )
+        add(db, sid, "events", {"time": None, "source": "source-01", "outcome": "fail"})
+        add(db, sid, "events", {"time": days[0], "source": "source-02"})
+        add(db, sid, "detections", {"source": "unrelated"})
+    charts = store.overview(sid)
+    assert list(charts["days"]) == days[:0:-1]
+    assert not charts["hours"]
+    assert charts["outcomes"] == {"ok": 61, "fail": 1}
+    assert list(charts["sources"].items()) == [
+        ("source-02", 2),
+        ("source-01", 2),
+        *((f"source-{i}", 1) for i in range(60, 52, -1)),
+    ]
+
+
+def test_overview_no_dates(tmp_path):
+    store = Store(tmp_path)
+    with store.connect() as db:
+        sid = db.execute("INSERT INTO sessions(meta) VALUES('{}')").lastrowid
+        add(db, sid, "events", {"source": "sample"})
+    charts = store.overview(sid)
+    assert charts["days"] == charts["hours"] == charts["outcomes"] == {}
+    assert charts["sources"] == {"sample": 1}

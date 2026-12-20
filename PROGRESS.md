@@ -504,9 +504,15 @@ refresh the native inventory if any runtime or installer bytes change.
 
 Preserve the repository slug, historical binaries, MIT ownership and old
 workspace folders. See docs/storage.md for selection and backup rules.
-Local Ubuntu with Qt 6.12.1 passed 273 tests, 88% sentinel coverage,
+Local Debian 13 with Qt 6.12.1 passed 273 tests, 88% sentinel coverage,
 and all three original scripts in an isolated copy. Qt warned about a
 deprecated drag event test constructor. Regenerated three sample views
 and inspected Settings in all themes. Check Actions for installer,
 profile and wheel results before making platform claims. Combined
 binaries remain restricted pending native rights and security review.
+
+### Overview after d9e4c39
+
+Shared event projection reduced the paired 50k overview median from
+597.22 to 158.61 ms. See docs/performance.md. All 11 service tests and
+mypy passed, including missing dates, truncation and tie ordering.

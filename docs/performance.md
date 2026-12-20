@@ -63,3 +63,14 @@ At fd126df on Debian 13 with Qt 6.12.1, an isolated offscreen run recorded
 280 ms from imports to first paint, 2.96 s through overview, 20.0 ms median
 and 82.7 ms maximum timer gaps, and 4.8 ms to close. This single observation
 cannot establish a regression or a physical display frame rate.
+
+## Siftwarden 1.0 Beta 4 overview
+
+Using the 50,000-event generator above, open the same synthetic database
+with each revision and time five calls to Store.overview after one warmup
+per revision. On Debian 13, Python 3.12 and SQLite 3.53.1, the median fell
+from 597.22 ms at d9e4c39 to 158.61 ms with a shared projection of hour,
+source and outcome. All returned fields compared equal on this fixture.
+SQLite still groups the rows and returns bounded chart results. No new
+columns, indexes or persistent caches are required. This paired observation
+does not measure other SQLite planners, import time or rendering.

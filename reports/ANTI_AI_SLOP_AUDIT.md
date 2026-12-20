@@ -5,7 +5,7 @@ The two-color S mark appears beside the product name. Regenerated the
 the Qt application with four bundled samples. The overview showed
 555 events and 178 detections. In Dark, Light and AMOLED at 1100 × 740,
 the Settings runtime label occupied its full 711 × 75 visible area.
-This Ubuntu offscreen check does not establish screen reader output or
+This Debian 13 offscreen check does not establish screen reader output or
 mixed-monitor behavior. First paint after imports took 255 ms and the
 sample import took 1.903 s in one run. Maximum observed timer interval
 was 79.5 ms. These are local observations, not performance guarantees.
