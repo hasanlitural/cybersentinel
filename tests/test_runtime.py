@@ -11,6 +11,7 @@ runtime = runpy.run_path(str(Path(__file__).parents[1] / "packaging/runtime.py")
 def test_reject_old_or_mixed_runtime():
     check = runtime["check_versions"]
     correct = {
+        "sqlite3.dll": "3.55.0",
         "python314.dll": "3.14.11",
         "libssl-3.dll": "3.5.10",
         "libcrypto-3.dll": "3.5.10",
@@ -18,6 +19,7 @@ def test_reject_old_or_mixed_runtime():
     }
     check(correct)
     for bad in [
+        {"sqlite3.dll": "3.50.4.0"},
         {"python312.dll": "3.12.10"},
         {"libssl-3-x64.dll": "3.5.9"},
         {"libcrypto-3.dll": "3.0.16"},

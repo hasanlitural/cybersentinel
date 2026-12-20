@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import sqlite3
+import ssl
 import sys
 from functools import partial
 from pathlib import Path
@@ -16,6 +17,7 @@ from PySide6.QtCore import (
     Qt,
     QThreadPool,
     QTimer,
+    qVersion,
 )
 from PySide6.QtGui import QIcon, QKeySequence, QShortcut
 from PySide6.QtWidgets import (
@@ -42,7 +44,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from . import backup, detect, dialogs, export, ingest, service, theme
+from . import __version__, backup, detect, dialogs, export, ingest, service, theme
 from .jobs import Job
 from .overview import Overview
 from .rule_ui import RuleManager
@@ -292,6 +294,22 @@ class Window(QMainWindow):
         )
         hint.setWordWrap(True)
         f.addRow(hint)
+
+        self.runtime = label(
+            f"CyberSentinel {__version__} · Python {sys.version.split()[0]}\n"
+            f"Qt {qVersion()} · SQLite {sqlite3.sqlite_version}\n"
+            f"{ssl.OPENSSL_VERSION}\n\n"
+            "Qt, PySide6 and Shiboken use the GNU LGPL v3. "
+            "The standalone distribution includes license texts in the notices folder."
+        )
+        self.runtime.setWordWrap(True)
+        self.runtime.setTextInteractionFlags(
+            Qt.TextSelectableByKeyboard | Qt.TextSelectableByMouse
+        )
+        self.runtime.setFocusPolicy(Qt.StrongFocus)
+        self.runtime.setAccessibleName("Runtime versions and licenses")
+        self.runtime.setAccessibleDescription(self.runtime.text())
+        f.addRow("About", self.runtime)
 
     def storage_controls(self):
         w = QWidget()
@@ -991,6 +1009,7 @@ def main():
     app = QApplication(sys.argv)
     app.setStyle("Fusion")
     app.setApplicationName("CyberSentinel")
+    app.setApplicationVersion(__version__)
     smoke = "--smoke" in sys.argv
     temp = TemporaryDirectory() if smoke else None
     path = Path(

@@ -247,3 +247,23 @@ def test_offline_indicator_result(qtbot, window, tmp_path, monkeypatch):
     assert "Matched 192.0.2.0/24" in messages[0]
     assert "192.0.2.7" in messages[0]
     assert all("192.0.2.7" not in text for text in window.notices)
+
+
+def test_runtime_information_is_selectable_and_private(window, tmp_path):
+    import ssl
+    import sys
+
+    from PySide6.QtCore import qVersion
+    from PySide6.QtGui import QAccessible
+
+    window.go("settings")
+    text = window.runtime.text()
+    assert "CyberSentinel 1.0.0b3" in text
+    assert ssl.OPENSSL_VERSION in text and qVersion() in text
+    assert sys.version.split()[0] in text and str(tmp_path) not in text
+    assert window.runtime.textInteractionFlags() & Qt.TextSelectableByKeyboard
+    assert window.runtime.focusPolicy() & Qt.TabFocus
+    assert "Runtime" in QAccessible.queryAccessibleInterface(window.runtime).text(
+        QAccessible.Text.Name
+    )
+    assert "LGPL" in text

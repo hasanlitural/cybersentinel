@@ -315,3 +315,10 @@ installer on the actual release revision before distribution.
 - Beta 3 monitoring checkpoint. Verified 120,000 ordered records across two
   live files with a sustained backlog, drain and database reopen. See
   docs/reliability.md. Does not establish lossless rotation.
+
+- 08ea526 passed run 50626441474, including Windows install and removal.
+  Its SQLite DLL still reported 3.50.4. Next candidate builds 3.55.0 from
+  a hash-pinned source in a private interpreter copy. Verified source
+  generation locally and 17 focused tests including runtime rejection,
+  version consistency and accessible About text on Qt 6.12.1. Windows
+  compilation and final bundle checks require a fresh Actions run.

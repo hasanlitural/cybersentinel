@@ -8,6 +8,7 @@ from pathlib import Path
 
 def check_versions(versions: dict[str, str]) -> None:
     expected = {
+        "sqlite3.dll": "3.55.0",
         "python314.dll": "3.14.11",
         "libssl-3.dll": "3.5.10",
         "libcrypto-3.dll": "3.5.10",
@@ -17,7 +18,7 @@ def check_versions(versions: dict[str, str]) -> None:
     for path, version in versions.items():
         name = Path(path).name.lower()
         if not re.fullmatch(
-            r"python3\d+\.dll|lib(?:ssl|crypto).*\.dll|qt6core\.dll", name
+            r"python3\d+\.dll|lib(?:ssl|crypto).*\.dll|sqlite3\.dll|qt6core\.dll", name
         ):
             continue
         if (

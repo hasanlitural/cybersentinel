@@ -48,7 +48,29 @@ jobs:
       - run: bandit -ll -ii -r sentinel core config utils app.py cli.py packaging
       - run: pip-audit --local
 
+  sqlite:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Generate SQLite 3.55.0 from the upstream mirror
+        run: |
+          rev=65ceee7c97b1ec3db2c2e76a78f3c254abc1d473
+          curl -fsSL "https://codeload.github.com/sqlite/sqlite/tar.gz/$rev" -o sqlite.tar.gz
+          echo '52ea19ed0b7bf8db7b9423e316567475cfbc0c223a20a55fc756d88d63b6bf2b  sqlite.tar.gz' | sha256sum -c -
+          tar xzf sqlite.tar.gz
+          cd "sqlite-$rev"
+          ./configure
+          make sqlite3.c
+          mkdir ../sqlite-src
+          cp sqlite3.c sqlite3.h src/sqlite3.rc ../sqlite-src/
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: sqlite-src
+          path: sqlite-src/
+          retention-days: 7
+
   test:
+    needs: sqlite
     permissions:
       contents: read
       actions: read
@@ -83,9 +105,33 @@ jobs:
       - if: matrix.python == '3.11'
         run: python -m pip install -r requirements-dev.txt
       - run: python -m pip check
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        if: matrix.python == '3.14.11'
+        with:
+          name: sqlite-src
+          path: sqlite-src
+      - name: Build SQLite and isolate the packaging interpreter
+        if: matrix.python == '3.14.11'
+        run: |
+          $pins = @{
+            'sqlite3.c' = 'd16663a4682aed21b2e595c68d94758b94c1efba655636093cf18f12b4c1df5a'
+            'sqlite3.h' = '40f64c4288bb9ec835d5f8926bfcbb610e715af625d4041a4d82beaaa3945ed6'
+            'sqlite3.rc' = '819c501ae41478928054fb1776f82bd4ffb1d42d779f29c812452cb94b43d343'
+          }
+          foreach ($file in $pins.Keys) {
+            if ((Get-FileHash "sqlite-src/$file").Hash -ne $pins[$file]) { throw "Unexpected $file" }
+          }
+          ./packaging/build-sqlite.cmd
+          if ($LASTEXITCODE -ne 0) { throw 'SQLite build failed' }
+          $private = Join-Path $env:RUNNER_TEMP 'candidate-python'
+          Copy-Item -Recurse -LiteralPath $env:pythonLocation -Destination $private
+          Copy-Item sqlite-src/sqlite3.dll "$private\DLLs\sqlite3.dll" -Force
+          "pythonLocation=$private" >> $env:GITHUB_ENV
+          $private >> $env:GITHUB_PATH
       - name: Check Windows packaging interpreter
         if: matrix.python == '3.14.11'
         run: |
+          python -c "import sqlite3; print(sqlite3.sqlite_version); assert sqlite3.sqlite_version == '3.55.0'"
           python -c "import ssl,sys; print(sys.version, ssl.OPENSSL_VERSION); assert sys.version_info[:3] == (3,14,11) and ssl.OPENSSL_VERSION_INFO[:3] == (3,5,10)"
           python -m pip freeze --all > runner-pins.txt
           pip-audit --disable-pip --no-deps -r runner-pins.txt
