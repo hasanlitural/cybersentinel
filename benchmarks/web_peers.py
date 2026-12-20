@@ -10,10 +10,14 @@ from pathlib import Path
 from sentinel.ingest import parse_line
 
 FILES = {
-    "apache-auth": "aa686e4c1c404ad47b975e53196fe72d8646a01c169504933955187a880a8462",
-    "apache-nohome": "5592264141027cc56e9badd7478a587ad15bf440b94037326fcbb995fbfb8a86",
-    "nginx-forbidden": "df9cff4c7e0e2617219a361ed69eece6c1cbe3643ec4d0e75d51b3a85933bb4e",
-    "nginx-http-auth": "938667107829c2c68281c19b7a815c81a06d665994414048ac0a3ed7b4263c44",
+    name: digest
+    for digest, name in (
+        row.split()
+        for row in Path(__file__)
+        .with_suffix(".sha256")
+        .read_text(encoding="ascii")
+        .splitlines()
+    )
 }
 
 

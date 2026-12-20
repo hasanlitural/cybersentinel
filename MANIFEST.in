@@ -6,6 +6,8 @@ recursive-include packaging *.ps1 *.json *.txt *.py *.desktop *.iss *.md GPL-3 L
 include docs/*.md
 exclude .env
 include docs/demo.log.sample docs/example.html docs/offsets.jsonl docs/journal.jsonl docs/sigma-keyword.json
-include benchmarks/*.py
+include benchmarks/*.py benchmarks/*.sha256
 include docs/screens/*.png
 include CONTRIBUTING.md SECURITY.md CODE_OF_CONDUCT.md CHANGELOG.md ROADMAP.md SUPPORT.md
+include packaging/*.cmd packaging/*.lock packaging/*.sh packaging/*.tsv
+include docs/pam.log.sample REQUIREMENTS.md MASTER_SPECIFICATION.md PROGRESS.md

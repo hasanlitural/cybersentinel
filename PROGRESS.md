@@ -447,3 +447,12 @@ statement coverage. See docs/reliability.md and the tracked visual audit.
   and nginx-http-auth files. Both were exact SHA-256 fixture digests.
   Exempted only the two historical commit, path, rule and line fingerprints.
   No rule or file exclusion was added.
+
+- Moved current web peer hashes into a standard checksum file. Gitleaks
+  scanned both current benchmarks and history. All four comparison
+  results were unchanged. The sdist now carries the manifest, build
+  scripts, lock and PAM sample. Three staging checks cover a disguised
+  PE in a wheel, a DLL in a source archive and a clean set alongside
+  both standalone packages. Verified the built wheel and source hashes.
+  Only staged project packages can enter the beta-review upload step.
+  Historical artifacts remain unchanged.

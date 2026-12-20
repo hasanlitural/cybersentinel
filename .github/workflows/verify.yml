@@ -181,7 +181,9 @@ jobs:
           from pathlib import Path
           with tarfile.open(next(Path('dist').glob('*.tar.gz'))) as src:
               members = [str(Path(path).relative_to(Path(path).parts[0])) for path in src.getnames()]
-              assert 'docs/demo.log.sample' in members
+              assert {'docs/demo.log.sample', 'docs/pam.log.sample',
+                      'packaging/windows-py314.lock', 'packaging/build-sqlite.cmd',
+                      'packaging/check-noble.sh', 'packaging/noble-security.tsv'} <= set(members)
           with zipfile.ZipFile(next(Path('dist').glob('*.whl'))) as wheel:
               assert wheel.testzip() is None
               for files in (members, wheel.namelist()):
@@ -304,14 +306,15 @@ jobs:
           find . -maxdepth 1 -type f -print0 | sort -z | xargs -0 sha256sum > ../SHA256SUMS
           mv ../SHA256SUMS .
           sha256sum -c SHA256SUMS
+      - name: Stage Python artifacts without standalone runtimes
+        if: runner.os == 'Linux' && matrix.python == '3.12'
+        run: |
+          python packaging/project_artifacts.py
+          (cd project-review && sha256sum -c SHA256SUMS)
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
-        if: (matrix.python == '3.14.11' || (runner.os == 'Linux' && matrix.python == '3.12')) && (github.event_name == 'workflow_dispatch' || github.ref_type == 'tag' || startsWith(github.ref, 'refs/heads/desktop-beta-'))
+        if: runner.os == 'Linux' && matrix.python == '3.12' && (github.event_name == 'workflow_dispatch' || github.ref_type == 'tag' || startsWith(github.ref, 'refs/heads/desktop-beta-'))
         with:
-          name: beta-review-${{ runner.os }}
+          name: beta-review-Linux
           if-no-files-found: error
           retention-days: 7
-          path: |
-            dist/*.tar.gz
-            dist/*.whl
-            dist/*.exe
-            dist/SHA256SUMS
+          path: project-review/

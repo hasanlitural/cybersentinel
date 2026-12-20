@@ -134,8 +134,8 @@ an unavailable baseline or use an unverified replacement.
    Do not choose a project license on someone else's behalf.
 2. Keep the version in pyproject.toml, packaging/version.txt and
    packaging/windows.iss aligned. Start the verification workflow manually
-   for desktop artifacts. Check each job separately. Retrieve both review
-   archives within seven days, verify their SHA256SUMS and retain a signed
+   for desktop artifacts. Check each job separately. Retrieve the project review
+   archive within seven days, verify its SHA256SUMS and retain a signed
    or otherwise independently authenticated manifest for release.
 3. For a future **authorized** PyPI upload, configure a protected GitHub
    environment named `pypi` requiring an independent reviewer. In PyPI
@@ -174,10 +174,14 @@ an unavailable baseline or use an unverified replacement.
 
 ## Reviewing beta artifacts
 
-Pushing a desktop-beta-* branch also runs the platform checks and produces
-seven-day review artifacts on Linux 3.12 and Windows 3.14.11 jobs. In the Actions run,
-check the commit, download the ZIP for your operating system and verify the
-archive digest against GitHub's artifact metadata. Extract it in a new directory.
-Verify the installer or tarball against SHA256SUMS inside that ZIP. Do not
-substitute a separately built wheel with the same name. Check the packaging
-and security notes above before redistributing.
+The desktop-beta-* branches exercise standalone builds and retain the
+runtime inventory. The upload step now stages only the project wheel,
+source distribution and matching SHA256SUMS. Check the workflow SHA and
+artifact digest before checking the two payload hashes. The staging guard
+rejects common native formats, nested wheels and archive links in the
+source distribution. It cannot establish license compliance.
+
+Earlier public CI runs included the combined binaries. Treat those
+artifacts as accessible to repository readers until expiry. Keep new
+standalone builds in a private review environment until rights and
+security checks are complete. Do not attach them to a release.
