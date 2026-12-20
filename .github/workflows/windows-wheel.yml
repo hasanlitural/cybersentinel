@@ -1,0 +1,52 @@
+name: Verify Windows installation without bundled dependencies
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, 'wheel-review-*']
+    paths:
+      - .github/workflows/windows-wheel.yml
+      - packaging/windows-py314.lock
+      - pyproject.toml
+      - requirements.txt
+permissions:
+  contents: read
+jobs:
+  wheel:
+    runs-on: windows-2025
+    timeout-minutes: 15
+    env:
+      PYTHONUTF8: '1'
+      QT_QPA_PLATFORM: windows
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.14.11'
+      - name: Build only the project wheel
+        run: python -m pip wheel --no-deps . -w dist
+      - name: Reject native libraries and embedded installers
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import zipfile
+          wheel, = Path("dist").glob("*.whl")
+          assert wheel.name.endswith("-py3-none-any.whl")
+          with zipfile.ZipFile(wheel) as z:
+              for name in z.namelist():
+                  assert not name.lower().endswith((".pyd", ".exe", ".dll", ".msi", ".whl", ".so"))
+                  assert not z.read(name).startswith((b"MZ", b"\x7fELF"))
+          PY
+      - name: Obtain pinned dependencies directly from PyPI
+        run: python -m pip --isolated download --only-binary=:all: --require-hashes -r packaging/windows-py314.lock -d deps
+      - run: python -m venv review
+      - run: ./review/Scripts/python.exe -m pip --isolated install --no-index --find-links=deps --only-binary=:all: --require-hashes -r packaging/windows-py314.lock
+      - run: ./review/Scripts/python.exe -m pip --isolated install --no-index --no-deps (Get-Item dist/*.whl).FullName
+      - run: ./review/Scripts/python.exe -m pip check
+      - name: Launch the installed application away from the checkout
+        run: |
+          $python = (Resolve-Path review/Scripts/python.exe).Path
+          Set-Location $env:RUNNER_TEMP
+          & $python -I -c "from sentinel.desktop import main; raise SystemExit(main())" --smoke

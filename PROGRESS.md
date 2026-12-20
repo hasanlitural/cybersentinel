@@ -365,3 +365,13 @@ of them. Sixteen revisions were behind, including libssl3t64 and
 libsqlite3-0. Do not distribute this bundle. Added a version floor and
 targeted runner updates. Verified the floor accepts its exact versions
 and rejects the previous bundle. See docs/licensing.md.
+
+## Separate Windows dependency path
+
+Three wheel extensions import a renamed MSVCP140 DLL. Installing Microsoft's
+central redistributable alone cannot supply that filename. Created a
+23-wheel lock for standard Windows x64 CPython 3.14.11. Checked all hashes
+against non-yanked PyPI metadata and resolved the wheel set offline with
+pip's Windows target. The separate CI workflow checks the project wheel
+for native payloads and exercises a clean, index-free installation.
+No vendor wheels are uploaded by this job. See docs/windows-wheel.md.
