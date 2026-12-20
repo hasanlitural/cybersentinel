@@ -27,3 +27,18 @@ Use UTF-8 with optional BOM or BOM-marked UTF-16. Newline-delimited records stre
 ## Adding a parser
 
 For another syslog payload, write a pure matcher in `sentinel/ingest.py` returning normalized fields or None and register it in `_MATCHERS`. Avoid arbitrary source keys, executable expressions and unbounded regex backtracking. Check positive and negative examples, malformed fields, Auto and manual selection, and the four supplied sample totals with `python -m pytest tests/test_ingest.py`. Add a detector fixture if the matcher supplies new evidence.
+
+## Linux journal exports · source after Beta 2
+
+For authorized records, use journalctl's JSON output, one object per line.
+Import the saved UTF-8 file as Auto or JSON Lines. The reader runs no
+commands and requests no elevated access. The [exercise](exercises.md)
+needs no host logs. Binary journals and direct journal subscriptions remain
+unsupported. Protect exports as sensitive evidence.
+
+A journal row requires a string __REALTIME_TIMESTAMP in microseconds since
+the Unix epoch and a text MESSAGE. UTC normalization uses integer arithmetic.
+_HOSTNAME and _COMM provide host and process when present. Only sshd,
+sshd-session and sshd-auth select SSH message interpretation. Unsupported
+binary, null or repeated messages and invalid clocks are flagged. The raw
+record and extra fields remain available.

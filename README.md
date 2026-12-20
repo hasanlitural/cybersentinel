@@ -30,6 +30,8 @@ For existing development environments, run `python -m sentinel.desktop`. A verif
 
 ## Investigate a sign-in
 
+The current source also supports [offline systemd JSON exports](docs/formats.md#linux-journal-exports--source-after-beta-2). This feature postdates the Beta 2 installer.
+
 1. Create a training workspace. Import [the synthetic SSH sample](docs/demo.log.sample) with Ctrl+O. Keep Auto, default rules and the 5% model tail.
 2. Select **Threat detection**. Open AUTH-001 for the five failures at events 33–37. Compare AUTH-004 with events 35–38. A later success warrants checking the account owner's activity.
 3. Inspect the address in **IP intelligence**. Compare the three outlier candidates under **Anomalies**. Isolation Forest and Local Outlier Factor rank relative behavior within the sample. Neither proves compromise.

@@ -198,3 +198,12 @@ a7d7869 restores the specification and public evidence. The Linux
 the PyInstaller launcher. The local CycloneDX report passed strict validation.
 All 28 pinned build dependencies returned no known findings from pip-audit.
 Windows runtime rights, native advisories and corresponding source remain open.
+
+## Journal export support after Beta 2
+
+Fourteen reader tests initially produced twelve failures. The two positive
+SSH sequences were missed, the two controls stayed negative. After the
+reader change all 60 journal, ingest and scenario checks passed. The
+[exercise](docs/exercises.md) produced AUTH-001 with evidence 1–5 only.
+The earlier 56-case result remained 22/22/6/6 (TP/TN/FP/FN). The four
+new synthetic sequences are regression checks, not independent evaluation.

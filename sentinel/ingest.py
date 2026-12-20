@@ -10,7 +10,7 @@ import re
 import stat
 from collections.abc import Iterator
 from contextlib import contextmanager
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from ipaddress import ip_address
 from pathlib import Path
 from typing import Any, TextIO
@@ -352,12 +352,40 @@ _ALIASES = {
 }
 
 
+def _journal(raw: str, item: dict) -> Event:
+    """Read journalctl JSON without using the host clock or running journalctl."""
+    stamp = item["__REALTIME_TIMESTAMP"]
+    message = item.get("MESSAGE")
+    if not isinstance(message, str):
+        return _event(
+            raw, "json", extra=item, error="Expected a single journal text message"
+        )
+    if not isinstance(stamp, str) or not re.fullmatch(r"[0-9]{1,18}", stamp):
+        return _event(raw, "json", extra=item, error="Invalid journal timestamp")
+    try:
+        instant = datetime(1970, 1, 1, tzinfo=UTC) + timedelta(microseconds=int(stamp))
+    except OverflowError:
+        return _event(raw, "json", extra=item, error="Invalid journal timestamp")
+    fields: Event = {"category": "journal", "message": message}
+    for name, key in (("host", "_HOSTNAME"), ("process", "_COMM")):
+        if isinstance(item.get(key), str):
+            fields[name] = item[key]
+    # A sender-supplied SYSLOG_IDENTIFIER alone must not select the SSH parser.
+    if fields.get("process") in ("sshd", "sshd-session", "sshd-auth"):
+        fields.update(_auth(message) or {})
+    event = _event(raw, "json", extra=item, **fields)
+    event.update(original_time=stamp, time=instant.isoformat(timespec="microseconds"))
+    return event
+
+
 def _structured(raw: str, parser: str, item: Any) -> Event:
     if not isinstance(item, dict) or not item:
         return _event(raw, parser, error="Expected a non-empty object")
     values = {key.lower(): value for key, value in item.items()}
     if len(values) != len(item):
         return _event(raw, parser, error="Ambiguous field names")
+    if parser == "json" and "__REALTIME_TIMESTAMP" in item:
+        return _journal(raw, item)
     fields: Event = {}
     for target, aliases in _ALIASES.items():
         for alias in aliases.split():

@@ -1,0 +1,6 @@
+{"__REALTIME_TIMESTAMP":"1704067200123456","_HOSTNAME":"lab","_COMM":"sshd","MESSAGE":"Failed password for training from 192.0.2.13 port 52500 ssh2"}
+{"__REALTIME_TIMESTAMP":"1704067201123456","_HOSTNAME":"lab","_COMM":"sshd","MESSAGE":"Failed password for training from 192.0.2.13 port 52501 ssh2"}
+{"__REALTIME_TIMESTAMP":"1704067202123456","_HOSTNAME":"lab","_COMM":"sshd","MESSAGE":"Failed password for training from 192.0.2.13 port 52502 ssh2"}
+{"__REALTIME_TIMESTAMP":"1704067203123456","_HOSTNAME":"lab","_COMM":"sshd","MESSAGE":"Failed password for training from 192.0.2.13 port 52503 ssh2"}
+{"__REALTIME_TIMESTAMP":"1704067204123456","_HOSTNAME":"lab","_COMM":"sshd","MESSAGE":"Failed password for training from 192.0.2.13 port 52504 ssh2"}
+{"__REALTIME_TIMESTAMP":"1704067205123456","_HOSTNAME":"lab","_COMM":"logger","SYSLOG_IDENTIFIER":"sshd","MESSAGE":"Failed password for training from 192.0.2.13 port 52505 ssh2"}

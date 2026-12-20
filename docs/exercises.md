@@ -43,3 +43,16 @@ why. A sample note follows.
 Without that independent evidence, retain **Investigating**. Reopen the
 workspace and check that the decision, evidence references and reason remain
 available. Never present the assumed change record as part of the sample.
+
+## Should a sixth failure count?
+
+This exercise needs the source version after Beta 2. Import the
+[synthetic systemd export](journal.jsonl) with Auto. Compare the raw JSON
+and normalized fields of the first and last entries. The first timestamp
+resolves to 2024-01-01 00:00:00.123456 UTC. The first five entries describe
+SSH failures. Locate AUTH-001 and confirm that its evidence excludes row 6.
+
+Row 6 repeats the wording and supplies an SSH identifier, but its process
+field says logger. It stays available as a journal event. The distinction
+matters when another service copies a message. The exported file itself can
+be forged. Check provenance before relying on any sender field.

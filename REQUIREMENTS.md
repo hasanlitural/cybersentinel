@@ -20,7 +20,7 @@ B = Externally blocked. Evidence for the release baseline is in
 |10|Application Juiciness|U|Activity progress and feedback present. Original motion rubric unavailable|
 |11|Main Application Sections|P|Desktop navigation present. Compare individual workflow gates below|
 |12|Security Overview|V|UTC interval keyboard drilldown and event counts tested|
-|13|Advanced Log Analyzer|P|Text and structured formats. Native EVTX missing|
+|13|Advanced Log Analyzer|P|Text, structured formats and journal JSON verified. Binary journals and EVTX missing|
 |14|Normalized Security Event Model|V|Original records, source fields and timezone regression in test_ingest|
 |15|Threat Detection Engine|P|22 rules evaluated. Independent labels needed|
 |16|Security Event Correlation|P|Entity windows available. Extend cross-source sequences|
