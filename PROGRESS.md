@@ -255,3 +255,13 @@ Eight new XML and input tests reproduced missing support. The parser and
 existing reader checks passed 58 tests on Debian. The native Windows API
 requires CI verification with the runner-generated synthetic record.
 Beta 2 remains unchanged. No claim of general EVTX compatibility.
+
+## Native EVTX and local indicator milestone
+
+ddf5351 passed [monitoring CI](https://github.com/hasanlitural/cybersentinel/actions/runs/50600159325).
+[bb1398d Windows](https://github.com/hasanlitural/cybersentinel/actions/runs/50600400899/job/156133792007)
+exported and read a synthetic event archive on the disposable runner.
+Added separate tests for release of native handles on early close, oversize
+and read errors. A local IP or CIDR list check uses the worker, validates
+the entire file and leaves scores unchanged. All 240 local tests passed
+with 90% statement coverage. No external reputation service was contacted.

@@ -229,3 +229,21 @@ def test_folder_monitor_confirmation_and_stop(window, qtbot, tmp_path, monkeypat
     qtbot.waitUntil(lambda: window.busy is None)
     assert window.meta["sources"] == ["source.log"]
     assert window.meta["events"] == 1
+
+
+def test_offline_indicator_result(qtbot, window, tmp_path, monkeypatch):
+    path = tmp_path / "list.txt"
+    path.write_text("192.0.2.0/24\n")
+    monkeypatch.setattr(QFileDialog, "getOpenFileName", lambda *_: (str(path), ""))
+    messages = []
+
+    def capture(box):
+        messages.append(box.text())
+        return QMessageBox.Ok
+
+    monkeypatch.setattr(QMessageBox, "exec", capture)
+    window.action("ips", "Check list…", {"ip": "192.0.2.7"})
+    qtbot.waitUntil(lambda: bool(messages))
+    assert "Matched 192.0.2.0/24" in messages[0]
+    assert "192.0.2.7" in messages[0]
+    assert all("192.0.2.7" not in text for text in window.notices)

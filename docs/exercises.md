@@ -56,3 +56,29 @@ Row 6 repeats the wording and supplies an SSH identifier, but its process
 field says logger. It stays available as a journal event. The distinction
 matters when another service copies a message. The exported file itself can
 be forged. Check provenance before relying on any sender field.
+
+## Compare an address with a local indicator list
+
+Use current source after Beta 2. Save the following synthetic data as
+training.txt in a private folder.
+
+```text
+# Documentation networks only
+203.0.113.0/24
+203.0.113.78
+2001:db8::/32
+```
+
+Import [the sign-in sample](demo.log.sample). In **IP intelligence** select
+203.0.113.78 and choose **Check list…**. The expected match is
+203.0.113.78/32 because the single address is more specific than /24.
+Remove that single entry and repeat. The broader network now matches.
+Neither result establishes that a system is malicious.
+
+Use only authorized lists. Validate provenance, age and licensing yourself.
+Each nonblank entry is an IPv4 or IPv6 literal or a network in strict CIDR
+notation. A hash sign starts a comment. Mixed versions are allowed. The
+whole list is checked even after a match. Malformed entries stop comparison.
+Limits are 8 MiB, 100,000 nonblank entries including comments and 1,024
+characters per entry. The comparison runs in a cancellable local worker.
+The app does not download lists, send queries, save matches or alter scores.

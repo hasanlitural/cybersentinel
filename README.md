@@ -48,7 +48,7 @@ Try two short [investigation exercises](docs/exercises.md) on time zones and fal
 - Each session accepts up to 32 files and 256 MiB. The desktop limits event and finding counts to approximately 250,000 each. Supply files in time order. Repeats remain visible and can contribute to thresholds.
 - The desktop has [22 built-in indicators](docs/detection.md), constrained literal custom rules and 13 offline Enterprise ATT&CK v17.1 references. IP scores reflect local observations. [Model limits](docs/models.md) include a bounded sample and a 20-row minimum. Disable models in Settings by setting the tail to zero.
 - **Live monitoring** reads authorized UTF-8 files from the beginning, then polls for complete appended lines. Current source supports [multiple files or a folder](docs/reliability.md#folder-monitoring-in-current-source). Beta 2 reads one file. Stop to finalize address scores. Rotation can lose or repeat records. There is no background daemon.
-- [Workspaces](docs/storage.md), notes, original records and backups are unencrypted. Use a private account and trusted storage. Review [security assumptions](docs/security.md) before importing sensitive data. No telemetry or automatic remote lookup runs during analysis.
+- [Workspaces](docs/storage.md), notes, original records and backups are unencrypted. Use a private account and trusted storage. Review [security assumptions](docs/security.md) before importing sensitive data. [Compare a local indicator list](docs/exercises.md#compare-an-address-with-a-local-indicator-list) without sending queried IPs or changing scores. No telemetry or automatic remote lookup runs during analysis.
 
 ## Engineering and evaluation
 

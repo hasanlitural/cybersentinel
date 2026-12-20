@@ -42,7 +42,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from . import backup, detect, dialogs, export, service, theme
+from . import backup, detect, dialogs, export, ingest, service, theme
 from .jobs import Job
 from .overview import Overview
 from .rule_ui import RuleManager
@@ -452,7 +452,7 @@ class Window(QMainWindow):
             {
                 "detections": "Heuristic findings   /   verify original evidence",
                 "anomalies": self.meta.get("model", ""),
-                "ips": "Local behavior only   /   no external lookups",
+                "ips": "Local scoring   /   optional offline IP list",
                 "techniques": "Enterprise v17.1   /   partial mappings",
                 "exports": "Report history   /   current session",
                 "rules": "Applies to future imports",
@@ -576,6 +576,8 @@ class Window(QMainWindow):
                 )
         elif action == "View evidence":
             self.drill("events", {"ids": item.get("evidence") or [item["id"]]})
+        elif action == "Check list…" and item:
+            self.check_list(item["ip"])
         elif action == "Related events":
             self.drill("events", {"ip": item["ip"]})
         elif action in ("Detections", "Incidents"):
@@ -587,6 +589,29 @@ class Window(QMainWindow):
             self.edit_incident(sid, {} if action == "New incident" else item)
         else:
             self.notify("Select a session and record first")
+
+    def check_list(self, address):
+        filename, _ = QFileDialog.getOpenFileName(
+            self, "Offline list · one IP or CIDR per line"
+        )
+        if not filename:
+            return
+
+        def show_result(match):
+            result = f"Matched {match}" if match else "No matching network"
+            box = QMessageBox(self)
+            box.setWindowTitle("Offline indicator check")
+            box.setTextFormat(Qt.PlainText)
+            box.setText(
+                f"{address}\n{result} in {Path(filename).name}\n\nCheck the list source and date. This comparison does not change the local score."
+            )
+            box.exec()
+
+        self.run(
+            lambda stop, _: ingest.match_indicator(Path(filename), address, stop),
+            show_result,
+            "Cancel",
+        )
 
     def edit_incident(self, sid, item):
         form = dialogs.Incident(self, item)

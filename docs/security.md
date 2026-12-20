@@ -113,3 +113,17 @@ That fallback exercises compatibility with a rebuild and cannot establish
 identity with the original download. The workflow uses a synthetic prior
 case and checks the original database digest after removal. No production
 evidence is needed.
+
+## Additional source boundaries after Beta 2
+
+Saved .evtx input is restricted to Windows through the native file query
+API. Keep the OS patched. A bounded render buffer limits record size after
+native decoding. It cannot sandbox the Windows decoder itself. The XML
+reader disables DTDs. Windows-rendered XML is a derivative of the archive.
+Directories and their ancestors must remain under trusted control during use.
+
+Indicator lists are manually supplied files. The worker accepts numeric
+addresses and strict networks only, checks the entire list and retains no
+query history. The result dialog shows the filename and match. Filenames
+can still appear in operating system recent-file lists. Avoid synced or
+network-mounted directories and do not use list membership as a verdict.

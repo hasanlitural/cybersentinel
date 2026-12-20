@@ -11,8 +11,9 @@ import stat
 from collections.abc import Iterator
 from contextlib import contextmanager
 from datetime import UTC, datetime, timedelta
-from ipaddress import ip_address
+from ipaddress import ip_address, ip_network
 from pathlib import Path
+from threading import Event as StopEvent
 from typing import Any, TextIO
 
 from . import evtx
@@ -743,3 +744,37 @@ def read_events(path: Path, mode: str = "Auto") -> Iterator[Event]:
             yield event
         if not seen:
             raise ValueError("No records found")
+
+
+def match_indicator(path: Path, address: str, stop: StopEvent) -> str | None:
+    """Compare a selected address locally with an authorized plain-text feed."""
+    target = ip_address(address)
+    best = None
+    count = 0
+    with _open(path) as stream:
+        if os.fstat(stream.fileno()).st_size > MAX_DOCUMENT:
+            raise ValueError("Select an indicator list up to 8 MiB.")
+        for index, raw in enumerate(_lines(stream), 1):
+            if stop.is_set():
+                raise InterruptedError
+            if index > 100000 or len(raw) > 1024:
+                raise ValueError("Use at most 100,000 lines of up to 1,024 characters.")
+            value = raw.partition("#")[0].strip()
+            if not value:
+                continue
+            try:
+                if "%" in value:
+                    raise ValueError
+                network = ip_network(value, strict=True)
+            except ValueError as exc:
+                raise ValueError(
+                    f"Invalid IP address or network at entry {index}."
+                ) from exc
+            count += 1
+            if target in network and (
+                best is None or network.prefixlen > best.prefixlen
+            ):
+                best = network
+    if not count:
+        raise ValueError("No IP indicators found.")
+    return str(best) if best else None

@@ -20,13 +20,13 @@ B = Externally blocked. Evidence for the release baseline is in
 |10|Application Juiciness|U|Activity progress and feedback present. Original motion rubric unavailable|
 |11|Main Application Sections|P|Desktop navigation present. Compare individual workflow gates below|
 |12|Security Overview|V|UTC interval keyboard drilldown and event counts tested|
-|13|Advanced Log Analyzer|P|Text, structured formats and journal JSON verified. Binary journals missing. Windows EVTX implementation awaiting native verification|
+|13|Advanced Log Analyzer|P|Text, structured formats and journal JSON verified. Windows saved EVTX verified on synthetic runner record. Binary journals missing|
 |14|Normalized Security Event Model|V|Original records, source fields and timezone regression in test_ingest|
 |15|Threat Detection Engine|P|22 rules evaluated. Independent SSH extraction evaluated. Attack labels needed|
 |16|Security Event Correlation|P|Entity windows available. Extend cross-source sequences|
 |17|Detection Rule Manager|P|One unscoped Sigma JSON keyword supported. Scoped logic and YAML unsupported|
 |18|Machine Learning and Anomaly Analysis|P|IF and LOF tested. Bound 5,000 rows and quantify sample bias|
-|19|IP Intelligence and Risk Scoring|P|Local scoring available. Optional external lookup missing|
+|19|IP Intelligence and Risk Scoring|P|Offline third-party IP and CIDR comparison. No network provider|
 |20|MITRE ATT&CK Integration|P|Partial mappings and attribution in docs/detection.md|
 |21|Incident Center|V|Timeline, evidence, notes and restored investigation checked|
 |22|Live Monitoring|P|Multiple files and directory discovery. Long soak and burst loss remain|

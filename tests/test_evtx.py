@@ -66,3 +66,55 @@ if os.name == "nt" and (
         records = list(ingest.read_events(path))
         assert records and all(row["parser"] == "evtx" for row in records)
         assert any("CyberSentinel synthetic event" in row["raw"] for row in records)
+
+
+@pytest.mark.parametrize("mode", ["complete", "cancel", "oversize", "read_error"])
+def test_event_api_closes_handles_on_all_paths(tmp_path, monkeypatch, mode):
+    import ctypes
+    from unittest.mock import Mock
+
+    from sentinel import evtx
+
+    api = Mock()
+    api.EvtQuery.return_value = 123
+    errors = {"oversize": 122, "read_error": 5}
+    monkeypatch.setattr(evtx, "check", lambda _: None)
+    monkeypatch.setattr(ctypes, "WinDLL", lambda *a, **kw: api, raising=False)
+    monkeypatch.setattr(
+        ctypes, "get_last_error", lambda: errors.get(mode, 259), raising=False
+    )
+    monkeypatch.setattr(
+        ctypes, "WinError", lambda n: OSError(n, "native error"), raising=False
+    )
+
+    def advance(query, size, handle, timeout, flags, count):
+        assert query == 123 and size == 1 and timeout == 5000
+        if mode == "read_error" or api.EvtNext.call_count > 1:
+            return False
+        ctypes.cast(handle, ctypes.POINTER(ctypes.c_void_p))[0] = 456
+        return True
+
+    def render(context, handle, flags, size, buf, used, count):
+        assert handle.value == 456 and flags == 1
+        if mode == "oversize":
+            return False
+        buf.value = RECORD
+        return True
+
+    api.EvtNext.side_effect = advance
+    api.EvtRender.side_effect = render
+    rows = evtx.records(tmp_path / "test.evtx", 65536)
+    if mode == "cancel":
+        assert next(rows) == RECORD
+        rows.close()
+    elif mode == "complete":
+        assert list(rows) == [RECORD]
+    else:
+        with pytest.raises(ValueError if mode == "oversize" else OSError):
+            list(rows)
+    assert api.EvtClose.call_args.args == (123,)
+    if mode == "read_error":
+        assert api.EvtClose.call_count == 1
+    else:
+        assert api.EvtClose.call_count == 2
+        assert api.EvtClose.call_args_list[0].args[0].value == 456
