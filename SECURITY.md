@@ -7,6 +7,8 @@ authorized data.
 
 ## Reporting a vulnerability
 
+On December 20, 2026 GitHub reported private vulnerability reporting disabled. Until a private channel is confirmed, use step 2 below and keep all technical details off public channels.
+
 1. Check the [repository security page](https://github.com/hasanlitural/cybersentinel/security)
    for **Report a vulnerability**. Use that private channel if available.
 2. If the option is missing, ask the repository owner to enable private

@@ -180,3 +180,13 @@ Do not overwrite Beta 1. Follow [the personal test](docs/windows-test.md)
 in a clean standard-user profile. Verify a real non-English locale, mixed
 DPI and screen reader navigation. Review native redistribution and signing,
 long-duration reliability and external evaluation before stable publication.
+
+## OSS and specification recovery · December 20, 2026
+
+Recovered a69cee8. All eleven SHA256SUMS entries passed. Start with
+[the specification](MASTER_SPECIFICATION.md) and [53 rows](REQUIREMENTS.md).
+The original detailed text is unavailable. Checked numbering and relative links.
+Verified public owner and MIT, created issues 6 and 7. Administrative API
+edits, traffic, application form access and draft asset uploads returned 403.
+Private reporting is disabled. Six user-confirmed form fields are mapped
+outside Git. No email, submission, public release or new adoption claim.

@@ -1,0 +1,63 @@
+# Recovered requirements and completion matrix
+
+See [scope and recovery rules](MASTER_SPECIFICATION.md). Original details
+beyond these checks remain unverified. V = Implemented and verified.
+U = Implemented but unverified. P = Partially implemented. M = Missing.
+B = Externally blocked. Evidence for the release baseline is in
+[PROGRESS.md](PROGRESS.md). See [the roadmap](ROADMAP.md) for open gates.
+
+| # | Original section | State | Recovered behavior, evidence or next check |
+|---|---|---|---|
+|1|Project Mission|V|Offline investigation from SSH sample to report in README|
+|2|Existing Project Preservation|V|Beta 1 ref, Beta 2 hashes and legacy CLI checks preserved|
+|3|Mandatory Engineering Principles|P|AGENTS.md and targeted regressions. Original full rubric unavailable|
+|4|Technology Stack|V|Python 3.11/3.12, Qt, SQLite and sklearn in CI|
+|5|Unlimited Extensible Engineering Skill System|V|Registry and eight SKILL.md files support added entries|
+|6|Mandatory Anti-AI-Slop Standard|P|Tracked audit and screenshot evidence. Repeat after new UI work|
+|7|Professional Desktop Architecture|V|Qt workers and independent services in docs/architecture.md|
+|8|Original Visual Identity|U|Three themes and icons present. Original design criteria unavailable|
+|9|Premium Desktop UI/UX|P|Layout tests and populated screenshots. Mixed displays pending|
+|10|Application Juiciness|U|Activity progress and feedback present. Original motion rubric unavailable|
+|11|Main Application Sections|P|Desktop navigation present. Compare individual workflow gates below|
+|12|Security Overview|V|UTC interval keyboard drilldown and event counts tested|
+|13|Advanced Log Analyzer|P|Text and structured formats. Native EVTX missing|
+|14|Normalized Security Event Model|V|Original records, source fields and timezone regression in test_ingest|
+|15|Threat Detection Engine|P|22 rules evaluated. Independent labels needed|
+|16|Security Event Correlation|P|Entity windows available. Extend cross-source sequences|
+|17|Detection Rule Manager|P|Constrained editor present. Sigma import missing|
+|18|Machine Learning and Anomaly Analysis|P|IF and LOF tested. Bound 5,000 rows and quantify sample bias|
+|19|IP Intelligence and Risk Scoring|P|Local scoring available. Optional external lookup missing|
+|20|MITRE ATT&CK Integration|P|Partial mappings and attribution in docs/detection.md|
+|21|Incident Center|V|Timeline, evidence, notes and restored investigation checked|
+|22|Live Monitoring|P|Single file, 11 concurrent rotations. Multi-file and directory missing|
+|23|Reporting and Export|P|Four formats and redaction tested. Large reports can truncate|
+|24|Workspace and Analysis History|V|Persistence and private-copy upgrade test|
+|25|Database and Local Storage|P|SQLite recovery tested. Unencrypted files require OS protection|
+|26|Security Hardening|P|docs/security.md and CI. Native component review outstanding|
+|27|Offline-First and Privacy|V|Local analysis and non-networked container check|
+|28|Performance Engineering|P|50k benchmark. Large overview latency needs attention|
+|29|Reliability and Error Recovery|P|Disk full, interrupted session and rotation checks. Long soak pending|
+|30|Accessibility and Desktop Usability|B|Keyboard checks passed. Narrator and physical mixed DPI require Windows|
+|31|Automated Testing|V|Beta 2 CI matrix, legacy scripts and security scans|
+|32|Real Application GUI Testing|P|Qt event loop and three themes. Interactive clean OS checks pending|
+|33|Realistic Security Benchmarks|P|Synthetic paired controls. Independent licensed dataset pending|
+|34|Windows Standalone Application|P|Unsigned installer and upgrade passed. Clean offline profile pending|
+|35|Linux Desktop Distribution|P|x86-64 tarball verified. Native licensing and portability remain|
+|36|PyPI Packaging|P|Wheel and sdist installed in CI. Registry rights and publication pending|
+|37|Optional Docker Support|V|Non-root offline CLI workflow passed|
+|38|GitHub Actions and CI/CD|V|Pinned workflow builds, hashes and checks artifacts|
+|39|Open-Source Repository Standards|P|MIT and contribution templates. Private reporting disabled|
+|40|Professional README and Documentation|V|Installation, walkthrough, screenshots and contributor entry points|
+|41|Professional Demonstration|P|Synthetic walkthrough and example report. Original media scope unknown|
+|42|Community and Genuine Public Adoption|B|Issues 6 and 7 open. No verified external adoption|
+|43|OpenAI Codex for Open Source Preparation|P|Six fields mapped privately. Account verification is personal|
+|44|Context and Token Optimization|P|Checkpoint reuse. Original budget rules unknown|
+|45|Persistent Checkpoint and Recovery System|V|Git history, PROGRESS.md, master specification and this matrix|
+|46|Development Phases|P|Baseline and two beta checkpoints verified. Stable gates open|
+|47|Continuous Verification Loop|V|Tests, CI and recorded failures retained|
+|48|Final Anti-AI-Slop Audit|P|Review in reports/ANTI_AI_SLOP_AUDIT.md. Final interactive checks pending|
+|49|Final Release Quality Gates|B|Requires platform, legal and signing review before stable claims|
+|50|Release Engineering|P|Private draft and verified artifacts. Release upload host blocked|
+|51|Final Required Deliverables|P|Personal test package and source ready. Public distribution pending|
+|52|Final Completion Report|P|Evidence checkpoint available. No final acceptance claim|
+|53|Final Execution Directive|P|Continue verified milestones under current maintainer instructions|

@@ -49,3 +49,12 @@ couldn't run. Never silence failures to pass CI.
 
 Keep a pull request focused on one outcome. Describe the analyst's workflow,
 verification commands, platform, remaining limitations and migration impact.
+
+## Pick a first contribution
+
+- [Test keyboard access with Narrator](https://github.com/hasanlitural/cybersentinel/issues/6) using the synthetic sign-in sample.
+- [Compare two authentication formats](https://github.com/hasanlitural/cybersentinel/issues/7) with independently labeled records.
+
+Start with a focused check such as `python -m pytest -q tests/test_ingest.py`.
+Use a disposable checkout for the three legacy scripts if you have personal
+settings in .env. Exclude local data from commits and issue attachments.

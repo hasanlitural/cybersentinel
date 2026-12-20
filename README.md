@@ -8,6 +8,10 @@ CyberSentinel is an offline desktop application for investigating security logs.
 
 ## Install and launch
 
+For a first investigation, [download the synthetic log](https://raw.githubusercontent.com/hasanlitural/cybersentinel/main/docs/demo.log.sample) and follow the [walkthrough](#investigate-a-sign-in). The unsigned standalone packages are under review. The source installation below is publicly available. For Python-free exercises, compare the [raw log](docs/demo.log.sample) with the [example report](docs/example.html).
+
+[Contributor tasks](CONTRIBUTING.md#pick-a-first-contribution) · [Security policy](SECURITY.md) · [Project status](PROGRESS.md)
+
 Use an unsigned review build only after confirming its provenance and SHA-256 digest. The [build guide](docs/release.md) describes platform requirements, artifact checks and removal.
 
 - **Windows x64** — In the Windows review artifact, verify the installer with `Get-FileHash .\CyberSentinel-Setup.exe -Algorithm SHA256`. Follow the [Windows test guide](docs/windows-test.md) as a normal user. Launch CyberSentinel from Start. To uninstall, use Installed apps. Manage evidence separately under Workspaces.
