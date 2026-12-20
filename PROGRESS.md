@@ -416,3 +416,10 @@ standard-user installation, Unicode account, native locale, mixed screens,
 Narrator, compatible Qt replacement and the remaining native obligations.
 The application worksheet is private and unsubmitted. No public release,
 registry upload or adoption claim.
+
+## Web error attribution after Beta 3
+
+Five new regressions failed at the baseline and passed after the fix.
+96 parser and detection tests passed. See docs/scenarios.md for 57 external
+numeric web peers, one unresolved conflict and the small separate check.
+No change to the preserved Beta 3 installer.

@@ -369,3 +369,43 @@ def test_pam_hostname_is_evidence_without_an_ip():
     assert event["source_host"] == "client.example"
     assert event["host"] == "host" and event["outcome"] == "failure"
     assert event["user"] == "training"
+
+
+def test_conflicting_nginx_client_fields_require_review():
+    raw = (
+        "2025/01/08 04:15:12 [error] failed, client: 192.0.2.1, "
+        "server: lab, client: 198.51.100.8, server: proxy"
+    )
+    event = ingest.parse_line(raw)
+    assert event["ip"] is None and "Ambiguous" in event["error"]
+    assert event["raw"] == raw
+
+
+@pytest.mark.parametrize(
+    ("raw", "peer"),
+    [
+        (
+            "[Wed Jan 08 04:15:12.001 2025] [core:error] [client [2001:db8::2]:443] failed",
+            "2001:db8::2",
+        ),
+        (
+            "Jan  8 04:15:12 lab httpd/site[7]: [core:error] [pid 5] [remote 192.0.2.2:900] denied",
+            "192.0.2.2",
+        ),
+        (
+            "lab nginx[42]: 2025/01/08 04:15:12 [error] failed, client: 192.0.2.3, server: lab",
+            "192.0.2.3",
+        ),
+    ],
+)
+def test_web_error_envelopes(raw, peer):
+    event = ingest.parse_line(raw)
+    assert event["ip"] == peer and not event["error"]
+    assert event["category"] == "web" and event["raw"] == raw
+    if raw.startswith(("Jan", "lab")):
+        assert event["host"] == "lab" and event["time"]
+
+
+def test_apache_client_text_in_request_is_not_a_peer():
+    raw = "[Wed Jan 08 04:15:12 2025] [core:error] failed request [client 192.0.2.3]"
+    assert ingest.parse_line(raw)["ip"] is None

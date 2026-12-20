@@ -162,30 +162,64 @@ def _web(line: str) -> Event | None:
             action=fields["method"],
             **fields,
         )
-    nginx = re.match(r"^(\d{4}/\d\d/\d\d \d\d:\d\d:\d\d) \[(\w+)\]", line)
-    apache = re.match(
-        r"^\[\w{3} (\w{3}) +(\d{1,2}) ([\d:.]+) (\d{4})\] \[(?:\w+:)?(\w+)\]", line
+    envelope = re.match(
+        r"^(?:(?P<host>\S+) nginx\[(?P<pid>\d+)\]: )?"
+        r"(?P<stamp>\d{4}/\d\d/\d\d \d\d:\d\d:\d\d) \[(?P<level>\w+)\]",
+        line,
     )
-    if nginx:
-        stamp, level = nginx.groups()
-    elif apache:
-        month, day, clock, year, level = apache.groups()
-        stamp = f"{int(day):02}/{month}/{year}:{clock}"
+    if envelope:
+        fields = envelope.groupdict()
+        if fields["host"]:
+            fields["process"] = "nginx"
+        clients = re.findall(r", client: ([^,\s]+)", line)
+        event = _event(
+            line,
+            "web_error",
+            category="web",
+            severity=fields.pop("level"),
+            original_time=fields.pop("stamp"),
+            ip=clients[0] if len(clients) == 1 else None,
+            **fields,
+        )
+        if len(clients) > 1:
+            event["error"] = "Ambiguous web client"
+        return event
+
+    prefix = _SYSLOG.match(line)
+    context = {}
+    if prefix and prefix["process"].partition("/")[0] in {"httpd", "apache2"}:
+        context = prefix.groupdict()
+        stamp = context.pop("stamp")
+        payload = context["message"]
     else:
+        apache = re.match(r"^\[\w{3} (\w{3}) +(\d{1,2}) ([\d:.]+) (\d{4})\] ", line)
+        if not apache:
+            return None
+        month, day, clock, year = apache.groups()
+        stamp = f"{int(day):02}/{month}/{year}:{clock}"
+        payload = line[apache.end() :]
+    level = re.match(r"^\[(?:\w*:)?(\w+)\] ", payload)
+    if not level:
         return None
-    client = re.search(r"\bclient:? ([^,\] ]+)", line)
-    address = client[1] if client else None
-    if address and address.count(":") == 1:
+    # Only the leading server metadata may identify the peer.
+    client = re.match(
+        r"(?:\[pid \d+(?::tid \d+)?\] )?\[(?:client|remote) "
+        r"(?:\[([0-9a-fA-F:.]+)\](?::\d+)?|([^\] ]+))\]",
+        payload[level.end() :],
+    )
+    address = (client[1] or client[2]) if client else None
+    if address and address.count(":") == 1 and address.rpartition(":")[2].isdecimal():
         address = address.partition(":")[0]
     event = _event(
         line,
         "web_error",
         category="web",
-        severity=level,
+        severity=level[1],
         original_time=stamp,
         ip=address,
+        **context,
     )
-    if apache:
+    if not context:
         event["original_time"] = line[1 : line.index("]")]
     return event
 

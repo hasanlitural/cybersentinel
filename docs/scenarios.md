@@ -153,3 +153,30 @@ The first comparison was independent of the parser changes in Beta 3.
 The final row reuses the records for development and needs fresh external
 validation. The table measures record classification only. No incident
 labels, user counts or operational accuracy can be inferred.
+
+## Independent web error peer check
+
+From [Fail2ban 1.1.0](https://github.com/fail2ban/fail2ban/tree/61799e15e1dd4389dea0cc7595da0a287835a177/fail2ban/tests/files/logs)
+obtain the four named files separately under the
+[upstream license](https://github.com/fail2ban/fail2ban/blob/61799e15e1dd4389dea0cc7595da0a287835a177/COPYING).
+Keep them outside the checkout. Run `python -m benchmarks.web_peers`
+followed by the paths. The check verifies their digests. Each positive
+failJSON annotation with a numeric host is compared to the next line's
+normalized web address. Five other annotations are excluded. No upstream
+samples are bundled.
+
+| File | Eligible | Correct at 7a10715 | Correct after | Wrong after | Unresolved after |
+|---|---:|---:|---:|---:|---:|
+| apache-auth | 41 | 35 | 41 | 0 | 0 |
+| nginx-http-auth | 12 | 10 | 11 | 0 | 1 |
+| apache-nohome | 2 | 2 | 2 | 0 | 0 |
+| nginx-forbidden | 2 | 2 | 2 | 0 | 0 |
+
+The first two files guided development. The last two were scored afterward
+on both versions. Four held-out records are too few to establish generality.
+The parser now recognizes bracketed IPv6, remote fields and selected server
+prefixes. One Nginx record contained conflicting client fields. Previously
+it attributed the wrong peer. It now retains the line with a parsing error.
+A second field could also occur in a request. Guessing either address
+could implicate an unrelated host. This check measures peer extraction,
+not attack classification. The 56-case rule results are unchanged.
