@@ -195,3 +195,22 @@ def test_keyboard_time_filter(qtbot, window):
     view = window.views["events"]
     qtbot.waitUntil(lambda: view.isVisible() and bool(view.model.rows))
     assert all(e["time"].startswith("2025-10-14T08") for e in view.model.rows)
+
+
+def test_accessible_context_follows_workspace_and_sidebar(window, qtbot):
+    from PySide6.QtGui import QAccessible
+
+    def spoken(widget):
+        return QAccessible.queryAccessibleInterface(widget).text(QAccessible.Text.Name)
+
+    assert "Default" in spoken(window.workspace)
+    assert "Collapse" in spoken(window.toggle)
+    window.motion.setChecked(True)
+    window.toggle.setFocus()
+    qtbot.keyClick(window.toggle, Qt.Key_Space)
+    assert window.rail.width() == 64 and "Expand" in spoken(window.toggle)
+    qtbot.keyClick(window.toggle, Qt.Key_Space)
+    assert window.rail.width() == 210 and "Collapse" in spoken(window.toggle)
+    name = "Investigation with a long name"
+    window.switch(name)
+    assert name in spoken(window.workspace)

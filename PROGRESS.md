@@ -225,3 +225,10 @@ matches improved from 4/28 to 8/28. The synthetic 56-case labels and
 results remain unchanged. Local pytest passed 205 with 90% sentinel
 statement coverage. Sampling and monitoring evidence is in docs/models.md
 and docs/reliability.md. No Beta 2 binaries were changed.
+
+## Accessibility checkpoint
+
+The accessible workspace context regression failed with the generic button
+name. With the fix the reduced-motion test passed using QAccessible and
+Space. Three actual Qt captures refreshed after da6aa39. See the tracked
+audit for counts and timings.

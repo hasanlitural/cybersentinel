@@ -58,3 +58,19 @@ both source lines in a reader test. The false-positive exercise labels its
 assumed authorization separately from the log. The [56-case evaluation](../docs/scenarios.md)
 includes all 22 rules and reports six misses and six false positives.
 The [bundle review](../docs/licensing.md) lists attribution gaps.
+
+## Source review after Beta 2
+
+Reviewed the 1366×800 Qt offscreen captures of Dark overview, Light
+detections and AMOLED rules with real sample imports. All three showed
+populated results, selected rows or grouped activity and usable actions.
+The current 555-event session produced 178 detections and 47 anomaly
+candidates. The Beta 2 screenshot shows 49 candidates, so it cannot be
+used to validate the modified parser. One run took 224 ms to first paint
+after imports and 2.159 s to populate the overview. The longest observed
+20 ms timer gap was 67.9 ms. Physical display performance is unknown.
+
+The active workspace was missing from the Qt accessible name. A failing
+QAccessible regression prompted full case names, dynamic sidebar actions
+and matching stop labels. A Space-key test checks both sidebar states
+with reduced motion. These checks do not establish Narrator compatibility.

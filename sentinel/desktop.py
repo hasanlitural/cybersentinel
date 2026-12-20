@@ -158,7 +158,9 @@ class Window(QMainWindow):
             item.setData(Qt.AccessibleTextRole, title)
             self.nav.addItem(item)
         rail.addWidget(self.nav, 1)
-        self.toggle = button("Collapse    Ctrl+B", self.collapse, tip="Toggle sidebar")
+        self.toggle = button(
+            "Collapse    Ctrl+B", self.collapse, tip="Collapse sidebar (Ctrl+B)"
+        )
         rail.addWidget(self.toggle)
         outer.addWidget(self.rail)
         body = QVBoxLayout()
@@ -166,7 +168,9 @@ class Window(QMainWindow):
         body.setSpacing(12)
         outer.addLayout(body, 1)
         self.workspace = button(
-            self.store.name[:20], lambda: self.go("storage"), tip="Manage workspace"
+            self.store.name[:20],
+            lambda: self.go("storage"),
+            tip=f"Manage workspace · {self.store.name}",
         )
         self.session = combo([], "Current session")
         self.session.setSizeAdjustPolicy(
@@ -381,6 +385,10 @@ class Window(QMainWindow):
         self.jump.setVisible(collapsed)
         self.brand.setVisible(collapsed)
         self.toggle.setText("Collapse    Ctrl+B" if collapsed else "›")
+        self.toggle.setAccessibleName(
+            ("Collapse" if collapsed else "Expand") + " sidebar (Ctrl+B)"
+        )
+        self.toggle.setToolTip(self.toggle.accessibleName())
         for i, name in enumerate(NAV.values()):
             self.nav.item(i).setText(name if collapsed else "")
         self.prefs.setValue("collapsed", not collapsed)
@@ -757,6 +765,8 @@ class Window(QMainWindow):
             self.store = Store(self.root, name)
             self.prefs.setValue("workspace", name)
             self.workspace.setText(name[:20])
+            self.workspace.setAccessibleName(f"Manage workspace · {name}")
+            self.workspace.setToolTip(self.workspace.accessibleName())
             for page in self.views.values():
                 if isinstance(page, Explorer):
                     page.search.clear()
@@ -849,6 +859,7 @@ class Window(QMainWindow):
         self.busy = job = Job(work)
         self.stop_btn.setVisible(bool(stop_text))
         self.stop_btn.setText(stop_text)
+        self.stop_btn.setAccessibleName(stop_text)
         self.progress.show()
         self.import_btn.setEnabled(False)
         self.session.setEnabled(False)
