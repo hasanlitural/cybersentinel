@@ -58,3 +58,8 @@ recorded 216 ms after imports, 2.633 s to the overview, 20.1 ms median and
 exercise was active. The [captured overview](screens/overview.png) shows
 555 events across four files with zero record errors. Separate hosts and
 single observations preclude attributing the timing difference to code changes.
+
+At fd126df on Debian 13 with Qt 6.12.1, an isolated offscreen run recorded
+280 ms from imports to first paint, 2.96 s through overview, 20.0 ms median
+and 82.7 ms maximum timer gaps, and 4.8 ms to close. This single observation
+cannot establish a regression or a physical display frame rate.

@@ -116,3 +116,40 @@ account name previously overwrote a peer on one row. The regression checks
 now cover peer-like text in both username positions. The updated parser
 was developed using these disagreements. This is a development set, not
 a blind test or a measure of incident detection accuracy.
+
+## Independent OpenSSH record comparison
+
+Research use only under the [Loghub license](https://github.com/logpai/loghub/blob/dd61d0952749ee7963bde24220d1be5ede023033/LICENSE).
+See [Loghub](https://github.com/logpai/loghub) and Jieming Zhu, Shilin He,
+Pinjia He, Jinyang Liu and Michael R. Lyu, *Loghub: A Large Collection of
+System Log Datasets for AI-driven Log Analytics*, ISSRE 2023.
+
+Obtain OpenSSH_2k.log and OpenSSH_2k.log_structured.csv from the
+[pinned directory](https://github.com/logpai/loghub/tree/dd61d0952749ee7963bde24220d1be5ede023033/OpenSSH).
+Retain the license with every dataset copy. No records ship here.
+Run `python -m benchmarks.loghub /path/to/directory`. The script checks
+both hashes and aligns line numbers and message suffixes, ignoring outer
+whitespace in the alignment check only. It parses the original log lines.
+
+The research question is whether one record reports an individual failed
+authentication. Upstream provides template IDs. We selected E8–E10 and
+E19–E20 as positives before running the comparison. The other 22 templates
+are negative for this question, including summaries and disconnect notices.
+A prediction requires a successfully parsed authentication failure.
+A single underlying attempt may produce both SSH and PAM records.
+
+| Parser | TP | TN | FP | FN | Parsing errors | TP with numeric peer |
+|---|---:|---:|---:|---:|---:|---:|
+| 4ecca80 | 1010 | 972 | 12 | 6 | 7 | 1010 |
+| Beta 3 fd126df | 1016 | 971 | 13 | 0 | 0 | 1010 |
+| Source after summary correction | 1016 | 984 | 0 | 0 | 0 | 1010 |
+
+The hostname change recovered five E19 records and one E20. It also
+exposed another false positive on E17. Six positives still lack numeric
+peers. Ten PAM summaries (E15–E17) and three disconnects (E4–E5) had
+matched a substring. The source correction keeps their evidence separate
+from individual attempts. Two E14 compressed messages were already negative.
+The first comparison was independent of the parser changes in Beta 3.
+The final row reuses the records for development and needs fresh external
+validation. The table measures record classification only. No incident
+labels, user counts or operational accuracy can be inferred.

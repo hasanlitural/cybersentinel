@@ -345,3 +345,14 @@ on these files. The next build checks the other modules too and preserves
 the newer scikit-learn runtime. It adds an independent fresh install on
 the same runner before upgrade and captures Linux package versions.
 Do not distribute either intermediate artifact.
+
+## Independent record evaluation after fd126df
+
+Compared two previous parsers and the current source on 2,000 separate
+Loghub OpenSSH records. See docs/scenarios.md for the research terms,
+template mapping and all disagreement groups. The installer at fd126df
+predates the correction. The source now separates PAM failure totals
+and disconnect reasons from attempts, including sudo rollups. Four new
+regressions failed before the changes and passed afterward. Local Qt
+6.12.1 ran 253 tests with 90% coverage. The original 56-scenario result
+remains 22 TP, 22 TN, six FP and six FN. No operational accuracy claim.

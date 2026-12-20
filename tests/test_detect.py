@@ -241,3 +241,39 @@ def test_threshold_one_does_not_invent_required_fields():
         auth(1, 1, category="firewall", action="DROP")
     )
     assert not detect.Engine([one("AUTH-006", threshold=1)]).feed(auth(1, 1, user=None))
+
+
+@pytest.mark.parametrize(
+    ("message", "action"),
+    [
+        ("PAM 1 more authentication failure; rhost=192.0.2.1", "failure summary"),
+        ("PAM 7 more authentication failures; rhost=192.0.2.1", "failure summary"),
+        ("Disconnecting: Too many authentication failures for trainee", "disconnect"),
+    ],
+)
+def test_failure_summaries_do_not_increment_attempt_count(message, action):
+    engine = detect.Engine([one("AUTH-001", threshold=2)])
+    prefix = "Jan  1 08:00:00 host sshd[3]: "
+    login = parse_line(
+        prefix + "Failed password for trainee from 192.0.2.1 port 2 ssh2"
+    )
+    assert not engine.feed(login | {"id": 1})
+    summary = parse_line(prefix + message)
+    assert not engine.feed(summary | {"id": 2})
+    assert summary["action"] == action and summary["outcome"] != "failure"
+    assert summary["raw"] == prefix + message
+    assert engine.feed(login | {"id": 3})[0]["evidence"] == [1, 3]
+
+
+def test_pam_rollup_is_not_a_new_sudo_request():
+    engine = detect.Engine([one("PRIV-001", threshold=2)])
+    prefix = "Jan  1 08:00:00 host sudo[8]: "
+    request = parse_line(
+        prefix + "pam_unix(sudo:auth): authentication failure; ruser=trainer user=root"
+    )
+    summary = parse_line(
+        prefix + "PAM 2 more authentication failures; ruser=trainer user=root"
+    )
+    assert not engine.feed(request | {"id": 1})
+    assert not engine.feed(summary | {"id": 2})
+    assert engine.feed(request | {"id": 3})[0]["evidence"] == [1, 3]

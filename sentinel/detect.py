@@ -484,8 +484,10 @@ def _matches(e: Record, timestamp: datetime | None) -> Iterator[str]:
             yield _WINDOWS[event_code]
         elif "account locked" in message or "user locked out" in message:
             yield "AUTH-003"
-        if e.get("process") == "sudo" and (
-            "authentication failure" in message or "incorrect password" in message
+        if (
+            e.get("process") == "sudo"
+            and e.get("action") != "failure summary"
+            and ("authentication failure" in message or "incorrect password" in message)
         ):
             yield "PRIV-001"
         if any(

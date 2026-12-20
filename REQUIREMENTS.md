@@ -22,7 +22,7 @@ B = Externally blocked. Evidence for the release baseline is in
 |12|Security Overview|V|UTC interval keyboard drilldown and event counts tested|
 |13|Advanced Log Analyzer|P|Text, structured formats and journal JSON verified. Windows saved EVTX verified on synthetic runner record. Binary journals missing|
 |14|Normalized Security Event Model|V|Original records, source fields and timezone regression in test_ingest|
-|15|Threat Detection Engine|P|22 rules evaluated. Independent SSH and PAM extraction evaluated. Attack labels needed|
+|15|Threat Detection Engine|P|22 rules evaluated. SSH, PAM and 2,000 Loghub records compared. Attack labels needed|
 |16|Security Event Correlation|P|Entity windows available. Extend cross-source sequences|
 |17|Detection Rule Manager|P|One unscoped Sigma JSON keyword supported. Scoped logic and YAML unsupported|
 |18|Machine Learning and Anomaly Analysis|P|IF and LOF tested. Bound 5,000 rows and quantify sample bias|
@@ -40,7 +40,7 @@ B = Externally blocked. Evidence for the release baseline is in
 |30|Accessibility and Desktop Usability|B|Keyboard and runtime accessibility metadata checked. Narrator and physical mixed DPI require Windows|
 |31|Automated Testing|V|Extended Python CI matrix, legacy scripts and security scans|
 |32|Real Application GUI Testing|P|Qt event loop and three themes. Interactive clean OS checks pending|
-|33|Realistic Security Benchmarks|P|Synthetic controls and upstream SSH and PAM fixtures. Real incident labels absent|
+|33|Realistic Security Benchmarks|P|Synthetic controls and independent template labels. Real incident labels absent|
 |34|Windows Standalone Application|P|Unsigned installer and upgrade passed. Clean offline profile pending|
 |35|Linux Desktop Distribution|P|x86-64 tarball verified. Native licensing and portability remain|
 |36|PyPI Packaging|P|Wheel and sdist installed in CI. Registry rights and publication pending|

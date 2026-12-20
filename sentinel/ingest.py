@@ -283,7 +283,12 @@ def _auth(message: str) -> Event | None:
             "action": f"session {session[1]}",
             "user": session[2],
         }
+    # Disconnect reasons and PAM rollups describe earlier activity. Keep
+    # the evidence without treating the line as a new sign-in attempt.
+    if message.startswith("Disconnecting: "):
+        return {"category": "network", "action": "disconnect"}
     if "authentication failure" in message:
+        summary = re.match(r"^PAM [0-9]+ more authentication failures?\b", message)
         # The final user field is free text. Never parse its contents as
         # additional remote address fields. Retain the original line.
         before, _, target = message.partition(" user=")
@@ -292,8 +297,8 @@ def _auth(message: str) -> Event | None:
         peer = peers[-1] if peers else None
         result: Event = {
             "category": "auth",
-            "action": "authentication",
-            "outcome": "failure",
+            "action": "failure summary" if summary else "authentication",
+            "outcome": None if summary else "failure",
             "ip": peer,
             "user": (remote[1] if remote else None) or target or None,
             "target_user": target or None,
