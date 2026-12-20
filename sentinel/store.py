@@ -52,7 +52,7 @@ class Store:
         with self.connect() as db:
             version = db.execute("PRAGMA user_version").fetchone()[0]
             if version > 1:
-                raise ValueError("Newer workspace schema. Upgrade CyberSentinel first.")
+                raise ValueError("Newer workspace schema. Upgrade Siftwarden first.")
             if version == 0:
                 db.executescript("""
                 BEGIN IMMEDIATE;

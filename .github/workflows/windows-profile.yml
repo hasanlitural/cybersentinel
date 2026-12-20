@@ -1,4 +1,4 @@
-name: Review Beta 3 in a fresh Windows profile
+name: Review historical Beta 3 in a fresh Windows profile
 on:
   workflow_dispatch:
   push:
@@ -46,7 +46,7 @@ jobs:
             }
             if (Get-NetFirewallProfile | Where-Object Enabled -ne True) { throw 'Firewall profile is inactive' }
             $credential = [PSCredential]::new("$env:COMPUTERNAME\$name", $secret)
-            $p = Start-Process powershell.exe -Credential $credential -LoadUserProfile -UseNewEnvironment -WorkingDirectory $stage.FullName -ArgumentList '-NoProfile -NonInteractive -File C:\SentinelReview\profile-test.ps1' -PassThru -Wait
+            $p = Start-Process powershell.exe -Credential $credential -LoadUserProfile -UseNewEnvironment -WorkingDirectory $stage.FullName -ArgumentList '-NoProfile -NonInteractive -File C:\SentinelReview\profile-test.ps1 -LegacyBeta3' -PassThru -Wait
             if ($p.ExitCode) { throw "Review step failed with code $($p.ExitCode)" }
           } finally {
             Remove-LocalUser -SID $account.SID

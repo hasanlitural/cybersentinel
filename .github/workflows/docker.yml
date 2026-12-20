@@ -25,17 +25,17 @@ jobs:
         with:
           persist-credentials: false
       - name: Build the local CLI image
-        run: docker build -t cybersentinel-cli:local .
+        run: docker build -t siftwarden-cli:local .
       - name: Analyze a read-only log without network access
         run: |
           set -eu
-          test "$(docker image inspect cybersentinel-cli:local --format '{{.Config.User}}')" = 10001:10001
+          test "$(docker image inspect siftwarden-cli:local --format '{{.Config.User}}')" = 10001:10001
           cid=$(docker create --read-only --network none --cap-drop ALL \
             --security-opt no-new-privileges --tmpfs /tmp:rw,nosuid,nodev,noexec,size=64m \
             --memory 1g --cpus 2 --pids-limit 128 \
             --mount "type=bind,src=$PWD/data/sample_logs/auth.log.sample,dst=/auth.log,readonly" \
             --mount type=volume,dst=/reports \
-            cybersentinel-cli:local report /auth.log -t json -o /reports/report.json)
+            siftwarden-cli:local report /auth.log -t json -o /reports/report.json)
           trap 'docker rm -v "$cid"' EXIT
           docker start -a "$cid"
           docker cp "$cid:/reports/report.json" "$RUNNER_TEMP/analysis.json"

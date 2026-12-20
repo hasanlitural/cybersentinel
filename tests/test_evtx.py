@@ -57,15 +57,15 @@ def test_evtx_signature_and_offline_path(tmp_path):
 
 
 if os.name == "nt" and (
-    os.environ.get("CYBERSENTINEL_TEST_EVTX") or os.environ.get("GITHUB_ACTIONS")
+    os.environ.get("SIFTWARDEN_TEST_EVTX") or os.environ.get("GITHUB_ACTIONS")
 ):
 
     def test_windows_native_reader():
-        path = Path(os.environ["CYBERSENTINEL_TEST_EVTX"])
+        path = Path(os.environ["SIFTWARDEN_TEST_EVTX"])
         assert "EVTX" in ingest.preview(path)
         records = list(ingest.read_events(path))
         assert records and all(row["parser"] == "evtx" for row in records)
-        assert any("CyberSentinel synthetic event" in row["raw"] for row in records)
+        assert any("Siftwarden synthetic event" in row["raw"] for row in records)
 
 
 @pytest.mark.parametrize("mode", ["complete", "cancel", "oversize", "read_error"])

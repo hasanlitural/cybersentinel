@@ -1,11 +1,11 @@
-# Contributing to CyberSentinel
+# Contributing to Siftwarden
 
 Start with a small, reproducible problem. [The roadmap](ROADMAP.md) lists tasks
 with acceptance checks. Search [existing issues](https://github.com/hasanlitural/cybersentinel/issues)
 before proposing a change. Send suspected vulnerabilities through the
 [security process](SECURITY.md). Follow the [code of conduct](CODE_OF_CONDUCT.md).
 
-Original CyberSentinel code is available under the [MIT License](LICENSE).
+Original Siftwarden code is available under the [MIT License](LICENSE).
 Submit only code you have the right to contribute under these terms. Include
 third-party notices. Never submit data you lack permission to share.
 

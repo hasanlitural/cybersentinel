@@ -1,5 +1,5 @@
 """
-CyberSentinel — Terminal CLI Entry Point
+Siftwarden — Terminal CLI Entry Point
 Cybersecurity Log Analysis and Threat Detection System (Blue Team Operations)
 """
 

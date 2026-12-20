@@ -258,7 +258,7 @@ def test_runtime_information_is_selectable_and_private(window, tmp_path):
 
     window.go("settings")
     text = window.runtime.text()
-    assert "CyberSentinel 1.0.0b3" in text
+    assert "Siftwarden 1.0 Beta 4" in text
     assert ssl.OPENSSL_VERSION in text and qVersion() in text
     assert sys.version.split()[0] in text and str(tmp_path) not in text
     assert window.runtime.textInteractionFlags() & Qt.TextSelectableByKeyboard

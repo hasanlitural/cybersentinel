@@ -1,5 +1,5 @@
 """
-CyberSentinel — Configuration & Settings
+Siftwarden — Configuration & Settings
 """
 
 import logging
@@ -67,8 +67,12 @@ def _threshold(key: str, default: float) -> int | float:
 
 
 # ─── App Metadata ────────────────────────────────────────────────────────────
-APP_TITLE = _setting("APP_TITLE", "CyberSentinel")
-APP_VERSION = _setting("APP_VERSION", "1.0.0")
+APP_TITLE = _setting("APP_TITLE", "Siftwarden")
+if APP_TITLE == "CyberSentinel":
+    APP_TITLE = "Siftwarden"
+APP_VERSION = _setting("APP_VERSION", "1.0 Beta 4")
+if APP_VERSION == "1.0.0":
+    APP_VERSION = "1.0 Beta 4"
 APP_SUBTITLE = "Blue Team Log Analysis & Threat Detection"
 APP_ICON = "🛡️"
 

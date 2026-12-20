@@ -1,3 +1,5 @@
+# Siftwarden engineering history
+
 # Recovery checkpoint · 1.0.0b1
 
 Use the existing work checkout. Read git status and git log -1 for the exact current revision.
@@ -497,3 +499,14 @@ only the CLI. Private vulnerability reporting is disabled. The six-field
 application worksheet is unsubmitted. No account email was recorded.
 Next review the outstanding manual checks in docs/windows-test.md and
 refresh the native inventory if any runtime or installer bytes change.
+
+## Siftwarden 1.0 Beta 4 from cfabe44
+
+Preserve the repository slug, historical binaries, MIT ownership and old
+workspace folders. See docs/storage.md for selection and backup rules.
+Local Ubuntu with Qt 6.12.1 passed 273 tests, 88% sentinel coverage,
+and all three original scripts in an isolated copy. Qt warned about a
+deprecated drag event test constructor. Regenerated three sample views
+and inspected Settings in all themes. Check Actions for installer,
+profile and wheel results before making platform claims. Combined
+binaries remain restricted pending native rights and security review.

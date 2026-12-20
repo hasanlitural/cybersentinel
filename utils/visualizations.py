@@ -1,5 +1,5 @@
 """
-CyberSentinel — Plotly Visualization Builders
+Siftwarden — Plotly Visualization Builders
 """
 
 import plotly.express as px

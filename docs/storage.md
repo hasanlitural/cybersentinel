@@ -2,10 +2,33 @@
 
 Each workspace is a separate local SQLite database. Use a private account and volume encryption. Database contents, backups and exports include plaintext evidence and can identify users. Keep them out of shared or synchronized folders. On POSIX, new workspace directories request mode 0700, and database and snapshot files use 0600. On Windows, secure the parent directory with your account's ACLs. The program supplies no encryption or access control between people sharing one account.
 
+## Upgrading to Siftwarden
+
+Before upgrading, stop monitoring, make a backup in the old application,
+verify it and close the application. Keep that original backup. Install
+the new Python distribution in a separate virtual environment because
+both versions provide the same modules. `siftwarden` and `siftwarden-cli`
+are the current commands. `cybersentinel` and `cybersentinel-cli` remain aliases.
+
+New installations use `%LOCALAPPDATA%\Siftwarden` on Windows and
+`$XDG_DATA_HOME/Siftwarden` (normally `~/.local/share/Siftwarden`) on Linux.
+If the Siftwarden folder has no case database or window settings,
+the desktop uses the sibling `CyberSentinel` folder in place when it
+contains either. No automatic copy, rename or merge occurs. When both
+contain data, the Siftwarden folder takes precedence. Use the older app
+separately to back up missing cases, then restore under fresh names.
+Never run both versions against a shared case at the same time.
+
+Siftwarden reads legacy `.csbackup` files and creates `.swbackup` files.
+Earlier versions cannot read the new header. Check case names and
+session counts before continuing. For installer upgrades, keep the
+existing installation directory. Replace old pinned shortcuts with
+`Siftwarden.exe`. Do not delete either data folder during cleanup.
+
 ## Backup and recovery
 
 1. Stop monitoring and let pending analyses finish. Select a **new local file** for a backup. Allow free space for the snapshot and the eventual restored database. Use a local filesystem supporting hard links, such as NTFS or ext4.
-2. Store the file securely. Restore **only a trusted backup** from this version, under a **new workspace name**. An embedded SHA-256 digest detects accidental changes. Anyone who can edit the backup can recompute that digest.
+2. Store the file securely. Restore **only a trusted backup** from a supported version, under a **new workspace name**. An embedded SHA-256 digest detects accidental changes. Anyone who can edit the backup can recompute that digest.
 3. Run the integrity check on the new workspace. Inspect session counts, a known incident timeline and a few linked events before removing any old copy. Existing workspaces are never merged or overwritten.
 
 Snapshots capture committed sessions, evidence, detections, anomaly and IP results, incident histories, export records, saved searches and rule revisions. Exported reports, source files and desktop window settings remain separate. An interrupted import rolls back. Previously committed live monitoring batches can survive a crash. A saved Monitoring status alone does not restart a watcher.

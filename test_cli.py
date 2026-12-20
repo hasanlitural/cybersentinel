@@ -1,5 +1,5 @@
 """
-test_cli.py — Comprehensive Test Suite for CyberSentinel Terminal CLI
+test_cli.py — Comprehensive Test Suite for Siftwarden Terminal CLI
 
 Tests:
 1. Command Line Interface subcommands: analyze, alerts, rules, config, report
@@ -97,7 +97,7 @@ def test_cli_help():
     print("\n[+] 1. Testing CLI Help Display...")
     res = run_cli_cmd(["--help"])
     assert res.returncode == 0, f"cli --help failed: {res.stderr}"
-    assert "cybersentinel" in res.stdout
+    assert "siftwarden" in res.stdout
     assert "analyze" in res.stdout
     assert "alerts" in res.stdout
     assert "rules" in res.stdout
@@ -110,7 +110,7 @@ def test_app_parity():
     print("\n[+] 2. Testing app.py CLI Forwarding Parity...")
     res = run_app_cmd(["--help"])
     assert res.returncode == 0, f"app.py --help failed: {res.stderr}"
-    assert "cybersentinel" in res.stdout
+    assert "siftwarden" in res.stdout
     print("    ✔ app.py cleanly forwards arguments to cli.main().")
 
 
@@ -268,7 +268,7 @@ def test_event_explorer_option():
 
 def main():
     print("=" * 70)
-    print("CYBERSENTINEL TERMINAL CLI REGRESSION TEST SUITE")
+    print("SIFTWARDEN TERMINAL CLI REGRESSION TEST SUITE")
     print("=" * 70)
 
     try:

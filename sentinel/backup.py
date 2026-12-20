@@ -13,7 +13,8 @@ from . import detect
 from .store import LEVELS, STATES, Store, encode
 
 _KINDS = ("events", "detections", "anomalies", "ips", "incidents", "exports")
-_HEADER = b"CyberSentinel workspace 1\n"
+_LEGACY_HEADER = b"CyberSentinel workspace 1\n"
+_HEADER = b"Siftwarden workspace 1\n"
 _MAX_ROW = 32 * 1024 * 1024
 _MAX_BACKUP = 8 * 1024**3
 # Only these statements can populate the fresh workspace. Sequence IDs are
@@ -187,9 +188,10 @@ def restore(root: Path, name: str, path: Path) -> None:
         if target.exists() or target.is_symlink():
             raise ValueError("Restore requires a new workspace name.")
         with path.open("rb") as source, fresh.connect() as db:
-            if source.readline(len(_HEADER) + 1) != _HEADER:
+            header = source.readline(len(_LEGACY_HEADER) + 1)
+            if header not in (_HEADER, _LEGACY_HEADER):
                 raise ValueError("Unrecognized workspace backup or version.")
-            digest = sha256(_HEADER)
+            digest = sha256(header)
             while True:
                 line = source.readline(_MAX_ROW + 1)
                 if len(line) > _MAX_ROW or source.tell() > _MAX_BACKUP:

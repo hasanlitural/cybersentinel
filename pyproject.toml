@@ -3,8 +3,8 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "cybersentinel-desktop"
-version = "1.0.0b3"
+name = "siftwarden-desktop"
+version = "1.0.0b4"
 license = "MIT"
 license-files = ["LICENSE"]
 description = "Local desktop log analysis and incident investigation"
@@ -22,9 +22,11 @@ classifiers = [
 Repository = "https://github.com/hasanlitural/cybersentinel"
 
 [project.gui-scripts]
+siftwarden = "sentinel.desktop:main"
 cybersentinel = "sentinel.desktop:main"
 
 [project.scripts]
+siftwarden-cli = "cli:main"
 cybersentinel-cli = "cli:main"
 
 [tool.setuptools]
@@ -36,12 +38,13 @@ include-package-data = false
 dependencies = {file = ["requirements.txt"]}
 
 [tool.setuptools.package-data]
-sentinel = ["icon.png", "icon.ico"]
+sentinel = ["siftwarden.svg", "icon.png", "icon.ico"]
 "data.rules" = ["detection_rules.json"]
 
 [tool.setuptools.data-files]
-"share/applications" = ["packaging/cybersentinel.desktop"]
-"share/doc/cybersentinel" = ["docs/detection.md", "packaging/notices/*"]
+"share/icons/hicolor/scalable/apps" = ["sentinel/siftwarden.svg"]
+"share/applications" = ["packaging/siftwarden.desktop"]
+"share/doc/siftwarden" = ["docs/detection.md", "packaging/notices/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

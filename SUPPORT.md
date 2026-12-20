@@ -1,7 +1,7 @@
 # Getting help
 
 For an active incident, follow your organization's response procedures.
-CyberSentinel is an investigation aid. This repository offers no emergency
+Siftwarden is an investigation aid. This repository offers no emergency
 response service.
 
 1. Reproduce the behavior in a separate workspace with

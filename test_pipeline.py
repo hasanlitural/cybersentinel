@@ -1,5 +1,5 @@
 """
-CyberSentinel Test Pipeline
+Siftwarden Test Pipeline
 Runs end-to-end tests on all parser, detection, ML, and reporting modules.
 """
 
@@ -39,7 +39,7 @@ def run_tests():
     ]
 
     print("=" * 60)
-    print("RUNNING CYBERSENTINEL END-TO-END TEST SUITE")
+    print("RUNNING SIFTWARDEN END-TO-END TEST SUITE")
     print("=" * 60)
 
     for s in sample_files:

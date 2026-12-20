@@ -1,4 +1,4 @@
-# CyberSentinel master specification
+# Siftwarden master specification
 
 Recovered December 20, 2026. The maintainer supplied the 53 original headings.
 The [requirement matrix](REQUIREMENTS.md) reconstructs scope from repository
@@ -6,6 +6,14 @@ instructions, engineering skills, checkpoints and the continuation request.
 The original detailed text is unavailable. Treat any detail outside the
 recovered scope as **unverified**. Keep the headings and numbering stable.
 A verified status applies only to the stated behavior and environment.
+
+## Current identity
+
+Target Siftwarden 1.0 Beta 4 (`1.0.0b4`). Keep the original repository
+https://github.com/hasanlitural/cybersentinel, MIT ownership, history
+and earlier binaries. Preserve legacy entry points, upgrade identity
+and [workspace compatibility](docs/storage.md#upgrading-to-siftwarden).
+Do not publish combined native builds until security and rights review pass.
 
 ## Product and evidence
 

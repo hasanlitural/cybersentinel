@@ -1,6 +1,6 @@
 include app.py test_*.py requirements*.txt
 include data/sample_logs/*.sample data/rules/detection_rules.json
-include sentinel/icon.png sentinel/icon.ico
+include sentinel/siftwarden.svg sentinel/icon.png sentinel/icon.ico
 recursive-include tests *.py
 recursive-include packaging *.ps1 *.json *.txt *.py *.desktop *.iss *.md GPL-3 LGPL-3
 include docs/*.md

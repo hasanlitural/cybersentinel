@@ -1,3 +1,13 @@
+# Siftwarden 1.0 Beta 4 · in review
+
+- New identity, desktop mark, launcher, reports and Windows installer.
+- `siftwarden-desktop` provides the new commands and both old entry points.
+- Reuse existing case files and preferences in place. Read legacy backups
+  and validate the checksum against the original header. See the
+  [migration guide](docs/storage.md#upgrading-to-siftwarden).
+- Preserve the Windows installer ID. Retire only identified old executables.
+  Combined binary distribution remains on hold.
+
 # Source after Beta 3
 
 - Retain conflicting Nginx client fields for review without attributing a

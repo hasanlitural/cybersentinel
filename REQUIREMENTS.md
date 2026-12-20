@@ -15,7 +15,7 @@ B = Externally blocked. Evidence for the release baseline is in
 |5|Unlimited Extensible Engineering Skill System|V|Registry and eight SKILL.md files support added entries|
 |6|Mandatory Anti-AI-Slop Standard|P|Tracked audit, three-theme warning and history captures. Full original rubric unavailable|
 |7|Professional Desktop Architecture|V|Qt workers and independent services in docs/architecture.md|
-|8|Original Visual Identity|U|Three themes and icons present. Original design criteria unavailable|
+|8|Original Visual Identity|U|Siftwarden SVG, ICO and PNG rendered. Three themes inspected. Original design criteria unavailable|
 |9|Premium Desktop UI/UX|P|Layout tests and populated screenshots. Mixed displays pending|
 |10|Application Juiciness|U|Activity progress and feedback present. Original motion rubric unavailable|
 |11|Main Application Sections|P|Desktop navigation present. Compare individual workflow gates below|
@@ -31,7 +31,7 @@ B = Externally blocked. Evidence for the release baseline is in
 |21|Incident Center|V|Timeline, evidence, notes and restored investigation checked|
 |22|Live Monitoring|P|120k backlog drain, 93,600 rotated records. Known unread input now stays Partial. Unseen writes can be lost|
 |23|Reporting and Export|P|Four formats and redaction tested. Large reports can truncate|
-|24|Workspace and Analysis History|V|Persistence and private-copy upgrade test|
+|24|Workspace and Analysis History|V|Persistence, legacy backup digest and coexistence tests|
 |25|Database and Local Storage|P|SQLite recovery tested. Unencrypted files require OS protection|
 |26|Security Hardening|P|Runtime pins, SBOM, project-only upload checks. Native advisory and licensing review open|
 |27|Offline-First and Privacy|V|Local analysis and non-networked container check|
@@ -58,6 +58,6 @@ B = Externally blocked. Evidence for the release baseline is in
 |48|Final Anti-AI-Slop Audit|P|Review in reports/ANTI_AI_SLOP_AUDIT.md. Final interactive checks pending|
 |49|Final Release Quality Gates|B|Requires platform, legal and signing review before stable claims|
 |50|Release Engineering|P|Public CI omits combined packages. Windows review copy preserved. Rights gate remains|
-|51|Final Required Deliverables|P|Beta 3 test kits, SBOMs and source verified. Public standalone release pending|
+|51|Final Required Deliverables|P|Beta 3 kits preserved. Siftwarden 1.0 Beta 4 in review. Public standalone release pending|
 |52|Final Completion Report|P|Evidence checkpoint available. No final acceptance claim|
 |53|Final Execution Directive|P|Continue verified milestones under current maintainer instructions|

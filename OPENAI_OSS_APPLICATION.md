@@ -1,4 +1,4 @@
-# Codex for Open Source · public evidence
+# Siftwarden 1.0 Beta 4 · Codex for Open Source evidence
 
 **Unsubmitted.** Reviewed December 20, 2026 against the program criteria
 supplied by the maintainer on December 19. The form was inaccessible from
@@ -9,6 +9,12 @@ references are the [maintainer profile](https://github.com/hasanlitural),
 self-attested role of **Primary maintainer**.
 
 ## What reviewers can verify
+
+Siftwarden continues CyberSentinel in the original repository. Historical
+actions, commits and issued files retain their original names. The
+[upgrade guide](docs/storage.md#upgrading-to-siftwarden) and
+[compatibility tests](tests/test_identity.py) document the transition.
+The rename does not establish new adoption or an additional project.
 
 | Consideration | Evidence and limitations |
 |---|---|

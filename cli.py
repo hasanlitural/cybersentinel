@@ -1,5 +1,5 @@
 """
-CyberSentinel — Terminal CLI Entry Point
+Siftwarden — Terminal CLI Entry Point
 Professional Blue Team log analysis, threat detection, and report generation CLI.
 """
 
@@ -227,10 +227,10 @@ def cmd_report(args):
 
 
 def build_parser() -> argparse.ArgumentParser:
-    """Build the argument parser for the CyberSentinel CLI."""
+    """Build the argument parser for the Siftwarden CLI."""
     parser = argparse.ArgumentParser(
-        prog="cybersentinel",
-        description=f"🛡️ {plain(APP_TITLE)} v{plain(APP_VERSION)} — {APP_SUBTITLE}",
+        prog="siftwarden-cli",
+        description=f"🛡️ {plain(APP_TITLE)} {plain(APP_VERSION)} — {APP_SUBTITLE}",
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
 

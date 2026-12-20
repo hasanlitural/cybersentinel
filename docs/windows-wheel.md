@@ -1,4 +1,4 @@
-# Installing the Windows wheel without redistributing native runtimes
+# Installing the Siftwarden 1.0 Beta 4 Windows wheel without redistributing native runtimes
 
 For the maintainer's Windows x64 evaluation, the project wheel can be
 shared independently of Python and the native dependencies. This option
@@ -34,15 +34,15 @@ wheels. Disconnect the network before the next step.
 ```powershell
 py -3.14 -m venv review
 .\review\Scripts\python.exe -m pip --isolated install --no-index --find-links=deps --only-binary=:all: --require-hashes -r windows-py314.lock
-.\review\Scripts\python.exe -m pip --isolated install --no-deps --no-index .\cybersentinel_desktop-1.0.0b3-py3-none-any.whl
+.\review\Scripts\python.exe -m pip --isolated install --no-deps --no-index .\siftwarden_desktop-1.0.0b4-py3-none-any.whl
 .\review\Scripts\python.exe -m pip check
-.\review\Scripts\cybersentinel.exe
+.\review\Scripts\siftwarden.exe
 ```
 
 Try the [40-event exercise](windows-test.md) starting at import. Skip the
 standalone version assertions and installer removal checks. To uninstall
 the wheel, close the application and run
-`./review/Scripts/python.exe -m pip uninstall cybersentinel-desktop`.
+`./review/Scripts/python.exe -m pip uninstall siftwarden-desktop`.
 Data persists separately. Retire the dedicated environment according to
 local policy. Never remove another Python installation for this test.
 
@@ -64,7 +64,7 @@ Changing to LLVM OpenMP would require rebuilding and testing consumers.
 No license grant has been confirmed for repackaging Microsoft's files.
 Keep the combined installer outside public releases.
 
-The [Windows runner](https://github.com/hasanlitural/cybersentinel/actions/runs/50629285835)
+The historical Beta 3 [Windows runner](https://github.com/hasanlitural/cybersentinel/actions/runs/50629285835)
 built a project-only wheel, checked for native payloads and installed the
 locked dependencies into a new environment with the package index disabled.
 The installed entry point completed its desktop smoke check outside the

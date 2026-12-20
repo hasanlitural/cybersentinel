@@ -9,7 +9,7 @@ pinned Python base image and binary dependencies. The build context admits
 only the CLI code, rules, license and dependency constraints.
 
 ```sh
-docker build -t cybersentinel-cli:local .
+docker build -t siftwarden-cli:local .
 ```
 
 If the build network uses a private certificate authority, provide the
@@ -17,7 +17,7 @@ trusted CA bundle as a temporary BuildKit secret. Keep TLS checks enabled.
 
 ```sh
 docker build --secret id=ca_bundle,src=/etc/ssl/certs/ca-certificates.crt \
-  -t cybersentinel-cli:local .
+  -t siftwarden-cli:local .
 ```
 
 ## Analyze one sample
@@ -38,7 +38,7 @@ file is mounted. A disposable Docker volume receives the report, then
     --memory 1g --cpus 2 --pids-limit 128 \
     --mount "type=bind,src=$work/auth.log,dst=/auth.log,readonly" \
     --mount type=volume,dst=/reports \
-    cybersentinel-cli:local report /auth.log -t json -o /reports/report.json)
+    siftwarden-cli:local report /auth.log -t json -o /reports/report.json)
   trap 'docker rm -v "$cid" >/dev/null' EXIT
   docker start -a "$cid"
   docker cp "$cid:/reports/report.json" "$work/report.json"

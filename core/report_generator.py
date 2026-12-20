@@ -1,5 +1,5 @@
 """
-CyberSentinel — Report Generator
+Siftwarden — Report Generator
 Produces self-contained HTML reports.
 """
 
@@ -60,12 +60,11 @@ _REPORT_TEMPLATE = """
   .ip-bar { background: var(--critical); height: 8px; border-radius: 4px; }
   .recommendation { background: rgba(68,136,255,0.1); border-left: 3px solid var(--info); padding: 0.75rem 1rem; border-radius: 0 6px 6px 0; margin-bottom: 0.75rem; font-size: 0.875rem; }
   footer { color: var(--muted); font-size: 0.8rem; text-align: center; margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--border); }
-  .shield { font-size: 2.5rem; vertical-align: middle; margin-right: 0.5rem; }
 </style>
 </head>
 <body>
 
-<h1><span class="shield">🛡️</span>{{ title }}</h1>
+<h1>{{ title }}</h1>
 <div class="subtitle">{{ subtitle }}</div>
 <div class="meta">
   Generated: {{ generated_at }} &nbsp;|&nbsp;
@@ -167,7 +166,7 @@ _REPORT_TEMPLATE = """
 </div>
 
 <footer>
-  {{ title }} v{{ version }} &nbsp;|&nbsp;
+  {{ title }} {{ version }} &nbsp;|&nbsp;
   Blue Team Log Analysis &amp; Threat Detection System &nbsp;|&nbsp;
   {{ generated_at }}
 </footer>

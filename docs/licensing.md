@@ -1,6 +1,6 @@
 # Reviewing frozen application rights
 
-The MIT license covers original CyberSentinel work. Qt and PySide remain
+The MIT license covers original Siftwarden work. Qt and PySide remain
 separate dynamic components. Preserve the LGPL replacement and debugging
 rights in the [distributed notices](../packaging/notices/README.md).
 The ATT&CK notice travels in detection.md. Preserve upstream notices for
@@ -65,7 +65,7 @@ same as above. The archive digests differ between builds.
 
 ## Beta 2 provenance review, December 20
 
-Run `python packaging/sbom.py /path/to/CyberSentinel > linux.cdx.json` on
+Run `python packaging/sbom.py /path/to/Siftwarden > linux.cdx.json` on
 the trusted extracted directory. The CycloneDX 1.5 file covers 479 hashed
 native files, CPython and a superset of 28 Python build dependencies. It
 passed the CycloneDX strict JSON validator. For the Python subset, copy
@@ -237,7 +237,7 @@ from the installed tree. The builder fails on unexpected OpenMP imports
 outside scikit-learn. This static scan cannot rule out dynamic loads.
 MSVC components still span 14.40, 14.44, 14.51 and 14.52. The
 [separate dependency path](windows-wheel.md) avoids including those
-files in the CyberSentinel wheel.
+files in the Siftwarden wheel.
 
 Both candidate SBOMs passed strict CycloneDX 1.5 JSON validation.
 pip-audit reported no known vulnerabilities or skipped dependencies for

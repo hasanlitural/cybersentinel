@@ -39,7 +39,7 @@ and link the corresponding pull request. Retire proposals already addressed.
 
 ## GitHub announcement draft
 
-CyberSentinel's desktop beta includes a 40-event investigation exercise.
+Siftwarden's desktop beta includes a 40-event investigation exercise.
 Can you follow a successful login back to its preceding failures using only
 the keyboard? Try the exercise above and report where the evidence trail
 becomes difficult to follow. Include your OS, display scaling and revision.
@@ -47,7 +47,7 @@ becomes difficult to follow. Include your OS, display scaling and revision.
 ## LinkedIn draft
 
 A successful login followed five failures. What would you verify before
-classifying it as an incident? The CyberSentinel desktop beta uses a synthetic
+classifying it as an incident? The Siftwarden desktop beta uses a synthetic
 SSH history to explore that question offline. Feedback on the evidence needed
 for a shift handoff would be useful.
 https://github.com/hasanlitural/cybersentinel
@@ -56,7 +56,7 @@ https://github.com/hasanlitural/cybersentinel
 
 **How would you teach the difference between an outlier and a rule match?**
 
-The CyberSentinel sample has an isolated failure and a later cluster followed
+The Siftwarden sample has an isolated failure and a later cluster followed
 by a successful login. Try comparing event 7 with events 33–38. Which fields
 would you want visible side by side? Please use the supplied synthetic data
 if you share screenshots.
@@ -64,7 +64,7 @@ https://github.com/hasanlitural/cybersentinel/blob/main/docs/community.md
 
 ## Defensive security community draft
 
-Review request for SOC educators. CyberSentinel's offline exercise links
+Review request for SOC educators. Siftwarden's offline exercise links
 two authentication rules to overlapping evidence. Would your students
 understand why the second rule cites fewer failures? Feedback on the
 window explanation and benign alternatives is welcome. Please keep actual

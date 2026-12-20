@@ -1,5 +1,5 @@
 """
-CyberSentinel — Alert Manager
+Siftwarden — Alert Manager
 Handles alert enrichment, deduplication, severity ranking, and storage.
 """
 

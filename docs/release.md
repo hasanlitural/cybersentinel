@@ -1,4 +1,4 @@
-# Building and reviewing the 1.0.0b3 beta
+# Building and reviewing Siftwarden 1.0 Beta 4
 
 Keep all artifacts private until rights, third-party notices, security
 findings and platform tests are resolved. All builds here are unsigned.
@@ -7,9 +7,8 @@ trusted channel. Compare hashes before installation.
 
 ## Python and Linux
 
-PyPI already lists `cybersentinel` as a different product. The registry
-returned HTTP 404 for `cybersentinel-desktop` during development. This
-does not reserve the name. Install the locally built wheel. Avoid a
+Verify PyPI ownership of `siftwarden-desktop` before publishing.
+The project does not claim the registry name. Install the locally built wheel. Avoid a
 shared site-packages directory because legacy imports use short top-level
 names such as `config` and `core`.
 
@@ -32,8 +31,8 @@ python test_custom_auth.py
 python test_pipeline.py
 python -m build
 python packaging/freeze.py
-dist/CyberSentinel/CyberSentinel --smoke
-tar -czf dist/CyberSentinel-linux-x86_64.tar.gz -C dist CyberSentinel
+dist/Siftwarden/Siftwarden --smoke
+tar -czf dist/Siftwarden-linux-x86_64.tar.gz -C dist Siftwarden
 (cd dist && sha256sum *.whl *.tar.gz > SHA256SUMS && sha256sum -c SHA256SUMS)
 ```
 
@@ -50,19 +49,19 @@ python -m venv "$target/venv"
   . venv/bin/activate
   python -m pip check
   python -c 'from core.threat_engine import RULES; assert RULES'
-  cybersentinel-cli rules
-  cybersentinel --smoke
+  siftwarden-cli rules
+  siftwarden --smoke
 )
 ```
 
 For a regular launch, omit `--smoke`. For the Linux bundle, extract
 the reviewed tarball into an empty user-owned directory and run
-`./CyberSentinel/CyberSentinel`. Keep its sibling files together.
-For a per-user menu entry, place a symlink named `cybersentinel`
+`./Siftwarden/Siftwarden`. Keep its sibling files together.
+For a per-user menu entry, place a symlink named `siftwarden`
 to this executable on the desktop session's PATH (or expose the
-wheel's scripts directory). Copy `packaging/cybersentinel.desktop` to
+wheel's scripts directory). Copy `packaging/siftwarden.desktop` to
 `~/.local/share/applications/` and `sentinel/icon.png` to
-`~/.local/share/icons/cybersentinel.png`. Check for existing files
+`~/.local/share/icons/siftwarden.png`. Check for existing files
 first. For upgrades, close the app, back up local workspaces, install to
 a new directory and switch the launcher after testing. To uninstall,
 remove your launcher, symlink, icon and dedicated bundle or venv. Keep
@@ -95,18 +94,18 @@ unchanged. A plain Python installation includes a different SQLite build.
    Verify the bundle with PowerShell 7 and packaging/verify-runtime.ps1
    before compiling packaging/windows.iss with ISCC. Check installed
    hashes again after upgrading. Unknown extra binaries fail review.
-   Only obsolete files matching their original Beta 2 hash are retired.
+   Retire only hash-matched Beta 2 components and known Beta 2 or 3 application executables.
 
 Stop on any failure. The standalone directory must remain intact.
 Review the installer in an isolated standard-user VM before distributing.
-The per-user target is `%LOCALAPPDATA%\Programs\CyberSentinel`, with a
+The per-user target is `%LOCALAPPDATA%\Programs\Siftwarden`, with a
 Start menu entry and optional desktop shortcut. Close the app and back
 up workspaces before an upgrade. Reuse the same location. Check the
 upgrade for stale libraries. Remove via Windows Installed apps.
 
 The Windows CI job installs the pinned Beta 1 baseline and launches it in a
 Unicode path with spaces. It creates a synthetic investigation with the prior
-source, installs Beta 2 over Beta 1 and then Beta 3 over Beta 2. It checks
+source, installs Beta 2 over Beta 1 and upgrades through Beta 3 to Siftwarden 1.0 Beta 4. It checks
 the executable versions and opens
 a copy of the investigation at two scales with a restricted PATH. It removes
 the app and compares the original database digest. Separately
@@ -118,7 +117,7 @@ version when available. Verify shortcuts, no elevation requirement and
 uninstall without deleting evidence. An installer build or a reinstall
 of one version cannot establish those results.
 
-The upgrade job requires the pinned Beta 2 installer artifact. If it
+The upgrade job requires pinned Beta 2 and 3 installer artifacts. If either
 expires, restore the same verified bytes through an authorized review
 channel and check both pinned hashes before use. Never silently skip
 an unavailable baseline or use an unverified replacement.
@@ -139,7 +138,7 @@ an unavailable baseline or use an unverified replacement.
    or otherwise independently authenticated manifest for release.
 3. For a future **authorized** PyPI upload, configure a protected GitHub
    environment named `pypi` requiring an independent reviewer. In PyPI
-   configure a pending trusted publisher for `cybersentinel-desktop`, owner
+   configure a pending trusted publisher for `siftwarden-desktop`, owner
    `hasanlitural`, repository `cybersentinel`, workflow `verify.yml` and
    environment `pypi`. Only after authorization add the following job to
    that workflow. Ensure the selected tag and Linux artifact are from the
@@ -156,12 +155,12 @@ an unavailable baseline or use an unverified replacement.
     steps:
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
         with:
-          name: beta-review-Linux
+          name: Siftwarden-Beta4-python-Linux
           path: reviewed
       - run: |
           (cd reviewed && sha256sum -c SHA256SUMS)
           mkdir dist
-          cp reviewed/cybersentinel_desktop-*.whl reviewed/cybersentinel_desktop-*.tar.gz dist/
+          cp reviewed/siftwarden_desktop-*.whl reviewed/siftwarden_desktop-*.tar.gz dist/
       - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086
 ```
 

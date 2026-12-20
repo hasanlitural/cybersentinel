@@ -1,5 +1,5 @@
 """
-CyberSentinel — Rule-Based Threat Detection Engine
+Siftwarden — Rule-Based Threat Detection Engine
 """
 
 import re

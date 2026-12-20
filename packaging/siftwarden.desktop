@@ -1,9 +1,9 @@
 [Desktop Entry]
 Type=Application
-Name=CyberSentinel
+Name=Siftwarden
 Comment=Investigate local security logs
-Exec=cybersentinel
-TryExec=cybersentinel
-Icon=cybersentinel
+Exec=siftwarden
+TryExec=siftwarden
+Icon=siftwarden
 Terminal=false
 Categories=System;Security;

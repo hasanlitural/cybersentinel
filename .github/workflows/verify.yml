@@ -1,4 +1,4 @@
-name: Verify CyberSentinel
+name: Verify Siftwarden
 on:
   pull_request:
   push:
@@ -146,11 +146,11 @@ jobs:
         shell: pwsh
         run: |
           $fixture = Join-Path $env:RUNNER_TEMP 'Training Ω.evtx'
-          eventcreate.exe /T INFORMATION /ID 917 /L APPLICATION /SO CyberSentinelFixture /D "CyberSentinel synthetic event"
+          eventcreate.exe /T INFORMATION /ID 917 /L APPLICATION /SO SiftwardenFixture /D "Siftwarden synthetic event"
           if ($LASTEXITCODE -ne 0) { throw 'Synthetic event creation failed' }
-          wevtutil.exe epl Application "$fixture" "/q:*[System[Provider[@Name='CyberSentinelFixture']]]"
+          wevtutil.exe epl Application "$fixture" "/q:*[System[Provider[@Name='SiftwardenFixture']]]"
           if ($LASTEXITCODE -ne 0) { throw 'Fixture export failed' }
-          "CYBERSENTINEL_TEST_EVTX=$fixture" >> $env:GITHUB_ENV
+          "SIFTWARDEN_TEST_EVTX=$fixture" >> $env:GITHUB_ENV
       - name: Test desktop and services
         id: tests
         run: python -m pytest tests --cov=sentinel --cov-report=term-missing -ra --junitxml=results.xml
@@ -187,7 +187,7 @@ jobs:
           with zipfile.ZipFile(next(Path('dist').glob('*.whl'))) as wheel:
               assert wheel.testzip() is None
               for files in (members, wheel.namelist()):
-                  assert {'sentinel/icon.png', 'sentinel/icon.ico', 'sentinel/desktop.py',
+                  assert {'sentinel/siftwarden.svg', 'sentinel/icon.png', 'sentinel/icon.ico', 'sentinel/desktop.py',
                           'data/rules/detection_rules.json'} <= set(files)
                   assert all(Path(path).name != '.env' for path in files)
           PY
@@ -198,8 +198,9 @@ jobs:
           cd "$RUNNER_TEMP"
           python -c 'from core.threat_engine import RULES; assert RULES'
           cybersentinel-cli rules
+          siftwarden-cli rules
           ldd "$VIRTUAL_ENV"/lib/python*/site-packages/PySide6/Qt/plugins/platforms/libqxcb.so
-          xvfb-run -a env QT_QPA_PLATFORM=xcb cybersentinel --smoke 2>smoke.log || {
+          xvfb-run -a env QT_QPA_PLATFORM=xcb siftwarden --smoke 2>smoke.log || {
             tail -15 smoke.log | sed 's/^/::error::/'
             exit 1
           }
@@ -212,15 +213,15 @@ jobs:
           }
           python packaging/freeze.py
           if ($LASTEXITCODE -ne 0) { throw 'Freeze failed' }
-          if ($IsWindows) { ./packaging/verify-runtime.ps1 dist/CyberSentinel }
+          if ($IsWindows) { ./packaging/verify-runtime.ps1 dist/Siftwarden }
       - name: Exercise standalone Linux bundle
         if: runner.os == 'Linux' && matrix.python == '3.12' && (github.event_name == 'workflow_dispatch' || github.ref_type == 'tag' || startsWith(github.ref, 'refs/heads/desktop-beta-'))
         run: |
-          xvfb-run -a env QT_QPA_PLATFORM=xcb dist/CyberSentinel/CyberSentinel --smoke
-          dpkg-query -W -f='${binary:Package}\t${Version}\n' | awk -F'[:\t]' 'FNR==NR {wanted[$1]=1; next} $1 in wanted' <(ls -1 dist/CyberSentinel/notices/debian) - > dist/CyberSentinel/notices/debian-versions.tsv
-          bash packaging/check-noble.sh dist/CyberSentinel/notices/debian-versions.tsv
-          tar -czf dist/CyberSentinel-linux-x86_64.tar.gz -C dist CyberSentinel
-      - name: Prepare pinned Beta 1 upgrade baseline
+          xvfb-run -a env QT_QPA_PLATFORM=xcb dist/Siftwarden/Siftwarden --smoke
+          dpkg-query -W -f='${binary:Package}\t${Version}\n' | awk -F'[:\t]' 'FNR==NR {wanted[$1]=1; next} $1 in wanted' <(ls -1 dist/Siftwarden/notices/debian) - > dist/Siftwarden/notices/debian-versions.tsv
+          bash packaging/check-noble.sh dist/Siftwarden/notices/debian-versions.tsv
+          tar -czf dist/Siftwarden-linux-x86_64.tar.gz -C dist Siftwarden
+      - name: Verify pinned Beta 1 through 3 upgrade baselines
         if: matrix.python == '3.14.11' && (github.event_name == 'workflow_dispatch' || github.ref_type == 'tag' || startsWith(github.ref, 'refs/heads/desktop-beta-'))
         shell: bash
         env:
@@ -229,6 +230,10 @@ jobs:
           set -euo pipefail
           prior=4631d20e05705966a730f524d86b75b8c538377e
           git fetch --no-tags --depth=1 "https://github.com/$GITHUB_REPOSITORY.git" "$prior"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17367067866/zip" > beta3.zip 2>beta3-error.txt
+          echo 'dce5052e60bae7367115c0982f0cacd0d21bb1a2970ef385bf92bce79c23d556  beta3.zip' | sha256sum -c -
+          python -c "import zipfile; zipfile.ZipFile('beta3.zip').extract('CyberSentinel-Setup.exe','beta3')"
+          echo '6a949db04b84d4ad9738bbbcbbb47b7a67b237fe3eec523936a07e5e73e6696f  beta3/CyberSentinel-Setup.exe' | sha256sum -c -
           if gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17354672032/zip" > beta2.zip 2>beta2-error.txt; then
             echo '5de7c6c7b0b1e10c2d2c7c1e84740a2790974f0e8dc2cb4cbb45e34ce2bbfca9  beta2.zip' | sha256sum -c -
             python -c "import zipfile; zipfile.ZipFile('beta2.zip').extract('CyberSentinel-Setup.exe','beta2')"
@@ -261,11 +266,11 @@ jobs:
             if ($p.ExitCode -ne 0) { throw "$Path returned $($p.ExitCode)" }
           }
           $clean = Join-Path $env:RUNNER_TEMP 'Clean Ω'
-          Invoke-Checked 'dist\CyberSentinel-Setup.exe' "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /DIR=`"$clean`""
+          Invoke-Checked 'dist\Siftwarden-Setup.exe' "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /DIR=`"$clean`""
           ./packaging/verify-runtime.ps1 "$clean"
-          Invoke-Checked "$clean\CyberSentinel.exe" '--smoke'
+          Invoke-Checked "$clean\Siftwarden.exe" '--smoke'
           Invoke-Checked "$clean\unins000.exe" '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART'
-          if (Test-Path "$clean\CyberSentinel.exe") { throw 'Clean install removal failed' }
+          if (Test-Path "$clean\Siftwarden.exe") { throw 'Clean install removal failed' }
           $target = Join-Path $env:RUNNER_TEMP 'CyberSentinel test Ω'
           $install = "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /DIR=`"$target`""
           Invoke-Checked '.\previous.exe' $install
@@ -277,24 +282,54 @@ jobs:
           Invoke-Checked 'beta2\CyberSentinel-Setup.exe' $install
           if ((Get-Item "$target\CyberSentinel.exe").VersionInfo.FileVersion -ne '1.0.0.2') { throw 'Beta 2 version mismatch' }
           Invoke-Checked "$target\CyberSentinel.exe" "--smoke --upgrade-check `"$fixture`""
-          Invoke-Checked 'dist\CyberSentinel-Setup.exe' $install
-          if ((Get-Item "$target\CyberSentinel.exe").VersionInfo.FileVersion -ne '1.0.0.3') { throw 'Upgrade version mismatch' }
+          Invoke-Checked 'beta3\CyberSentinel-Setup.exe' $install
+          if ((Get-Item "$target\CyberSentinel.exe").VersionInfo.FileVersion -ne '1.0.0.3') { throw 'Beta 3 version mismatch' }
+          Invoke-Checked "$target\CyberSentinel.exe" "--smoke --upgrade-check `"$fixture`""
+          Invoke-Checked 'dist\Siftwarden-Setup.exe' $install
+          if ((Get-Item "$target\Siftwarden.exe").VersionInfo.FileVersion -ne '1.0.0.4') { throw 'Upgrade version mismatch' }
+          if (Test-Path "$target\CyberSentinel.exe") { throw 'Legacy executable still present' }
           ./packaging/verify-runtime.ps1 "$target"
           $env:PATH = "$env:SystemRoot\system32;$env:SystemRoot"
           $env:LANG = 'de_DE.UTF-8'
           foreach ($scale in '1', '1.5') {
             $env:QT_SCALE_FACTOR = $scale
-            Invoke-Checked "$target\CyberSentinel.exe" "--smoke --upgrade-check `"$fixture`""
+            Invoke-Checked "$target\Siftwarden.exe" "--smoke --upgrade-check `"$fixture`""
           }
           Invoke-Checked "$target\unins000.exe" '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART'
-          if (Test-Path "$target\CyberSentinel.exe") { throw 'Uninstall incomplete' }
+          if (Test-Path "$target\Siftwarden.exe") { throw 'Uninstall incomplete' }
           if ((Get-FileHash "$fixture\case-Default.sqlite").Hash -ne $before) { throw "Evidence changed" }
-          $digest = (Get-FileHash -Algorithm SHA256 dist\CyberSentinel-Setup.exe).Hash
-          Write-Output "::notice::CyberSentinel-Setup.exe SHA256 $digest"
+          $digest = (Get-FileHash -Algorithm SHA256 dist\Siftwarden-Setup.exe).Hash
+          Write-Output "::notice::Siftwarden-Setup.exe SHA256 $digest"
+      - name: Exercise a disposable non-administrator profile
+        if: matrix.python == '3.14.11' && (github.event_name == 'workflow_dispatch' || github.ref_type == 'tag' || startsWith(github.ref, 'refs/heads/desktop-beta-'))
+        shell: pwsh
+        run: |
+          Copy-Item dist\Siftwarden-Setup.exe Setup.exe
+          $name = 'ReviewΩ'
+          $secret = ConvertTo-SecureString ("aB7!" + [Guid]::NewGuid().ToString('N')) -AsPlainText -Force
+          $account = New-LocalUser -Name $name -Password $secret
+          try {
+            $users = Get-LocalGroup -SID S-1-5-32-545
+            if ($account.SID.Value -notin (Get-LocalGroupMember $users).SID.Value) {
+              Add-LocalGroupMember -Group $users -Member $account
+            }
+            $stage = New-Item -ItemType Directory -Path C:\SentinelReview
+            Copy-Item Setup.exe, packaging/profile-test.ps1 $stage.FullName
+            $app = "C:\Users\$name\AppData\Local\Programs\Siftwarden"
+            foreach ($file in 'C:\SentinelReview\Setup.exe', "$app\Siftwarden.exe", "$app\unins000.exe") {
+              New-NetFirewallRule -DisplayName 'Sentinel review only' -Direction Outbound -Action Block -Program $file | Out-Null
+            }
+            if (Get-NetFirewallProfile | Where-Object Enabled -ne True) { throw 'Firewall profile is inactive' }
+            $credential = [PSCredential]::new("$env:COMPUTERNAME\$name", $secret)
+            $p = Start-Process powershell.exe -Credential $credential -LoadUserProfile -UseNewEnvironment -WorkingDirectory $stage.FullName -ArgumentList '-NoProfile -NonInteractive -File C:\SentinelReview\profile-test.ps1' -PassThru -Wait
+            if ($p.ExitCode) { throw "Review step failed with code $($p.ExitCode)" }
+          } finally {
+            Remove-LocalUser -SID $account.SID
+          }
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         if: matrix.python == '3.14.11' && (github.event_name == 'workflow_dispatch' || github.ref_type == 'tag' || startsWith(github.ref, 'refs/heads/desktop-beta-'))
         with:
-          name: windows-runtime
+          name: Siftwarden-Beta4-windows-runtime
           path: evidence/
           if-no-files-found: error
           retention-days: 7
@@ -314,7 +349,7 @@ jobs:
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         if: runner.os == 'Linux' && matrix.python == '3.12' && (github.event_name == 'workflow_dispatch' || github.ref_type == 'tag' || startsWith(github.ref, 'refs/heads/desktop-beta-'))
         with:
-          name: beta-review-Linux
+          name: Siftwarden-Beta4-python-Linux
           if-no-files-found: error
           retention-days: 7
           path: project-review/

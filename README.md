@@ -1,8 +1,10 @@
-# CyberSentinel
+<img src="sentinel/siftwarden.svg" width="76" alt="">
 
-CyberSentinel is an offline desktop application for investigating security logs. Import authorized records, follow a detection to its supporting events and keep an investigation timeline in a local SQLite workspace. The optional batch CLI remains available.
+# Siftwarden 1.0 Beta 4
 
-**Beta 3 is an unsigned review candidate.** Public standalone binary distribution is on hold pending [native security and license checks](docs/licensing.md#beta-3-review-boundaries--december-20-2026). For evaluation, use the source instructions below and synthetic data. No account, server or API key is required.
+Siftwarden is an offline desktop application for investigating security logs. Import authorized records, follow a detection to its supporting events and keep an investigation timeline in a local SQLite workspace. The optional batch CLI remains available.
+
+**Beta 4 is an unsigned review target.** Public standalone binary distribution is on hold pending [native security and license checks](docs/licensing.md#beta-3-review-boundaries--december-20-2026). For evaluation, use the source instructions below and synthetic data. No account, server or API key is required.
 
 [Six investigation exercises](docs/exercises.md) · [Candidate changes](CHANGELOG.md) · [Verification record](PROGRESS.md) · [Remaining gates](REQUIREMENTS.md)
 
@@ -15,6 +17,10 @@ or [contribute a regression test](CONTRIBUTING.md#pick-a-first-contribution).
 
 ## Install and launch
 
+**Upgrading from CyberSentinel?** [Back up your workspaces first](docs/storage.md#upgrading-to-siftwarden).
+The repository stays at [hasanlitural/cybersentinel](https://github.com/hasanlitural/cybersentinel).
+Earlier beta downloads retain their original names.
+
 For a first investigation, [download the synthetic log](https://raw.githubusercontent.com/hasanlitural/cybersentinel/main/docs/demo.log.sample) and follow the [walkthrough](#investigate-a-sign-in). The unsigned standalone packages are under review. The source installation below is publicly available. For Python-free exercises, compare the [raw log](docs/demo.log.sample) with the [example report](docs/example.html).
 
 [Contributor tasks](CONTRIBUTING.md#pick-a-first-contribution) · [Security policy](SECURITY.md) · [Project status](PROGRESS.md)
@@ -22,21 +28,20 @@ For a first investigation, [download the synthetic log](https://raw.githubuserco
 Use an unsigned review build only after confirming its provenance and SHA-256 digest. The [build guide](docs/release.md) describes platform requirements, artifact checks and removal.
 
 - **Windows with Python** — [Install the project wheel](docs/windows-wheel.md) using 23 hash-locked dependencies obtained separately. The project wheel contains no native libraries.
-- **Standalone Windows x64** — In the Windows review artifact, verify the installer with `Get-FileHash .\CyberSentinel-Setup.exe -Algorithm SHA256`. Follow the [Windows test guide](docs/windows-test.md) as a normal user. Launch CyberSentinel from Start. To uninstall, use Installed apps. Manage evidence separately under Workspaces.
-- **Linux x86-64** — Extract the Linux tarball into a private folder and run `./CyberSentinel/CyberSentinel`. Keep the adjacent libraries and notices. A graphical desktop with Qt platform dependencies is required. Remove the extracted directory to uninstall.
-- **From this checkout** — Use Python 3.11 or 3.12 with a dedicated virtual environment. The existing PyPI project named `cybersentinel` is unrelated. This distribution uses `cybersentinel-desktop`.
+- **Standalone Windows x64** — In the Windows review artifact, verify the installer with `Get-FileHash .\Siftwarden-Setup.exe -Algorithm SHA256`. Follow the [Windows test guide](docs/windows-test.md) as a normal user. Launch Siftwarden from Start. To uninstall, use Installed apps. Manage evidence separately under Workspaces.
+- **Linux x86-64** — Extract the Linux tarball into a private folder and run `./Siftwarden/Siftwarden`. Keep the adjacent libraries and notices. A graphical desktop with Qt platform dependencies is required. Remove the extracted directory to uninstall.
+- **From this checkout** — Use Python 3.11 or 3.12 with a dedicated virtual environment. Build `siftwarden-desktop` from this repository. We have not published it to PyPI.
 
 [Download the current source](https://github.com/hasanlitural/cybersentinel/archive/refs/heads/main.zip)
 or clone the repository. Extract the archive first. Open a terminal in the
-folder containing pyproject.toml. The source is ahead of the beta even
-though its package version still reads 1.0.0b3. Record the commit when reporting issues.
+folder containing pyproject.toml. The package version is `1.0.0b4`. Record the commit when reporting issues.
 
 **Windows PowerShell** with Python 3.12
 
 ```powershell
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install .
-.\.venv\Scripts\cybersentinel.exe
+.\.venv\Scripts\siftwarden.exe
 ```
 
 **Linux** with Python 3.11 or 3.12 and the [Qt runtime libraries](docs/release.md#python-and-linux)
@@ -44,7 +49,7 @@ py -3.12 -m venv .venv
 ```sh
 python3 -m venv .venv
 .venv/bin/python -m pip install .
-.venv/bin/cybersentinel
+.venv/bin/siftwarden
 ```
 
 Installation can download dependencies. Analysis can run offline afterward.
@@ -78,13 +83,13 @@ Try two short [investigation exercises](docs/exercises.md) on time zones and fal
 
 The [Qt shell](docs/architecture.md) submits work to background services. The event explorer pages through SQLite results. In one [Linux benchmark](docs/performance.md), 50,000 synthetic SSH events took 5.133 seconds and peaked at 125.6 MiB. In [12 controlled authentication scenarios](docs/detection.md), three rules yielded four true positives, five true negatives, one false positive and two misses. Those results describe these fixtures only.
 
-For automation, run `cybersentinel-cli analyze data/sample_logs/auth.log.sample --limit 5`, `python cli.py rules` or use the [headless container](docs/docker.md). The CLI retains its separate batch parsers and rule set. Counts can differ from desktop results.
+For automation, run `siftwarden-cli analyze data/sample_logs/auth.log.sample --limit 5`, `python cli.py rules` or use the [headless container](docs/docker.md). The CLI retains its separate batch parsers and rule set. Counts can differ from desktop results.
 
 [Contribute](CONTRIBUTING.md) · [Report a vulnerability](SECURITY.md) · [Get support](SUPPORT.md) · [Changes](CHANGELOG.md)
 
-Original CyberSentinel code is [MIT licensed](LICENSE), copyright 2026 Tural Hasanli. Third-party software and ATT&CK content retain their own [notices](packaging/notices/README.md).
+Original Siftwarden code is [MIT licensed](LICENSE), copyright 2026 Tural Hasanli. Third-party software and ATT&CK content retain their own [notices](packaging/notices/README.md).
 
-## Beta 3 verification
+## Historical Beta 3 verification
 
 [Candidate 5d8b970](https://github.com/hasanlitural/cybersentinel/actions/runs/50628889379)
 uses a Windows build with CPython 3.14.11, Qt 6.12.1, SQLite 3.55.0

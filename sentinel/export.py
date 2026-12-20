@@ -96,7 +96,7 @@ _HTML = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CyberSentinel | Analysis report</title>
+<title>Siftwarden 1.0 Beta 4 | Analysis report</title>
 <style>
 body{font:1rem/1.45 system-ui;color:#172932;background:white;max-width:72rem;margin:3% auto;padding:1rem}
 h1,h2{font-weight:600;line-height:1.2;break-after:avoid}
@@ -104,7 +104,7 @@ h1{font-size:1.6rem}h2{font-size:1.25rem;color:#00635d;border-top:2px solid;padd
 dl{margin:0;padding:.75rem 0;display:grid;grid-template-columns:minmax(7em,22%) 1fr;gap:.25rem;
 border-bottom:1px solid #b8c5ce;overflow-wrap:anywhere;break-inside:avoid}
 dt{color:#395362}dd{margin:0;font:0.9rem/1.5 monospace;white-space:pre-wrap;unicode-bidi:plaintext}
-</style></head><body><h1>CyberSentinel &nbsp;/&nbsp; Analysis report</h1>
+</style></head><body><h1>Siftwarden 1.0 Beta 4 &nbsp;/&nbsp; Analysis report</h1>
 """
 
 
@@ -141,7 +141,7 @@ def _pdf(stream: IO[bytes], report: Row, cancel: Cancel) -> None:
     from reportlab.pdfgen.canvas import Canvas
 
     page = Canvas(stream, pagesize=A4, pageCompression=1)
-    page.setTitle("CyberSentinel analysis report")
+    page.setTitle("Siftwarden 1.0 Beta 4 analysis report")
     width, height = A4
     y = 0.0
     for section, number, row in _records(report, cancel):
@@ -173,7 +173,9 @@ def _pdf(stream: IO[bytes], report: Row, cancel: Cancel) -> None:
                     )
                 page.setFont("Helvetica-Bold", 14)
                 page.setFillColorRGB(0.0, 0.32, 0.32)
-                page.drawString(40, height - 46, "CyberSentinel   /   Analysis report")
+                page.drawString(
+                    40, height - 46, "Siftwarden 1.0 Beta 4   /   Analysis report"
+                )
                 page.setFont("Helvetica", 9)
                 page.drawString(
                     40, 30, "Sensitive data   /   Unicode shown as JSON escapes"

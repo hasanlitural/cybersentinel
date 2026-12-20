@@ -1,4 +1,4 @@
-# Only for the disposable runner in windows-profile.yml.
+# Only for the disposable runner in windows-profile.yml and verify.yml.
 $ErrorActionPreference = 'Stop'
 $step = 10
 try {
@@ -18,7 +18,13 @@ try {
     $step = 14
     if ($local -ne "C:\Users\$name\AppData\Local") { throw 'Unexpected profile' }
     $step = 13
-    $root = Join-Path $local 'Programs\CyberSentinel'
+    $product = 'Siftwarden'
+    $version = '1.0.0.4'
+    if ($args -contains '-LegacyBeta3') {
+        $product = 'CyberSentinel'
+        $version = '1.0.0.3'
+    }
+    $root = Join-Path $local "Programs\$product"
     if (Test-Path -LiteralPath $root) { throw 'Not fresh' }
     $step = 20
     $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
@@ -33,9 +39,9 @@ try {
     $step = 30
     Invoke-Review 'C:\SentinelReview\Setup.exe' '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART'
     $step = 40
-    $exe = "$root\CyberSentinel.exe"
-    if ((Get-Item $exe).VersionInfo.FileVersion -ne '1.0.0.3') { throw 'Wrong version' }
-    $shortcut = Join-Path ([Environment]::GetFolderPath('Programs')) 'CyberSentinel.lnk'
+    $exe = "$root\$product.exe"
+    if ((Get-Item $exe).VersionInfo.FileVersion -ne $version) { throw 'Wrong version' }
+    $shortcut = Join-Path ([Environment]::GetFolderPath('Programs')) "$product.lnk"
     if (!(Test-Path $shortcut)) { throw 'Missing shortcut' }
     $step = 50
     foreach ($scale in '1.25','2') {

@@ -17,7 +17,7 @@ def check(name: str, header: bytes) -> None:
 
 
 def stage(source: Path, dest: Path) -> None:
-    (wheel,) = source.glob("cybersentinel_desktop-*-py3-none-any.whl")
+    (wheel,) = source.glob("siftwarden_desktop-*-py3-none-any.whl")
     archive = source / (wheel.name.removesuffix("-py3-none-any.whl") + ".tar.gz")
     if any(path.is_symlink() or not path.is_file() for path in (wheel, archive)):
         raise ValueError("Expected regular project files")

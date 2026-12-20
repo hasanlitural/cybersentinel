@@ -1,1 +1,1 @@
-# CyberSentinel — package markers
+# Siftwarden — package markers

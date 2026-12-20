@@ -1,5 +1,5 @@
 """
-CyberSentinel — ML-Based Anomaly Detection
+Siftwarden — ML-Based Anomaly Detection
 
 Uses:
 - Isolation Forest  (global outlier detection)

@@ -1,19 +1,21 @@
 [Setup]
+; Preserve the original upgrade identity.
 AppId=CyberSentinel.Desktop
-AppName=CyberSentinel
-AppVersion=1.0.0b3
-VersionInfoVersion=1.0.0.3
-VersionInfoProductName=CyberSentinel
-DefaultDirName={localappdata}\Programs\CyberSentinel
+AppVerName=Siftwarden 1.0 Beta 4
+AppName=Siftwarden
+AppVersion=1.0.0b4
+VersionInfoVersion=1.0.0.4
+VersionInfoProductName=Siftwarden
+DefaultDirName={localappdata}\Programs\Siftwarden
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 DisableProgramGroupPage=yes
 WizardStyle=modern
 SetupIconFile=..\sentinel\icon.ico
-UninstallDisplayIcon={app}\CyberSentinel.exe
+UninstallDisplayIcon={app}\Siftwarden.exe
 OutputDir=..\dist
-OutputBaseFilename=CyberSentinel-Setup
+OutputBaseFilename=Siftwarden-Setup
 Compression=lzma2
 SolidCompression=yes
 
@@ -21,13 +23,15 @@ SolidCompression=yes
 Name: "desktopicon"; Description: "Create a desktop shortcut"; Flags: unchecked
 
 [Files]
-Source: "..\dist\CyberSentinel\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "..\dist\Siftwarden\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
-Name: "{userprograms}\CyberSentinel"; Filename: "{app}\CyberSentinel.exe"
-Name: "{userdesktop}\CyberSentinel"; Filename: "{app}\CyberSentinel.exe"; Tasks: desktopicon
+Name: "{userprograms}\Siftwarden"; Filename: "{app}\Siftwarden.exe"
+Name: "{userdesktop}\Siftwarden"; Filename: "{app}\Siftwarden.exe"; Tasks: desktopicon
 
 [InstallDelete]
+Type: files; Name: "{app}\CyberSentinel.exe"; Check: LegacyMatch('CyberSentinel.exe', '79fc58eaadce71be8c024659da30fdd4e044abd431e51cbeb34d1ce628427a7a')
+Type: files; Name: "{app}\CyberSentinel.exe"; Check: LegacyMatch('CyberSentinel.exe', '8192f27a7b566b9c8d125f4c1c2f68e4850cb92c81eb8635e1cca77994fd8b93')
 #include "..\build\retire.iss"
 
 [Code]

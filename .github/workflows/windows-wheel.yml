@@ -1,4 +1,4 @@
-name: Verify Windows installation without bundled dependencies
+name: Verify Siftwarden Windows installation without bundled dependencies
 on:
   workflow_dispatch:
   push:
@@ -49,6 +49,10 @@ jobs:
       - run: ./review/Scripts/python.exe -m pip check
       - name: Launch the installed application away from the checkout
         run: |
+          $launcher = (Resolve-Path review/Scripts/siftwarden.exe).Path
           $python = (Resolve-Path review/Scripts/python.exe).Path
           Set-Location $env:RUNNER_TEMP
           & $python -I -c "from sentinel.desktop import main; raise SystemExit(main())" --smoke
+          if ($LASTEXITCODE) { throw 'Module smoke failed' }
+          $result = Start-Process $launcher -ArgumentList '--smoke' -Wait -PassThru
+          if ($result.ExitCode) { throw 'Installed launcher failed' }

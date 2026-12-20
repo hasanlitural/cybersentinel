@@ -1,5 +1,5 @@
 """
-CyberSentinel — Multi-format Log Parser
+Siftwarden — Multi-format Log Parser
 
 Supports: auth.log, syslog, Apache/Nginx access logs,
           Windows Event JSON/CSV, generic JSON, CSV, firewall logs

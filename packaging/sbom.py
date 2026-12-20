@@ -50,13 +50,13 @@ def inventory(bundle: Path) -> dict:
                 "name": item["path"],
                 "hashes": [{"alg": "SHA-256", "content": digest}],
                 "properties": [
-                    {"name": "cybersentinel:wheel", "value": match}
+                    {"name": "siftwarden:wheel", "value": match}
                     for match in item["wheel_matches"]
                 ]
                 + (
                     [
                         {
-                            "name": "cybersentinel:notice",
+                            "name": "siftwarden:notice",
                             "value": str(item["debian_notice"]),
                         }
                     ]

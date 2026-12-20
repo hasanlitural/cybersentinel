@@ -50,7 +50,17 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from . import __version__, backup, detect, dialogs, export, ingest, service, theme
+from . import (
+    DISPLAY_NAME,
+    __version__,
+    backup,
+    detect,
+    dialogs,
+    export,
+    ingest,
+    service,
+    theme,
+)
 from .jobs import Job
 from .overview import Overview
 from .rule_ui import RuleManager
@@ -132,7 +142,7 @@ class Window(QMainWindow):
         self.notices = []
         self.meta = {}
         self.history = []
-        self.setWindowTitle("CyberSentinel   /   Local investigations")
+        self.setWindowTitle(DISPLAY_NAME)
         self.setWindowIcon(QIcon(str(ICON)))
         self.setAcceptDrops(True)
         self.resize(1280, 820)
@@ -147,7 +157,7 @@ class Window(QMainWindow):
         self.rail.setFixedWidth(210)
         rail = QVBoxLayout(self.rail)
         rail.setContentsMargins(9, 12, 9, 10)
-        self.brand = label("CyberSentinel", "brand")
+        self.brand = label("Siftwarden", "brand")
         logo = label("")
         logo.setPixmap(self.windowIcon().pixmap(34, 34))
         rail.addLayout(row(logo, self.brand, None))
@@ -302,7 +312,7 @@ class Window(QMainWindow):
         f.addRow(hint)
 
         self.runtime = label(
-            f"CyberSentinel {__version__} · Python {sys.version.split()[0]}\n"
+            f"{DISPLAY_NAME} · Python {sys.version.split()[0]}\n"
             f"Qt {qVersion()} · SQLite {sqlite3.sqlite_version}\n"
             f"{ssl.OPENSSL_VERSION}\n\n"
             "Qt, PySide6 and Shiboken use the GNU LGPL v3. "
@@ -877,7 +887,7 @@ class Window(QMainWindow):
 
     def back_up(self):
         file = QFileDialog.getSaveFileName(
-            self, "Save a new unencrypted backup", "workspace.csbackup"
+            self, "Save a new unencrypted backup", "workspace.swbackup"
         )[0]
         if file:
             self.run(
@@ -887,7 +897,7 @@ class Window(QMainWindow):
 
     def restore_backup(self):
         file = QFileDialog.getOpenFileName(
-            self, "Choose a trusted backup", "", "Backup (*.csbackup)"
+            self, "Choose a trusted backup", "", "Backup (*.swbackup *.csbackup)"
         )[0]
         if file:
             name, ok = QInputDialog.getText(
@@ -1021,19 +1031,42 @@ class Window(QMainWindow):
         event.accept()
 
 
+def workspace_root(location: str) -> Path:
+    """Reuse pre-rename data in place. Never merge two investigation folders."""
+    current = Path(location)
+    if not current.is_absolute() or current.name != "Siftwarden":
+        raise ValueError("Invalid application data location")
+    legacy = current.with_name("CyberSentinel")
+    for root in (current, legacy):
+        if root.is_symlink() or getattr(root, "is_junction", lambda: False)():
+            raise ValueError("Linked workspace directory")
+        if root.exists():
+            if not root.is_dir():
+                raise ValueError("Invalid workspace directory")
+            if any(
+                p.name == "window.ini" or p.match("case-*.sqlite")
+                for p in root.iterdir()
+            ):
+                return root
+    return current
+
+
 def main():
     app = QApplication(sys.argv)
     app.setStyle("Fusion")
-    app.setApplicationName("CyberSentinel")
+    app.setApplicationName("Siftwarden")
+    app.setApplicationDisplayName(DISPLAY_NAME)
     app.setApplicationVersion(__version__)
     smoke = "--smoke" in sys.argv
     temp = TemporaryDirectory() if smoke else None
-    path = Path(
-        temp.name
-        if temp
-        else QStandardPaths.writableLocation(QStandardPaths.AppLocalDataLocation)
-    )
     try:
+        path = (
+            Path(temp.name)
+            if temp
+            else workspace_root(
+                QStandardPaths.writableLocation(QStandardPaths.AppLocalDataLocation)
+            )
+        )
         window = Window(path)
     except (ValueError, OSError, sqlite3.Error) as e:
         if smoke:

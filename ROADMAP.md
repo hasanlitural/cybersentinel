@@ -1,4 +1,4 @@
-# CyberSentinel roadmap
+# Siftwarden roadmap
 
 [PROGRESS.md](PROGRESS.md) records local verification and unresolved gates.
 These proposals carry no release dates. Check the latest tests before

@@ -1,8 +1,8 @@
 # Third-party software
 
-CyberSentinel uses Qt 6 and Qt for Python (PySide6 Essentials and Shiboken).
+Siftwarden uses Qt 6 and Qt for Python (PySide6 Essentials and Shiboken).
 See the accompanying LGPL-3 and GPL-3 texts for those components. These
-texts do not license CyberSentinel itself. Corresponding upstream sources
+texts do not license Siftwarden itself. Corresponding upstream sources
 are available through https://download.qt.io/archive/qt/ and
 https://download.qt.io/official_releases/QtForPython/. Match versions in
 the build inventory. Qt libraries remain dynamically linked. Keep the
@@ -25,7 +25,7 @@ debian/ containing a copyright file. Copyright files may refer to system
 license texts, copied under debian/common-licenses/. These records cover
 the frozen directory before installer creation or external signing.
 
-An empty match requires separate review. Retain CyberSentinel-MIT.txt,
+An empty match requires separate review. Retain Siftwarden-MIT.txt,
 Python-LICENSE.txt, the PyInstaller license and exception, detection.md,
 the LGPL and GPL texts and all dependency notices with the build.
 See docs/licensing.md in the source repository for verification steps.

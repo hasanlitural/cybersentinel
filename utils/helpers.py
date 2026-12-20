@@ -1,5 +1,5 @@
 """
-CyberSentinel — Utility Helpers
+Siftwarden — Utility Helpers
 """
 
 import re

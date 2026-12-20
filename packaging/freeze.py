@@ -99,7 +99,7 @@ def native_inventory(bundle: Path, dest: Path, packages: dict[str, str]) -> None
 
 def collect_notices(dest: Path, bundle: Path) -> None:
     shutil.copytree("packaging/notices", dest)
-    shutil.copyfile("LICENSE", dest / "CyberSentinel-MIT.txt")
+    shutil.copyfile("LICENSE", dest / "Siftwarden-MIT.txt")
     shutil.copyfile(
         Path(sys.base_prefix)
         / (
@@ -150,7 +150,7 @@ if __name__ == "__main__":
         "--onedir",
         "--windowed",
         "--noupx",
-        "--name=CyberSentinel",
+        "--name=Siftwarden",
         "--specpath=build",
         f"--paths={Path.cwd()}",
         f"--add-data={Path('sentinel/icon.png').resolve()}:sentinel",
@@ -165,7 +165,7 @@ if __name__ == "__main__":
             ]
         )
     run([*options, "packaging/launcher.py"])
-    bundle = Path("dist/CyberSentinel")
+    bundle = Path("dist/Siftwarden")
     if sys.platform == "win32":
         from runtime import cleanup, trim_openmp
 

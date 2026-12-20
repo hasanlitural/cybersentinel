@@ -16,10 +16,10 @@ def stage(root):
 
 @pytest.mark.parametrize("native", ["wheel", "sdist", None])
 def test_review_artifacts_exclude_frozen_runtime(tmp_path, native):
-    (tmp_path / "CyberSentinel-Setup.exe").write_bytes(b"MZ")
-    (tmp_path / "CyberSentinel-linux-x86_64.tar.gz").write_bytes(b"bundle")
-    wheel = tmp_path / "cybersentinel_desktop-1-py3-none-any.whl"
-    archive = tmp_path / "cybersentinel_desktop-1.tar.gz"
+    (tmp_path / "Siftwarden-Setup.exe").write_bytes(b"MZ")
+    (tmp_path / "Siftwarden-linux-x86_64.tar.gz").write_bytes(b"bundle")
+    wheel = tmp_path / "siftwarden_desktop-1-py3-none-any.whl"
+    archive = tmp_path / "siftwarden_desktop-1.tar.gz"
     with zipfile.ZipFile(wheel, "w") as z:
         z.writestr("sentinel/main.py", b"MZ" if native == "wheel" else b"pass")
     with tarfile.open(archive, "w:gz") as tar:

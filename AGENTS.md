@@ -1,4 +1,4 @@
-# CyberSentinel engineering
+# Siftwarden engineering
 Read PROGRESS.md and git status/log first. Resume the next unverified gate.
 Preserve user data, local configuration and CLI behavior. No worktree unless requested.
 Use .agents/skills/registry.yaml to select relevant SKILL.md files. Apply anti-ai-slop to every change and anti-vibe-coding to implementation.

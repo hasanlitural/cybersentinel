@@ -153,3 +153,14 @@ def test_linked_database_cannot_be_modified(source):
         source.save("search-events", "wrong workspace")
     alias.unlink()
     assert source.preference("search-events", "") == "operator's text"
+
+
+def test_pre_rename_backup(source, tmp_path):
+    path = tmp_path / "legacy.csbackup"
+    backup.write(source, path)
+    header, payload = path.read_bytes().split(b"\n", 1)
+    assert header == b"Siftwarden workspace 1"
+    body = b"CyberSentinel workspace 1\n" + payload.rsplit(b"\n", 2)[0] + b"\n"
+    path.write_bytes(body + sha256(body).hexdigest().encode() + b"\n")
+    backup.restore(tmp_path, "Legacy", path)
+    assert Store(tmp_path, "Legacy").history() == source.history()

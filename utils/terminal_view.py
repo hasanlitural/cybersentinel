@@ -1,5 +1,5 @@
 """
-CyberSentinel — Terminal Visualizer and CLI Formatting Utility
+Siftwarden — Terminal Visualizer and CLI Formatting Utility
 Provides formatted tables, color-coded alert badges, and executive summaries for the CLI.
 """
 
@@ -44,11 +44,11 @@ SEV_BADGES = {
 
 
 def print_banner():
-    """Print the main CyberSentinel CLI banner."""
+    """Print the main Siftwarden CLI banner."""
     term_width = min(shutil.get_terminal_size((80, 20)).columns, 100)
     line = "═" * (term_width - 2)
     print(f"{Colors.CYAN}{Colors.BOLD}╔{line}╗{Colors.RESET}")
-    title = "🛡️  CYBERSENTINEL — Blue Team Threat Detection & Log Analysis"
+    title = "Siftwarden 1.0 Beta 4 — Local log analysis"
     sub   = "Autonomous SOC Log Defense & Behavioral Anomaly Engine"
     print(f"{Colors.CYAN}{Colors.BOLD}║ {title.ljust(term_width - 4)} ║{Colors.RESET}")
     print(f"{Colors.CYAN}║ {sub.ljust(term_width - 4)} ║{Colors.RESET}")
@@ -269,7 +269,7 @@ def display_ml_insights(ml_results: dict):
 
 def display_rules_table(rules_list: List[dict], category_filter: Optional[str] = None):
     """Print the configured detection rules table."""
-    print_section("CYBERSENTINEL DETECTION RULES", icon="📋")
+    print_section("SIFTWARDEN DETECTION RULES", icon="📋")
 
     headers = ["RULE ID", "SEVERITY", "CATEGORY", "MITRE TACTIC", "TECHNIQUE", "NAME", "DESCRIPTION"]
     rows = []

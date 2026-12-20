@@ -1,6 +1,6 @@
 # Security policy
 
-CyberSentinel is under development. Please include the exact commit or beta
+Siftwarden is under development. Please include the exact commit or beta
 version in reports. There is no published long-term support or backport
 schedule. Use the latest reviewed revision in an isolated environment with
 authorized data.
