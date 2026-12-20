@@ -134,3 +134,22 @@ def test_tampered_workspace_schema(source, tmp_path):
     with pytest.raises(ValueError, match="schema"):
         backup.write(source, path)
     assert not path.exists()
+
+
+def test_existing_store_rejects_replaced_database(source):
+    other = Store(source.path.parent, "Different")
+    source.path.replace(source.path.with_suffix(".original"))
+    other.path.replace(source.path)
+    with pytest.raises(ValueError, match="changed"):
+        source.save("search-events", "wrong workspace")
+
+
+def test_linked_database_cannot_be_modified(source):
+    alias = source.path.parent / "case-Alias.sqlite"
+    os.link(source.path, alias)
+    with pytest.raises(ValueError, match="Linked"):
+        Store(source.path.parent, "Alias")
+    with pytest.raises(ValueError, match="Linked"):
+        source.save("search-events", "wrong workspace")
+    alias.unlink()
+    assert source.preference("search-events", "") == "operator's text"

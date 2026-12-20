@@ -19,3 +19,19 @@ Pruning is manual. The cutoff is based on session creation in UTC, independent o
 ## Database notes
 
 The workspace uses schema version 1, foreign keys with cascading deletes and indexes for session order, event identifiers and source addresses. SQLite's rollback journal keeps committed work portable in one database file after close. WAL might improve concurrent reads, but the current single-writer workflow avoids additional log and checkpoint files. Avoid simultaneous writers or backups during monitoring. A busy operation may fail after a two-second wait. Stop the writer and retry. A schema or integrity failure warrants preserving the original files offline and restoring a trusted copy.
+
+## File identity after Beta 2
+
+New databases request 0600 at creation. Each operation checks for a single,
+regular file with the original device and file identity before and after
+opening in SQLite read/write mode without implicit creation. A removed,
+replaced or hard-linked database requires investigation. Close the application,
+preserve both files and verify their provenance before reopening. Never use
+hard links as backups. The logical snapshot process publishes a new file
+and discards the temporary link before returning.
+
+These checks assume a trusted private directory. A process with equivalent
+permissions can still modify an existing file. The format is unchanged.
+Adding database encryption would also need key recovery, protected temporary
+files, an authenticated backup format and rollback-tested migration. No
+encryption claim is made. Use OS account isolation and disk encryption.

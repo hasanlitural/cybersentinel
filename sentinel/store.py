@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import sqlite3
+import stat
 from collections.abc import Iterator
 from contextlib import closing, contextmanager
 from datetime import UTC, datetime
@@ -38,8 +40,15 @@ class Store:
         root.mkdir(parents=True, exist_ok=True, mode=0o700)
         self.name = name
         self.path = root / f"case-{name}.sqlite"
-        if self.path.is_symlink():
-            raise ValueError("Linked workspaces are unsupported")
+        try:
+            fd = os.open(self.path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+        except FileExistsError:
+            self._identity = self.path.lstat()
+        else:
+            try:
+                self._identity = os.fstat(fd)
+            finally:
+                os.close(fd)
         with self.connect() as db:
             version = db.execute("PRAGMA user_version").fetchone()[0]
             if version > 1:
@@ -57,11 +66,22 @@ class Store:
                 PRAGMA user_version=1;
                 COMMIT;
                 """)
+        self._check_path()
         self.path.chmod(0o600)
+
+    def _check_path(self) -> None:
+        info = self.path.lstat()
+        if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+            raise ValueError("Linked or non-regular workspaces are unsupported")
+        if not os.path.samestat(self._identity, info):
+            raise ValueError("Workspace changed on disk. Reopen it before continuing.")
 
     @contextmanager
     def connect(self) -> Iterator[sqlite3.Connection]:
-        with closing(sqlite3.connect(self.path, timeout=2)) as db, db:
+        self._check_path()
+        uri = self.path.absolute().as_uri() + "?mode=rw"
+        with closing(sqlite3.connect(uri, uri=True, timeout=2)) as db, db:
+            self._check_path()
             db.execute("PRAGMA foreign_keys=ON")
             db.execute("PRAGMA secure_delete=ON")
             yield db

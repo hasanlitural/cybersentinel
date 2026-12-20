@@ -207,3 +207,10 @@ reader change all 60 journal, ingest and scenario checks passed. The
 [exercise](docs/exercises.md) produced AUTH-001 with evidence 1–5 only.
 The earlier 56-case result remained 22/22/6/6 (TP/TN/FP/FN). The four
 new synthetic sequences are regression checks, not independent evaluation.
+
+## Workspace protection
+
+Two new backup regressions failed before the change and passed afterward.
+All 18 backup and resilience tests passed. The reader checks file identity
+at each connection and refuses hard-linked databases. No schema migration.
+06453e4 adds journal export parsing on top of 1a9bdeb, whose CI passed.
