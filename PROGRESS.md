@@ -516,3 +516,12 @@ binaries remain restricted pending native rights and security review.
 Shared event projection reduced the paired 50k overview median from
 597.22 to 158.61 ms. See docs/performance.md. All 11 service tests and
 mypy passed, including missing dates, truncation and tie ordering.
+
+### Upgrade rehearsal and personal Windows kit
+
+All six identity tests passed with Qt 6.12.1. The desktop opened a named
+legacy case with its Light preference and 40 synthetic records, closed
+without altering database bytes, and left the new folder absent. Reject
+linked settings before Qt writes. The Windows wheel workflow now stages
+the exact tested wheel with its lock, sample and instructions. Check the
+artifact digest and workflow result before sharing.

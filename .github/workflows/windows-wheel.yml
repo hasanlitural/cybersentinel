@@ -56,3 +56,18 @@ jobs:
           if ($LASTEXITCODE) { throw 'Module smoke failed' }
           $result = Start-Process $launcher -ArgumentList '--smoke' -Wait -PassThru
           if ($result.ExitCode) { throw 'Installed launcher failed' }
+      - name: Stage the tested project wheel and offline installation guide
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir personal-test
+          cp dist/siftwarden_desktop-1.0.0b4-py3-none-any.whl packaging/windows-py314.lock docs/windows-wheel.md docs/demo.log.sample LICENSE personal-test/
+          cd personal-test
+          sha256sum *.whl windows-py314.lock windows-wheel.md demo.log.sample LICENSE > SHA256SUMS
+          sha256sum -c SHA256SUMS
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: Siftwarden-Beta4-Windows-personal-test
+          path: personal-test/
+          if-no-files-found: error
+          retention-days: 7

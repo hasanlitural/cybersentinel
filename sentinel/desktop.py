@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import sqlite3
 import ssl
+import stat
 import sys
 from functools import partial
 from pathlib import Path
@@ -1038,16 +1039,23 @@ def workspace_root(location: str) -> Path:
         raise ValueError("Invalid application data location")
     legacy = current.with_name("CyberSentinel")
     for root in (current, legacy):
-        if root.is_symlink() or getattr(root, "is_junction", lambda: False)():
-            raise ValueError("Linked workspace directory")
-        if root.exists():
-            if not root.is_dir():
-                raise ValueError("Invalid workspace directory")
-            if any(
-                p.name == "window.ini" or p.match("case-*.sqlite")
-                for p in root.iterdir()
-            ):
+        try:
+            info = root.lstat()
+        except FileNotFoundError:
+            continue
+        if not stat.S_ISDIR(info.st_mode) or (
+            getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT
+        ):
+            raise ValueError("Invalid or linked workspace directory")
+        try:
+            prefs = (root / "window.ini").lstat()
+        except FileNotFoundError:
+            if any(p.match("case-*.sqlite") for p in root.iterdir()):
                 return root
+        else:
+            if not stat.S_ISREG(prefs.st_mode) or prefs.st_nlink != 1:
+                raise ValueError("Invalid or linked desktop settings")
+            return root
     return current
 
 

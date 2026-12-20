@@ -3,13 +3,13 @@
 The description and announcements below are drafts. Two contributor issues
 are open for [keyboard testing](https://github.com/hasanlitural/cybersentinel/issues/6)
 and [independent authentication labels](https://github.com/hasanlitural/cybersentinel/issues/7).
-No announcement was posted. The repository description still refers to the CLI
+No announcement was posted. The current repository description covers the desktop application. A Siftwarden About update is pending
 because GitHub denied administrative changes. Respect community rules and
 identify your role if sharing the project.
 
 ## Proposed GitHub description
 
-Offline desktop log analysis for defensive investigations. Explore events,
+Siftwarden offers offline desktop log analysis for defensive investigations. Explore events,
 review evidence behind detection rules and compare statistical outliers.
 
 Suggested topics include `blue-team`, `log-analysis`, `incident-response`,

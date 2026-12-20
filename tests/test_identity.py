@@ -42,3 +42,42 @@ def test_invalid_workspace_location(tmp_path):
     (tmp_path / "CyberSentinel").touch()
     with pytest.raises(ValueError):
         workspace_root(str(tmp_path / "Siftwarden"))
+
+
+def test_legacy_settings_cannot_redirect_writes(tmp_path):
+    old = tmp_path / "CyberSentinel"
+    old.mkdir()
+    original = tmp_path / "unrelated.ini"
+    original.write_bytes(b"private")
+    (old / "window.ini").hardlink_to(original)
+    with pytest.raises(ValueError, match="settings"):
+        workspace_root(str(tmp_path / "Siftwarden"))
+    assert original.read_bytes() == b"private"
+
+
+def test_open_pre_rename_investigation(tmp_path, qtbot):
+    from PySide6.QtCore import QSettings
+
+    from sentinel.desktop import Window
+    from sentinel.service import analyze
+    from sentinel.store import Store
+
+    old = tmp_path / "CyberSentinel"
+    current = tmp_path / "Siftwarden"
+    store = Store(old, "Lab")
+    analyze(store, [Path("docs/demo.log.sample")], "Earlier beta", contamination=0)
+    prefs = QSettings(str(old / "window.ini"), QSettings.IniFormat)
+    prefs.setValue("workspace", "Lab")
+    prefs.setValue("theme", "Light")
+    prefs.sync()
+    original = store.path.read_bytes()
+    window = Window(workspace_root(str(current)))
+    qtbot.addWidget(window)
+    window.show()
+    assert window.windowTitle() == DISPLAY_NAME
+    assert window.store.path == store.path
+    assert window.store.history()[0]["events"] == 40
+    assert window.colors.currentText() == "Light"
+    window.close()
+    assert store.path.read_bytes() == original
+    assert not current.exists()
