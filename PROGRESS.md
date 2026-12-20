@@ -441,3 +441,9 @@ Three regressions reproduced missing backlog warnings or incorrect terminal
 states. The UI test separately failed on a missing announcement. Added a
 partial-line recovery test. Local Qt 6.12.1 passed 263 tests with 90%
 statement coverage. See docs/reliability.md and the tracked visual audit.
+
+- Main check 50658893232 flagged two generic API keys in d10c4ba.
+  Recomputed both flagged values from the public Fail2ban apache-auth
+  and nginx-http-auth files. Both were exact SHA-256 fixture digests.
+  Exempted only the two historical commit, path, rule and line fingerprints.
+  No rule or file exclusion was added.

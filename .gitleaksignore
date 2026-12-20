@@ -1,0 +1,3 @@
+# SHA-256 digests verified against Fail2ban's public apache-auth and nginx-http-auth fixtures.
+d10c4ba05174e0d88cfec9846bad3cfef6361fd0:benchmarks/web_peers.py:generic-api-key:13
+d10c4ba05174e0d88cfec9846bad3cfef6361fd0:benchmarks/web_peers.py:generic-api-key:16
