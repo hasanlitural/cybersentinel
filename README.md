@@ -32,6 +32,8 @@ For existing development environments, run `python -m sentinel.desktop`. A verif
 4. Search **MITRE ATT&CK** for T1078. Review the partial mapping and follow the related finding. Choose **Create incident**, record the evidence and update the status when corroboration is available.
 5. Open **Reports**. Select sections and export HTML, JSON, CSV or PDF. Redaction defaults to aggregate counts. Compare with the [example HTML report](docs/example.html) and [export guide](docs/reports.md).
 
+Try two short [investigation exercises](docs/exercises.md) on time zones and false positives.
+
 [Light detection view](docs/screens/detections.png) · [AMOLED rule editor](docs/screens/rules.png)
 
 ## Analysis boundaries

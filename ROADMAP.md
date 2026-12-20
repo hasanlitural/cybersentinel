@@ -15,16 +15,10 @@ turning one into an issue.
   import, incident editing and report export from the installed application.
   Test recovery from cancellation and insufficient disk space.
 
-## Good first issue proposals
+## Training exercises
 
-- **Write a UTC conversion exercise.** Use two synthetic JSON Lines records
-  that express the same instant with different offsets. Show how to compare
-  original and normalized values. The exercise passes when both rows retain
-  their source timestamps and display the same UTC time.
-- **Document an investigation that closes as a false positive.** Start with
-  the synthetic login sequence, distinguish supplied evidence from a
-  hypothetical approved change and describe the additional confirmation
-  required. Include no real person, system or organization.
+[Compare source times and review a possible false positive](docs/exercises.md).
+Both use synthetic data. The UTC example includes a reader regression test.
 
 ## Help wanted
 

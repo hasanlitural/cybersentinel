@@ -97,8 +97,11 @@ Start menu entry and optional desktop shortcut. Close the app and back
 up workspaces before an upgrade. Reuse the same location. Check the
 upgrade for stale libraries. Remove via Windows Installed apps.
 
-Run the manual CI build to exercise silent install, first launch, reinstall,
-relaunch and removal at a path containing spaces and Unicode. Separately
+The Windows CI job installs the pinned Beta 1 baseline and launches it in a
+Unicode path with spaces. It creates a synthetic investigation with the prior
+source, installs Beta 2 over Beta 1, checks the executable version and opens
+a copy of the investigation at two scales with a restricted PATH. It removes
+the app and compares the original database digest. Separately
 test the installer interactively on a clean offline Windows host without
 Python, using a Unicode profile and a non-English locale. Import the
 synthetic log, inspect a detection, create a case, export and reopen the

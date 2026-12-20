@@ -294,3 +294,14 @@ def test_json_document_limit(tmp_path):
         f.truncate(ingest.MAX_DOCUMENT + 1)
     with pytest.raises(ValueError, match="8 MiB"):
         list(ingest.read_events(path))
+
+
+def test_training_offsets_preserve_local_dates_at_one_instant():
+    sample = Path(__file__).parents[1] / "docs" / "offsets.jsonl"
+    rows = list(ingest.read_events(sample))
+    assert [row["original_time"] for row in rows] == [
+        "2026-02-01T00:15:00+04:00",
+        "2026-01-31T15:15:00-05:00",
+    ]
+    assert {row["time"] for row in rows} == {"2026-01-31T20:15:00.000000+00:00"}
+    assert [row["raw"] for row in rows] == sample.read_text().splitlines()
