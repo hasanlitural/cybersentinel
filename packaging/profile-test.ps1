@@ -13,7 +13,9 @@ try {
     $env:LOCALAPPDATA = "$profileRoot\AppData\Local"
     $env:APPDATA = "$profileRoot\AppData\Roaming"
     $step = 12
-    $local = [Environment]::GetFolderPath('LocalApplicationData')
+    $local = [Environment]::GetFolderPath('LocalApplicationData', 'Create')
+    if (!$local) { throw 'Profile not initialized' }
+    $step = 14
     if ($local -ne "C:\Users\$name\AppData\Local") { throw 'Unexpected profile' }
     $step = 13
     $root = Join-Path $local 'Programs\CyberSentinel'
