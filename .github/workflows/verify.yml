@@ -209,6 +209,7 @@ jobs:
         if: runner.os == 'Linux' && matrix.python == '3.12' && (github.event_name == 'workflow_dispatch' || github.ref_type == 'tag' || startsWith(github.ref, 'refs/heads/desktop-beta-'))
         run: |
           xvfb-run -a env QT_QPA_PLATFORM=xcb dist/CyberSentinel/CyberSentinel --smoke
+          dpkg-query -W -f='${binary:Package}\t${Version}\n' | awk -F'[:\t]' 'FNR==NR {wanted[$1]=1; next} $1 in wanted' <(ls -1 dist/CyberSentinel/notices/debian) - > dist/CyberSentinel/notices/debian-versions.tsv
           tar -czf dist/CyberSentinel-linux-x86_64.tar.gz -C dist CyberSentinel
       - name: Prepare pinned Beta 1 upgrade baseline
         if: matrix.python == '3.14.11' && (github.event_name == 'workflow_dispatch' || github.ref_type == 'tag' || startsWith(github.ref, 'refs/heads/desktop-beta-'))
@@ -250,6 +251,12 @@ jobs:
             $p = Start-Process -FilePath $Path -ArgumentList $Options -PassThru -Wait
             if ($p.ExitCode -ne 0) { throw "$Path returned $($p.ExitCode)" }
           }
+          $clean = Join-Path $env:RUNNER_TEMP 'Clean Ω'
+          Invoke-Checked 'dist\CyberSentinel-Setup.exe' "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /DIR=`"$clean`""
+          ./packaging/verify-runtime.ps1 "$clean"
+          Invoke-Checked "$clean\CyberSentinel.exe" '--smoke'
+          Invoke-Checked "$clean\unins000.exe" '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART'
+          if (Test-Path "$clean\CyberSentinel.exe") { throw 'Clean install removal failed' }
           $target = Join-Path $env:RUNNER_TEMP 'CyberSentinel test Ω'
           $install = "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /DIR=`"$target`""
           Invoke-Checked '.\previous.exe' $install

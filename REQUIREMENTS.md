@@ -11,9 +11,9 @@ B = Externally blocked. Evidence for the release baseline is in
 |1|Project Mission|V|Offline investigation from SSH sample to report in README|
 |2|Existing Project Preservation|V|Beta 1 ref, Beta 2 hashes and legacy CLI checks preserved|
 |3|Mandatory Engineering Principles|P|AGENTS.md and targeted regressions. Original full rubric unavailable|
-|4|Technology Stack|V|Python 3.11/3.12, Qt, SQLite and sklearn in CI|
+|4|Technology Stack|V|Python 3.11/3.12 and Windows 3.14.11, Qt, SQLite and sklearn in CI|
 |5|Unlimited Extensible Engineering Skill System|V|Registry and eight SKILL.md files support added entries|
-|6|Mandatory Anti-AI-Slop Standard|P|Tracked audit and screenshot evidence. Repeat after new UI work|
+|6|Mandatory Anti-AI-Slop Standard|P|Tracked audit and screenshot evidence. Beta 3 Settings reviewed in three themes|
 |7|Professional Desktop Architecture|V|Qt workers and independent services in docs/architecture.md|
 |8|Original Visual Identity|U|Three themes and icons present. Original design criteria unavailable|
 |9|Premium Desktop UI/UX|P|Layout tests and populated screenshots. Mixed displays pending|
@@ -22,25 +22,25 @@ B = Externally blocked. Evidence for the release baseline is in
 |12|Security Overview|V|UTC interval keyboard drilldown and event counts tested|
 |13|Advanced Log Analyzer|P|Text, structured formats and journal JSON verified. Windows saved EVTX verified on synthetic runner record. Binary journals missing|
 |14|Normalized Security Event Model|V|Original records, source fields and timezone regression in test_ingest|
-|15|Threat Detection Engine|P|22 rules evaluated. Independent SSH extraction evaluated. Attack labels needed|
+|15|Threat Detection Engine|P|22 rules evaluated. Independent SSH and PAM extraction evaluated. Attack labels needed|
 |16|Security Event Correlation|P|Entity windows available. Extend cross-source sequences|
 |17|Detection Rule Manager|P|One unscoped Sigma JSON keyword supported. Scoped logic and YAML unsupported|
 |18|Machine Learning and Anomaly Analysis|P|IF and LOF tested. Bound 5,000 rows and quantify sample bias|
 |19|IP Intelligence and Risk Scoring|P|Offline third-party IP and CIDR comparison. No network provider|
 |20|MITRE ATT&CK Integration|P|Partial mappings and attribution in docs/detection.md|
 |21|Incident Center|V|Timeline, evidence, notes and restored investigation checked|
-|22|Live Monitoring|P|Multiple files and directory discovery. Long soak and burst loss remain|
+|22|Live Monitoring|P|120k events over two files drained and verified. Rotation while behind remains risky|
 |23|Reporting and Export|P|Four formats and redaction tested. Large reports can truncate|
 |24|Workspace and Analysis History|V|Persistence and private-copy upgrade test|
 |25|Database and Local Storage|P|SQLite recovery tested. Unencrypted files require OS protection|
-|26|Security Hardening|P|docs/security.md and CI. Native component review outstanding|
+|26|Security Hardening|P|docs/security.md and CI. Windows runtime pins and SBOM. Native review outstanding|
 |27|Offline-First and Privacy|V|Local analysis and non-networked container check|
 |28|Performance Engineering|P|50k benchmark. Large overview latency needs attention|
 |29|Reliability and Error Recovery|P|Disk full, interrupted session and rotation checks. Long soak pending|
-|30|Accessibility and Desktop Usability|B|Keyboard checks passed. Narrator and physical mixed DPI require Windows|
-|31|Automated Testing|V|Beta 2 CI matrix, legacy scripts and security scans|
+|30|Accessibility and Desktop Usability|B|Keyboard and runtime accessibility metadata checked. Narrator and physical mixed DPI require Windows|
+|31|Automated Testing|V|Extended Python CI matrix, legacy scripts and security scans|
 |32|Real Application GUI Testing|P|Qt event loop and three themes. Interactive clean OS checks pending|
-|33|Realistic Security Benchmarks|P|Synthetic controls and upstream SSH fixture. Real incident labels absent|
+|33|Realistic Security Benchmarks|P|Synthetic controls and upstream SSH and PAM fixtures. Real incident labels absent|
 |34|Windows Standalone Application|P|Unsigned installer and upgrade passed. Clean offline profile pending|
 |35|Linux Desktop Distribution|P|x86-64 tarball verified. Native licensing and portability remain|
 |36|PyPI Packaging|P|Wheel and sdist installed in CI. Registry rights and publication pending|

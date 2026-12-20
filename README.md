@@ -2,7 +2,9 @@
 
 CyberSentinel is an offline desktop application for investigating security logs. Import authorized records, follow a detection to its supporting events and keep an investigation timeline in a local SQLite workspace. The optional batch CLI remains available.
 
-**Beta 2 is an unsigned review build.** The default branch has [newer source changes](CHANGELOG.md) that are absent from the [tested installer revision](https://github.com/hasanlitural/cybersentinel/tree/c1623fe). See [verification results](PROGRESS.md) and [remaining release checks](ROADMAP.md). No account, server or API key is required.
+**Beta 3 is an unsigned review candidate.** Public binary distribution is on hold pending [native security and license checks](docs/licensing.md#beta-3-review-boundaries--december-20-2026). For evaluation, use the source instructions below and synthetic data. No account, server or API key is required.
+
+[Five investigation exercises](docs/exercises.md) · [Candidate changes](CHANGELOG.md) · [Verification record](PROGRESS.md) · [Remaining gates](REQUIREMENTS.md)
 
 ![Dark overview showing the four included log samples](docs/screens/overview.png)
 
@@ -76,7 +78,13 @@ For automation, run `cybersentinel-cli analyze data/sample_logs/auth.log.sample 
 
 Original CyberSentinel code is [MIT licensed](LICENSE), copyright 2026 Tural Hasanli. Third-party software and ATT&CK content retain their own [notices](packaging/notices/README.md).
 
-## Beta 2 verification
+## Beta 3 verification
+
+[Candidate 6855743](https://github.com/hasanlitural/cybersentinel/actions/runs/50627470459)
+uses a Windows build with CPython 3.14.11, Qt 6.12.1, SQLite 3.55.0
+and OpenSSL 3.5.10. Settings shows the versions loaded by your installation.
+For an authorized review copy, follow the [private test procedure](docs/windows-test.md)
+in a disposable offline VM. Keep Beta 2 for upgrade testing only.
 
 Use the interval selector beside the activity plot to inspect a UTC hour or day
 with the keyboard. Monitoring now retries briefly after rotation and identifies

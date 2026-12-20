@@ -11,6 +11,7 @@ runtime = runpy.run_path(str(Path(__file__).parents[1] / "packaging/runtime.py")
 def test_reject_old_or_mixed_runtime():
     check = runtime["check_versions"]
     correct = {
+        "_internal/sklearn/.libs/vcomp140.dll": "14.52.37029.0",
         "sqlite3.dll": "3.55.0",
         "python314.dll": "3.14.11",
         "libssl-3.dll": "3.5.10",
@@ -19,6 +20,8 @@ def test_reject_old_or_mixed_runtime():
     }
     check(correct)
     for bad in [
+        {"_internal/shiboken6/VCOMP140.DLL": "14.24.28127.4"},
+        {"_internal/sklearn/.libs/vcomp140.dll": "14.24.28127.4"},
         {"sqlite3.dll": "3.50.4.0"},
         {"python312.dll": "3.12.10"},
         {"libssl-3-x64.dll": "3.5.9"},
@@ -48,3 +51,15 @@ def test_retired_files_are_exact_and_hash_guarded(tmp_path):
     ]:
         with pytest.raises(ValueError):
             generate(tmp_path, {name: "a" * 64})
+
+
+def test_changed_openmp_staging_file_is_preserved(tmp_path, monkeypatch):
+    import sys
+
+    monkeypatch.setitem(sys.modules, "pefile", object())
+    path = tmp_path / "_internal/shiboken6/VCOMP140.DLL"
+    path.parent.mkdir(parents=True)
+    path.write_bytes(b"replacement")
+    with pytest.raises(ValueError, match="changed Shiboken"):
+        runtime["trim_openmp"](tmp_path)
+    assert path.read_bytes() == b"replacement"

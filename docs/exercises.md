@@ -1,4 +1,4 @@
-# Two decisions in a log investigation
+# Five offline log investigation exercises
 
 Use an empty training workspace. Both inputs are fictional and can be shared
 with a bug report. Keep real evidence private.
@@ -82,3 +82,30 @@ whole list is checked even after a match. Malformed entries stop comparison.
 Limits are 8 MiB, 100,000 nonblank entries including comments and 1,024
 characters per entry. The comparison runs in a cancellable local worker.
 The app does not download lists, send queries, save matches or alter scores.
+
+## Attribute a PAM failure without a DNS lookup
+
+Use Beta 3 or current source. Import [two synthetic PAM events](pam.log.sample)
+in Auto mode. In Event explorer compare each raw record with its normalized
+IP. Which peer would you include in a first-pass address search? Which
+account field makes the first line ambiguous to a reader?
+
+Check the parser directly from the repository root.
+
+```python
+from pathlib import Path
+from sentinel.ingest import parse_line
+
+for line in Path("docs/pam.log.sample").read_text(encoding="utf-8").splitlines():
+    event = parse_line(line)
+    print([event.get(k) for k in ("user", "target_user", "ip", "source_host")])
+```
+
+The first remote user is training. The target string includes the text
+`alice rhost=198.51.100.5`. Preserve that string as evidence. The address
+to search is 192.0.2.2. The second row supplies client.example with no
+numeric address. A current DNS answer would not establish its address at
+the event time. Request contemporaneous resolver or endpoint records.
+Neither failure alone establishes a compromise. Compare the
+[upstream filter evaluation](scenarios.md#pam-filter-comparison--december-20-2026)
+before drawing conclusions about coverage.

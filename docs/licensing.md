@@ -153,3 +153,40 @@ Use only synthetic samples in a disposable offline profile. Keep this
 installer out of production. Treat both inventories as partial because
 statically linked code, fonts, compressed modules and system components
 need separate review. No public distribution clearance is claimed.
+
+## Beta 3 review boundaries · December 20, 2026
+
+The Windows build uses an isolated CPython copy. Compare the inventory
+to [the GitHub runner package](https://github.com/actions/python-versions/releases/tag/3.14.11-48195171397).
+The SHA-256 of python-3.14.11-win32-x64.zip was
+`7a0c1fdb6450f8924c5dbfda7991f8e551b9fbd68923765e00896a2692d1814a`.
+To reproduce the comparison, verify the outer ZIP, inspect the embedded
+installer cabinets without executing them, then hash each PE payload of
+the embedded MSI cabinet streams. Match SHA-256 values against the file
+components in the installed Windows SBOM. Compare the Linux bundle to
+the 3.12.16 runner package described above.
+
+The [build procedure](release.md#windows-x64) replaces the interpreter's
+SQLite DLL. Verify its source commit, generated C, header and resource
+digests in CI. This is a local MSVC compilation. It will not match the
+precompiled DLL in the CPython archive.
+
+The private review archive includes the upstream Qt Base, SVG, Image
+Formats, Translations and Qt for Python source trees listed in the
+[notices](../packaging/notices/README.md), plus the SQLite mirror snapshot.
+The Qt notice collection includes 86 upstream attribution manifests and
+license material from those trees. It includes files outside the build.
+Verify actual wheel build options, patches and statically linked code before
+treating these trees as complete corresponding source. Supply the matching
+source alongside any authorized distribution. Keep replacement and debugging
+rights intact, including for compatible modified libraries, and test them
+on the target OS. The hash checks apply to the release review. They do
+not impose a startup restriction on modified Qt libraries.
+
+Outstanding checks include the Visual C++ grant for each included runtime
+and OpenMP library, Inno Setup and its generated uninstaller, static
+dependencies, native advisories and confirmation that required notices
+travel with the binaries. In particular, Linux libcrypto advertises OpenSSL
+3.0.13. An Ubuntu version string alone cannot establish whether a specific
+fix was backported. Collect the exact distro package revisions and compare
+them to Ubuntu security notices before any release. Keep binaries private.

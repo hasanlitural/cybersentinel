@@ -87,3 +87,13 @@ in the behavioral finding. No live service, external reputation response or
 real customer incident was simulated. See [evaluation](../docs/scenarios.md)
 for the 20 unresolved held-out SSH sources and unchanged false alarm counts.
 The [Windows review](../docs/licensing.md) leaves distribution gates open.
+
+## Beta 3 Settings review
+
+At 6855743, inspected actual Qt 6.12.1 offscreen captures at 1100 × 740,
+125% scaling in Dark, Light and AMOLED. About showed the loaded runtime
+versions and LGPL text below the model settings. The full 711 × 75
+logical-pixel label was visible in all three captures. The Qt accessibility
+interface exposed the name. Tests check keyboard selection and Tab focus.
+These checks cannot establish Narrator speech, native focus appearance
+or behavior when moving between physical monitors.

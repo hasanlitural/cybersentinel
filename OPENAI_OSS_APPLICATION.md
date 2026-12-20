@@ -15,7 +15,7 @@ self-attested role of **Primary maintainer**.
 | Public open source | GitHub reports public visibility and MIT on main. The [license](LICENSE) names Tural Hasanli. Third-party terms remain separate. |
 | Active maintenance | [Beta 2 checks](https://github.com/hasanlitural/cybersentinel/actions/runs/50597750806) passed at c1623fe. Ubuntu passed 182 tests per Python version. Windows passed 178 with four filesystem skips. [Upgrade regression](https://github.com/hasanlitural/cybersentinel/commit/c1623fe) and [concurrent monitoring](https://github.com/hasanlitural/cybersentinel/commit/36e0011) document recent work. |
 | Responsibilities | The original creator and owner reports responsibility for direction, development oversight, architecture, security review, testing, documentation, releases and repository administration. GitHub confirms the public profile and repository owner. |
-| Educational value | [Four exercises](docs/exercises.md) cover time normalization, corroboration, journal provenance and offline address lists. The [56-case benchmark](docs/scenarios.md) exposes six false alarms and six misses. It measures synthetic cases only. |
+| Educational value | [Five exercises](docs/exercises.md) cover time normalization, corroboration, journal provenance offline address lists and PAM attribution. The [56-case benchmark](docs/scenarios.md) exposes six false alarms and six misses. It measures synthetic cases only. |
 | Usage and impact | The [repository API](https://api.github.com/repos/hasanlitural/cybersentinel) showed zero stars and zero forks on December 20. The [contributors endpoint](https://api.github.com/repos/hasanlitural/cybersentinel/contributors) returned only the owner. Traffic data was unavailable. No verified downloads, deployments or downstream adoption are claimed. |
 
 ## Evidence since the installer build
@@ -35,6 +35,17 @@ self-attested role of **Primary maintainer**.
 - [Installed component review](docs/licensing.md#installed-windows-review--december-20-2026)
   records native runtime concerns. The installer remains unsigned and the
   prerelease remains a draft. These newer source features are absent from it.
+
+## Additional maintenance evidence
+
+The [PAM correction](https://github.com/hasanlitural/cybersentinel/commit/d8a45aa)
+improved exact numeric source attribution from three to four of four
+upstream examples. [Reproduction steps](docs/scenarios.md) also document
+unchanged failures on other records. The [monitoring check](docs/reliability.md)
+measures the time to drain 120,000 synthetic records across two watched files.
+The [Windows build](https://github.com/hasanlitural/cybersentinel/commit/6855743)
+pins and verifies native runtime inputs. These are maintenance examples.
+They do not establish independent use or production safety.
 
 ## Readiness
 

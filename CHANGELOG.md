@@ -1,5 +1,10 @@
-# Unreleased · source after Beta 2
+# 1.0.0b3 · unsigned review candidate
 
+- Update Qt to 6.12.1 and Windows packaging to CPython 3.14.11,
+  OpenSSL 3.5.10 and SQLite 3.55.0. Settings lists loaded versions.
+  Check obsolete Beta 2 libraries against their original hashes on upgrade.
+- Preserve the PAM remote host when a username contains peer-like text.
+  See [independent comparisons](docs/scenarios.md).
 - Read saved EVTX through the Windows event API. Import Linux journal JSON
   exports offline. Keep host provenance for SSH failures and disconnects.
 - Monitor multiple named logs or a bounded folder. Check a selected IP

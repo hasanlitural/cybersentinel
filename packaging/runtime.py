@@ -28,8 +28,41 @@ def check_versions(versions: dict[str, str]) -> None:
         ):
             raise ValueError(f"Unexpected runtime: {path} {version}")
         seen.add(name)
+    openmp = [
+        path.lower() for path in versions if Path(path).name.lower() == "vcomp140.dll"
+    ]
+    if (
+        openmp != ["_internal/sklearn/.libs/vcomp140.dll"]
+        or versions.get("_internal/sklearn/.libs/vcomp140.dll") != "14.52.37029.0"
+    ):
+        raise ValueError("Unexpected OpenMP runtime")
     if seen != expected.keys():
         raise ValueError(f"Missing runtime: {expected.keys() - seen}")
+
+
+def trim_openmp(bundle: Path) -> None:
+    """Drop the unreferenced Shiboken wheel copy from the staging tree only."""
+    import hashlib
+
+    import pefile
+
+    root = bundle / "_internal"
+    copy = root / "shiboken6" / "VCOMP140.DLL"
+    expected = "1850bab0c2da534b75109f30e5ea7715e62ec60ac0eb14fe5f49a4af46553204"
+    if copy.is_symlink() or hashlib.sha256(copy.read_bytes()).hexdigest() != expected:
+        raise ValueError("Review changed Shiboken runtime")
+    for module in root.rglob("*"):
+        if module == copy or module.suffix.lower() not in {".pyd", ".dll", ".exe"}:
+            continue
+        with pefile.PE(str(module), fast_load=True) as pe:
+            pe.parse_data_directories(directories=[1, 13])
+            for table in ("DIRECTORY_ENTRY_IMPORT", "DIRECTORY_ENTRY_DELAY_IMPORT"):
+                for lib in getattr(pe, table, []):
+                    if lib.dll.lower() != b"vcomp140.dll":
+                        continue
+                    if module.relative_to(root).parts[0] != "sklearn":
+                        raise ValueError(f"Review OpenMP import from {module}")
+    copy.unlink()
 
 
 def cleanup(bundle: Path, previous: dict[str, str]) -> str:

@@ -1,4 +1,4 @@
-# Building and reviewing the 1.0.0b2 beta
+# Building and reviewing the 1.0.0b3 beta
 
 Keep all artifacts private until rights, third-party notices, security
 findings and platform tests are resolved. All builds here are unsigned.
@@ -77,18 +77,25 @@ No Docker daemon is needed. Container distribution is outside this beta.
 
 ## Windows x64
 
-Build on Windows with Python 3.12 and Inno Setup 6 installed. From
-PowerShell in the checkout use a fresh environment.
+Use the [verification workflow](../.github/workflows/verify.yml) on the
+review branch. Windows packaging requires x64 CPython 3.14.11, MSVC with
+the Windows SDK and Inno Setup 6. Keep the original Python installation
+unchanged. A plain Python installation includes a different SQLite build.
 
-```powershell
-$env:PYTHONUTF8 = '1'
-py -3.12 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt -c packaging\constraints-py312.txt
-.\.venv\Scripts\python.exe -m pytest tests
-.\.venv\Scripts\python.exe packaging\freeze.py
-& "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" packaging\windows.iss
-Get-FileHash dist\CyberSentinel-Setup.exe -Algorithm SHA256
-```
+1. Run the sqlite job on Ubuntu. Check the source archive digest before
+   unpacking. Generate sqlite3.c and retain the header and resource script.
+2. On Windows, install the constrained requirements into a disposable
+   interpreter. Check all three generated inputs against the workflow
+   digests in sqlite-src. From the repository root run
+   `packaging\build-sqlite.cmd` and copy sqlite-src/sqlite3.dll into the
+   private interpreter's DLLs directory. Confirm Python reports SQLite
+   3.55.0 and OpenSSL 3.5.10. Run the full suite with this interpreter.
+3. Follow the workflow's PATH restriction during `python packaging/freeze.py`.
+   It generates build/retire.iss from the preserved Beta 2 manifest.
+   Verify the bundle with PowerShell 7 and packaging/verify-runtime.ps1
+   before compiling packaging/windows.iss with ISCC. Check installed
+   hashes again after upgrading. Unknown extra binaries fail review.
+   Only obsolete files matching their original Beta 2 hash are retired.
 
 Stop on any failure. The standalone directory must remain intact.
 Review the installer in an isolated standard-user VM before distributing.
@@ -99,7 +106,8 @@ upgrade for stale libraries. Remove via Windows Installed apps.
 
 The Windows CI job installs the pinned Beta 1 baseline and launches it in a
 Unicode path with spaces. It creates a synthetic investigation with the prior
-source, installs Beta 2 over Beta 1, checks the executable version and opens
+source, installs Beta 2 over Beta 1 and then Beta 3 over Beta 2. It checks
+the executable versions and opens
 a copy of the investigation at two scales with a restricted PATH. It removes
 the app and compares the original database digest. Separately
 test the installer interactively on a clean offline Windows host without
@@ -109,6 +117,11 @@ report, restart and verify persistence. Exercise an upgrade from a previous
 version when available. Verify shortcuts, no elevation requirement and
 uninstall without deleting evidence. An installer build or a reinstall
 of one version cannot establish those results.
+
+The upgrade job requires the pinned Beta 2 installer artifact. If it
+expires, restore the same verified bytes through an authorized review
+channel and check both pinned hashes before use. Never silently skip
+an unavailable baseline or use an unverified replacement.
 
 ## Review and publication
 
@@ -162,7 +175,7 @@ of one version cannot establish those results.
 ## Reviewing beta artifacts
 
 Pushing a desktop-beta-* branch also runs the platform checks and produces
-seven-day review artifacts on successful Python 3.12 jobs. In the Actions run,
+seven-day review artifacts on Linux 3.12 and Windows 3.14.11 jobs. In the Actions run,
 check the commit, download the ZIP for your operating system and verify the
 archive digest against GitHub's artifact metadata. Extract it in a new directory.
 Verify the installer or tarball against SHA256SUMS inside that ZIP. Do not

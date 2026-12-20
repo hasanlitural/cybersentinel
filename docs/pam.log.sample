@@ -1,0 +1,2 @@
+Jan  1 00:00:00 host sshd[5]: pam_unix(sshd:auth): authentication failure; ruser=training rhost=192.0.2.2 user=alice rhost=198.51.100.5
+Jan  1 00:00:02 host sshd[7]: pam_unix(sshd:auth): authentication failure; ruser= rhost=client.example user=training

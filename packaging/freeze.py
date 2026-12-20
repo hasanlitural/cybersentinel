@@ -166,10 +166,12 @@ if __name__ == "__main__":
         )
     run([*options, "packaging/launcher.py"])
     bundle = Path("dist/CyberSentinel")
+    if sys.platform == "win32":
+        from runtime import cleanup, trim_openmp
+
+        trim_openmp(bundle)
     collect_notices(bundle / "notices", bundle)
     if sys.platform == "win32":
-        from runtime import cleanup
-
         previous = json.loads(
             Path("packaging/beta2-native.json").read_text(encoding="utf-8")
         )

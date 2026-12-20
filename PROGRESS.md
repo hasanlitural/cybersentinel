@@ -322,3 +322,26 @@ installer on the actual release revision before distribution.
   generation locally and 17 focused tests including runtime rejection,
   version consistency and accessible About text on Qt 6.12.1. Windows
   compilation and final bundle checks require a fresh Actions run.
+
+## Beta 3 runtime checkpoint · 6855743
+
+[Run 50627470459](https://github.com/hasanlitural/cybersentinel/actions/runs/50627470459)
+and [headless verification](https://github.com/hasanlitural/cybersentinel/actions/runs/50627470494)
+passed. Ubuntu 3.11 and 3.12 each passed 248. Windows 3.12 and 3.14.11
+each passed 245 with four symlink or FIFO skips. Local Qt 6.12.1 passed
+248 with 90% coverage and a deprecated Qt drag-event test constructor.
+All three original scripts passed. Windows also warned about legacy yearless
+date parsing on Python 3.14. Verified both ZIPs and payloads against the
+GitHub digests and manifests. The pinned Beta 1 and 2 installers passed
+the upgrade chain. The Linux bundle passed a separate Debian smoke test.
+
+- Intermediate Windows SHA-256 0cbf68df414c503bf920bc4c8147f51bfab9bfd5c223b828b157111e3dec824b
+- Intermediate Linux SHA-256 33a3db87294decbc32fd68245e6fc09a99a3bb47a3b98ec72fda32eca70b3b95
+
+The Windows SBOM had 312 files, including Shiboken's VCOMP140 version
+14.24.28127.4. No direct or delayed import of that DLL appeared among
+49 matching PySide and Shiboken wheel binaries. Staging removal verified
+on these files. The next build checks the other modules too and preserves
+the newer scikit-learn runtime. It adds an independent fresh install on
+the same runner before upgrade and captures Linux package versions.
+Do not distribute either intermediate artifact.
