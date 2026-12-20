@@ -10,7 +10,7 @@ CyberSentinel is an offline desktop application for investigating security logs.
 
 Use an unsigned review build only after confirming its provenance and SHA-256 digest. The [build guide](docs/release.md) describes platform requirements, artifact checks and removal.
 
-- **Windows x64** — In the Windows review artifact, verify the installer with `Get-FileHash .\CyberSentinel-Setup.exe -Algorithm SHA256`. Run it as your normal user. Launch CyberSentinel from Start. To uninstall, use Installed apps. Manage evidence separately under Workspaces.
+- **Windows x64** — In the Windows review artifact, verify the installer with `Get-FileHash .\CyberSentinel-Setup.exe -Algorithm SHA256`. Follow the [Windows test guide](docs/windows-test.md) as a normal user. Launch CyberSentinel from Start. To uninstall, use Installed apps. Manage evidence separately under Workspaces.
 - **Linux x86-64** — Extract the Linux tarball into a private folder and run `./CyberSentinel/CyberSentinel`. Keep the adjacent libraries and notices. A graphical desktop with Qt platform dependencies is required. Remove the extracted directory to uninstall.
 - **From this checkout** — Use Python 3.11 or 3.12 with a dedicated virtual environment. The existing PyPI project named `cybersentinel` is unrelated. This distribution uses `cybersentinel-desktop`.
 

@@ -51,3 +51,10 @@ files and display the overview, and 3.2 ms to close. During that import
 a 20 ms Qt timer observed median and maximum gaps of 19.9 and 68.8 ms.
 These values include worker scheduling and UI painting. They do not include
 a user's file selection or characterize physical display latency.
+
+At c1623fe the same offscreen exercise on the refreshed Debian 13 environment
+recorded 216 ms after imports, 2.633 s to the overview, 20.1 ms median and
+70.3 ms maximum timer gaps and 6.3 ms to close. A concurrent monitoring
+exercise was active. The [captured overview](screens/overview.png) shows
+555 events across four files with zero record errors. Separate hosts and
+single observations preclude attributing the timing difference to code changes.

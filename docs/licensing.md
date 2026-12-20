@@ -44,3 +44,16 @@ top-level bundled shared library, its installed multiarch equivalent,
 matching file bytes, a package ownership record and a copyright file.
 Unmatched libraries stay visible. The inventory neither identifies
 statically linked components nor replaces a redistribution review.
+
+## Ubuntu Beta 2 bundle
+
+The [CI bundle](https://github.com/hasanlitural/cybersentinel/actions/runs/50597175085/job/156123731817)
+at 184a670 contains 479 inventoried native files. On December 20, 2026
+all 479 SHA-256 values matched after extraction on Debian 13. Wheel records
+matched 332 and Debian notices covered 90. The 57 remaining paths comprise
+the launcher, libpython3.12.so.1.0 and 55 files in python3.12/lib-dynload.
+The notices directory contains Python-LICENSE.txt, GPL-3 and LGPL-3.
+Directory names alone cannot establish which third-party code a module
+includes. Review those 57 files against the runner's Python distribution
+and bundler, plus source availability and library replacement, before
+redistribution. This count does not apply to the Windows installer.

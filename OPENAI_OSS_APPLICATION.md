@@ -1,90 +1,78 @@
-# Codex for Open Source application evidence
+# CyberSentinel · Codex for Open Source
 
-**Draft, unsubmitted. Eligibility remains unverified.** On 2026-12-13 and on revisiting the application form on 2026-12-18, the
-network proxy denied access to the [OpenAI application page](https://openai.com/form/codex-for-oss/)
-and developer community pages with HTTP 403. The [official Codex repository](https://github.com/openai/codex)
-did not establish the current program requirements. Before applying, check the
-current official form, record its date, terms and eligibility criteria, and
-compare each requirement against public evidence. No approval, affiliation,
-benefits or award is implied.
+Prepared December 20, 2026 for Tural Hasanli. **Unsubmitted.** These answers
+follow the maintainer’s December 19 criteria summary. Form fields and account
+eligibility need a final check by the applicant.
 
-## Project and public record
+## Suggested answers
 
-[CyberSentinel](https://github.com/hasanlitural/cybersentinel) helps analysts
-and students follow defensive indicators back to local log evidence. The
-desktop beta aims to support investigations on machines where sensitive
-records must stay offline.
+**Who maintains this project?**
 
-On 2026-12-13 and on revisiting the application form on 2026-12-18, the [GitHub repository API](https://api.github.com/repos/hasanlitural/cybersentinel)
-reported a public repository owned by `hasanlitural`, zero stars, zero forks,
-zero open issues and no detected project license. The
-[contributor endpoint](https://api.github.com/repos/hasanlitural/cybersentinel/contributors)
-listed one account, `hasanlitural`, with one commit. The observed public
-`main` revision was [8f8cc88](https://github.com/hasanlitural/cybersentinel/commit/8f8cc889065f4f5ae9a88b7fa7d0dc8e010e07e2),
-the initial CLI commit dated 2026-11-07. Refresh these figures before
-submitting. There is no verified downstream adoption or community impact
-to report.
+I am Tural Hasanli, the original creator, owner and primary maintainer of
+[CyberSentinel](https://github.com/hasanlitural/cybersentinel). I set project
+direction, oversee development, make architecture decisions and handle
+security reviews, testing, documentation, releases and repository administration.
 
-The applicant's identity, current maintainer responsibilities and authority
-to speak for the project require confirmation. The owner account and original
-commit establish authorship evidence only. Local development commits do
-not establish additional public contributors.
+**What does the project do?**
 
-## Development evidence for review
+CyberSentinel is an offline desktop and command-line tool for defensive log
+analysis. An analyst can import authorized records, inspect the events behind
+a finding, record an incident decision and export a report. The desktop
+application stores cases in local SQLite files. That keeps the analysis
+workflow usable without a hosted service. The files are unencrypted, so
+workstation access controls and retention policies matter.
 
-The public [desktop-beta-1 branch](https://github.com/hasanlitural/cybersentinel/tree/desktop-beta-1) added model scoring in `768cf23`, session storage in
-`d65009a`, detection and correlation in `a9bbd16`, safe report handling in
-`45efe6d` and bounded ingestion in `79b4202`. The PySide6 desktop uses
-Python services independent of Qt and a local SQLite workspace. Input bounds,
-parameterized storage, constrained rules and escaped exports address risks
-from untrusted records. Review the [test and release checkpoint](PROGRESS.md)
-before quoting a final test count, platform or package result.
+**Why should this early project be considered?**
 
-The [CLI baseline](docs/baseline.md) recorded 201 authentication events in
-1.730 seconds for a single CLI analysis on Debian 13 with Python 3.12.14.
-In a separate local service check, the [synthetic exercise](docs/community.md)
-produced 40 events, two rule matches, three statistical outliers and no parse
-errors. Its built-in rules cited records 33–37 and 35–38 respectively.
-The [model evaluation](docs/models.md) uses a deliberately planted outlier.
-These small fixtures cannot establish production accuracy or user impact.
+I want students and small security teams to be able to reproduce an investigation
+without sharing private logs. The [training exercise](https://github.com/hasanlitural/cybersentinel/blob/main/docs/exercises.md)
+shows how two records with different calendar dates describe the same second.
+Another exercise asks what evidence would justify closing a suspicious login.
+The [rule evaluation](https://github.com/hasanlitural/cybersentinel/blob/main/docs/scenarios.md)
+publishes both false alarms and missed cases. Anyone can run it against a
+proposed change and inspect the disagreements. These resources are available
+for reuse today. I have no verified downstream deployments, adoption figures
+or independent community contributions to report.
 
-## Beta evidence as of 2026-12-18
+**What maintenance work is underway?**
 
-The owner authorized the MIT license for the original project, copyright
-Tural Hasanli. The public default branch still represents the CLI baseline.
-The repository API reported zero stars, forks and open issues on recheck.
-Automated commits and build downloads provide no evidence of adoption.
+I maintain the [MIT-licensed source](https://github.com/hasanlitural/cybersentinel/blob/main/LICENSE),
+including the CLI and desktop application. Recent work covers
+[log rotation and storage failures](https://github.com/hasanlitural/cybersentinel/commit/8a11f7c),
+[keyboard access and upgrade testing](https://github.com/hasanlitural/cybersentinel/commit/2a77d5d)
+and a [Windows runner fix](https://github.com/hasanlitural/cybersentinel/commit/184a670).
+On the [main CI run](https://github.com/hasanlitural/cybersentinel/actions/runs/50597352083),
+181 tests passed on Ubuntu with Python 3.12. Windows passed 177 with four
+platform-specific skips involving symlinks and POSIX file handling.
+The [roadmap](https://github.com/hasanlitural/cybersentinel/blob/main/ROADMAP.md)
+tracks the remaining work before stable distribution.
 
-[Build 784d77f](https://github.com/hasanlitural/cybersentinel/actions/runs/50390287681)
-passed 171 tests on each of Ubuntu Python 3.11 and 3.12. The local development
-run measured 90% statement coverage of the sentinel package. A prior
-[50,000-row synthetic run](docs/performance.md) took 5.133 seconds and peaked
-at 125.6 MiB. The [three-rule exercise](docs/detection.md) produced one
-false positive and two misses. Improving sequence detection with broader
-labeled telemetry is a concrete maintenance need.
+**How would you use Codex?**
 
-## Proposed maintenance work
+I would use Codex to turn sanitized bug reports into reproducible tests,
+review parser and storage changes, compare evaluation results and check
+installation instructions against CI. I would start by expanding labeled
+negative examples and testing recovery after interrupted imports. I would
+review each diff and run the relevant tests before merging. I would keep real
+logs, credentials and case databases out of prompts and use synthetic inputs.
 
-A maintainer would review rule evidence and false positives, triage reports,
-maintain compatibility across platforms, track dependency advisories and
-verify release artifacts. The [roadmap](ROADMAP.md) prioritizes licensing,
-Windows installation, failure recovery and reproducible evaluation.
+## Readiness assessment for the maintainer
 
-- Codex could help turn sanitized bug reports into regression fixtures and
-  compare parser changes across supported platforms.
-- Codex Security could support review of input handling, workspace imports,
-  report boundaries and CI permissions, with findings verified by maintainers.
-- If offered, API credits could support a separate, opt-in development study
-  comparing generated explanations with analyst-reviewed synthetic cases.
-  Measure unsupported claims and missed evidence before any product proposal.
-  Keep the desktop independent of cloud services. Never send private case data.
+| Selection consideration | Verified evidence and remaining gaps |
+|---|---|
+| Active public open source | GitHub reported a public repository and MIT on main at [27b9cfe](https://github.com/hasanlitural/cybersentinel/commit/27b9cfe). Third-party licenses remain separate. |
+| Active maintenance | [Beta 1 verification](https://github.com/hasanlitural/cybersentinel/actions/runs/50390287681), [Beta 2 workflow](https://github.com/hasanlitural/cybersentinel/actions/runs/50597750806) and [main checks](https://github.com/hasanlitural/cybersentinel/actions/runs/50597352083) provide a public history. Responsibilities are self-attested. |
+| Meaningful usage and ecosystem importance | The [repository API](https://api.github.com/repos/hasanlitural/cybersentinel) returned zero stars and zero forks on December 20. No independent usage or ecosystem impact has been established. Make the case for potential educational value. CI artifacts and synthetic results do not count as users. |
+| Account and accuracy | Confirm a valid ChatGPT account and the current terms directly before applying. Refresh public counts and disclose only independently supportable adoption evidence. |
 
-## Gaps before submission
+The maintainer’s criteria specify rolling review, no numerical minimum for
+stars, forks, downloads or contributors, and an opportunity to explain ecosystem
+value outside the usual criteria. Acceptance is discretionary. The present
+case rests on maintenance and reproducible educational material. There is no
+basis for claiming broad adoption.
 
-1. Verify current official requirements and confirm the actual applicant's role.
-2. The owner authorized MIT licensing for the original code. Verify third-party redistribution terms and the public license file.
-   A public repository alone does not establish open-source status.
-3. Link the reviewed release if one is published. Keep beta CI evidence separate from adoption metrics.
-4. Recheck public activity and document genuine adoption if it exists.
-   Assess the available evidence against the current selection criteria.
-5. Require explicit authorization before submitting any application.
+The environment returned HTTP 403 during the earlier independent check.
+Consult the [application](https://openai.com/form/codex-for-oss/),
+[program page](https://developers.openai.com/community/codex-for-oss)
+and [terms](https://developers.openai.com/codex/codex-for-oss-terms)
+before sending any information. No terms were accepted or application filed.

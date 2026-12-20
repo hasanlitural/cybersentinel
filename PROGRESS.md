@@ -114,3 +114,31 @@ SQLite FULL, interrupted monitoring and bounded recovery after rotation.
 interval control passed a direct key-event test. All ten integrated desktop tests
 passed locally. A disposable case created by the Beta 1 source was verified with
 the new smoke path. Next check CI on Windows for cross-version installation.
+
+## Main and application review · December 20, 2026
+
+Recovered desktop-beta-2 at 2a77d5d from GitHub after a cloud refresh.
+The previous machine's private files and delivery folder were unavailable.
+Beta 1 remains at 4631d20. The original Beta 1 installer matched its pinned hash.
+The old runner failed because Git Bash lacked unzip. 184a670 uses Python
+to extract only the verified installer. Both digest checks are unchanged.
+
+Main advanced from 8f8cc88 to 27b9cfe by fast-forward. GitHub detected MIT
+and reported public visibility. The new offset exercise, test and source
+manifest change leave application code identical to 184a670.
+[Main CI](https://github.com/hasanlitural/cybersentinel/actions/runs/50597352083)
+passed including legacy scripts and security checks. Ubuntu 3.12 passed 181,
+Windows 3.12 passed 177 with four symlink and FIFO skips. Local Debian
+passed 181 with 90% statement coverage of sentinel. All ten desktop tests
+passed with QT_SCALE_FACTOR=1.5 offscreen. The CLI sample returned 201 events.
+The [headless check](https://github.com/hasanlitural/cybersentinel/actions/runs/50597352097) passed.
+
+The application uses the owner's role and December 19 program summary.
+Account status and external adoption remain unverified. No submission.
+
+The first successful extraction at 184a670 exposed an installer metadata
+mismatch. Windows FileVersion returned the beta product label. c1623fe sets
+the file version to 1.0.0.2, keeps ProductVersion at 1.0.0b2 and adds a
+cross-platform resource consistency test. The Windows upgrade assertion
+remains unchanged. The [updated overview](docs/screens/overview.png)
+came from that checkout with the bundled synthetic logs.

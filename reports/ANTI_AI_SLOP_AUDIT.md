@@ -48,3 +48,13 @@ confirmed the three previously failing Windows layout cases. All build jobs pass
 including Windows installation, two application launches and uninstallation.
 See [the checkpoint](../PROGRESS.md) for the exact SHA, skipped cases and remaining
 interactive checks. The beta designation still applies.
+
+## Beta 2 review · December 20, 2026
+
+The interval control has a keyboard regression test. Ten desktop tests
+passed offscreen at scale 1.5. This does not assess a screen reader or
+movement between physical displays. The two-record UTC exercise preserves
+both source lines in a reader test. The false-positive exercise labels its
+assumed authorization separately from the log. The [56-case evaluation](../docs/scenarios.md)
+includes all 22 rules and reports six misses and six false positives.
+The [bundle review](../docs/licensing.md) lists attribution gaps.

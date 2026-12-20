@@ -95,3 +95,21 @@ on each release artifact. The POSIX symlink and FIFO tests require separate
 Windows checks. Repeat dependency and secret scans on the release revision,
 including native libraries in frozen bundles. See the [release checklist](release.md)
 and [private reporting process](../SECURITY.md).
+
+## Beta 2 changes reviewed on December 20, 2026
+
+The live reader in [service.py](../sentinel/service.py) checks the source
+with lstat, opens with no-follow and nonblocking flags where available and
+compares file identity after opening. It rejects non-regular inputs. The
+flags are platform dependent. Keep the source directory under trusted
+control. A rotating writer can still discard data between polls.
+[Recovery tests](reliability.md) cover interrupted monitoring and a full
+SQLite database. Keep the original logs independently.
+
+The Windows [workflow](../.github/workflows/verify.yml) verifies the prior
+archive and installer against pinned digests before running the installer.
+If the artifact cannot be retrieved it builds from pinned source instead.
+That fallback exercises compatibility with a rebuild and cannot establish
+identity with the original download. The workflow uses a synthetic prior
+case and checks the original database digest after removal. No production
+evidence is needed.
