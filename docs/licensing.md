@@ -205,3 +205,23 @@ cover the 16 packages behind in fd126df. Recheck the full inventory and
 refresh these minimums as new advisories appear. Use
 `bash packaging/check-noble.sh /path/to/notices/debian-versions.tsv`
 to verify those floors locally.
+
+### Results for the refreshed Ubuntu bundle
+
+At 5d8b970 the same signed security index covered 38 of 84 captured
+packages. All 38 met or exceeded its revisions, including libssl3t64
+3.0.13-0ubuntu3.18 and libsqlite3-0 3.45.1-1ubuntu2.12. The other 46
+require separate advisory review. The Linux SBOM records 482 native files.
+425 had wheel or package notice matches and 56 matched the referenced
+CPython archive. The remaining executable is the generated launcher.
+The bundle passed Linux smoke checks. These results cannot establish
+absence of security issues in linked code or redistribution clearance.
+
+The [Windows wheel option](windows-wheel.md) excludes all native files
+from the project wheel. Users obtain dependencies directly. The upstream
+Windows Python installer includes libffi terms and Apache 2.0 in LICENSE.txt.
+The private review materials include the
+[Inno Setup 6.7.1 license](https://github.com/jrsoftware/issrc/blob/is-6_7_1/license.txt)
+and [OpenSSL 3.5.10 license](https://github.com/openssl/openssl/blob/openssl-3.5.10/LICENSE.txt).
+Retain Inno's original copyright and web addresses. Verify all applicable
+notices on the actual distribution before authorizing it.

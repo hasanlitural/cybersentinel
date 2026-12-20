@@ -375,3 +375,12 @@ against non-yanked PyPI metadata and resolved the wheel set offline with
 pip's Windows target. The separate CI workflow checks the project wheel
 for native payloads and exercises a clean, index-free installation.
 No vendor wheels are uploaded by this job. See docs/windows-wheel.md.
+
+- The first Windows wheel workflow at 17e2479 had an invalid YAML scalar.
+  91b564a fixed it. [Run 50629285835](https://github.com/hasanlitural/cybersentinel/actions/runs/50629285835)
+  passed on Windows x64, including dependency hashes, a clean virtual
+  environment, pip check and installed GUI smoke. Project wheel contents
+  were separately compared with the checkout. No vendor DLLs are included.
+- [Main at 9fd3e0f](https://github.com/hasanlitural/cybersentinel/actions/runs/50628753029)
+  passed. The 5d8b970 Debian rotation run retained 93,600 ordered records
+  across 12 drained rotations. See docs/reliability.md.

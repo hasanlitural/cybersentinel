@@ -15,12 +15,12 @@ self-attested role of **Primary maintainer**.
 | Public open source | GitHub reports public visibility and MIT on main. The [license](LICENSE) names Tural Hasanli. Third-party terms remain separate. |
 | Active maintenance | [Beta 2 checks](https://github.com/hasanlitural/cybersentinel/actions/runs/50597750806) passed at c1623fe. Ubuntu passed 182 tests per Python version. Windows passed 178 with four filesystem skips. [Upgrade regression](https://github.com/hasanlitural/cybersentinel/commit/c1623fe) and [concurrent monitoring](https://github.com/hasanlitural/cybersentinel/commit/36e0011) document recent work. |
 | Responsibilities | The original creator and owner reports responsibility for direction, development oversight, architecture, security review, testing, documentation, releases and repository administration. GitHub confirms the public profile and repository owner. |
-| Educational value | [Five exercises](docs/exercises.md) cover time normalization, corroboration, journal provenance offline address lists and PAM attribution. The [56-case benchmark](docs/scenarios.md) exposes six false alarms and six misses. It measures synthetic cases only. |
+| Educational value | [Five exercises](docs/exercises.md) cover time normalization, corroboration, journal provenance, offline address lists and PAM attribution. The [56-case benchmark](docs/scenarios.md) exposes six false alarms and six misses. It measures synthetic cases only. |
 | Usage and impact | The [repository API](https://api.github.com/repos/hasanlitural/cybersentinel) showed zero stars and zero forks on December 20. The [contributors endpoint](https://api.github.com/repos/hasanlitural/cybersentinel/contributors) returned only the owner. Traffic data was unavailable. No verified downloads, deployments or downstream adoption are claimed. |
 
-## Evidence since the installer build
+## Source milestones after Beta 2
 
-[Current source checks](https://github.com/hasanlitural/cybersentinel/actions/runs/50600989025) passed at c9a1b02. Ubuntu passed 242 tests on both Python versions. Windows passed 239 including the extra EVTX check, with four platform skips.
+[Earlier source checks](https://github.com/hasanlitural/cybersentinel/actions/runs/50600989025) passed at c9a1b02. Ubuntu passed 242 tests on both Python versions. Windows passed 239 including the extra EVTX check, with four platform skips.
 
 - [Windows archive import](https://github.com/hasanlitural/cybersentinel/actions/runs/50600400899)
   uses an event generated and exported on a disposable CI runner. The
@@ -36,7 +36,16 @@ self-attested role of **Primary maintainer**.
   records native runtime concerns. The installer remains unsigned and the
   prerelease remains a draft. These newer source features are absent from it.
 
-## Additional maintenance evidence
+## Beta 3 maintenance evidence
+
+[Windows wheel verification](https://github.com/hasanlitural/cybersentinel/actions/runs/50629285835)
+tests an alternative to bundling third-party DLLs. Users can obtain
+[locked dependencies separately](docs/windows-wheel.md). A
+[2,000-record research comparison](docs/scenarios.md#independent-openssh-record-comparison)
+using Loghub templates exposed overcounting of summary messages.
+[Regression tests](https://github.com/hasanlitural/cybersentinel/commit/9fd3e0f)
+distinguish individual attempts from summaries. The corrected parser
+was evaluated on the same records. Independent incident validation is open.
 
 The [PAM correction](https://github.com/hasanlitural/cybersentinel/commit/d8a45aa)
 improved exact numeric source attribution from three to four of four

@@ -41,9 +41,9 @@ B = Externally blocked. Evidence for the release baseline is in
 |31|Automated Testing|V|Extended Python CI matrix, legacy scripts and security scans|
 |32|Real Application GUI Testing|P|Qt event loop and three themes. Interactive clean OS checks pending|
 |33|Realistic Security Benchmarks|P|Synthetic controls and independent template labels. Real incident labels absent|
-|34|Windows Standalone Application|P|Unsigned installer and upgrade passed. Clean offline profile pending|
-|35|Linux Desktop Distribution|P|x86-64 tarball verified. Native licensing and portability remain|
-|36|PyPI Packaging|P|Wheel and sdist installed in CI. Registry rights and publication pending|
+|34|Windows Standalone Application|P|Separate Windows wheel install passed. Unsigned installer needs clean offline testing|
+|35|Linux Desktop Distribution|P|16 Ubuntu package revisions upgraded. Native licensing and portability remain|
+|36|PyPI Packaging|P|Wheel and sdist checked. Windows lock verified. Registry rights pending|
 |37|Optional Docker Support|V|Non-root offline CLI workflow passed|
 |38|GitHub Actions and CI/CD|V|Pinned workflow builds, hashes and checks artifacts|
 |39|Open-Source Repository Standards|P|MIT and contribution templates. Private reporting disabled|

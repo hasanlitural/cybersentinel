@@ -2,7 +2,7 @@
 
 CyberSentinel is an offline desktop application for investigating security logs. Import authorized records, follow a detection to its supporting events and keep an investigation timeline in a local SQLite workspace. The optional batch CLI remains available.
 
-**Beta 3 is an unsigned review candidate.** Public binary distribution is on hold pending [native security and license checks](docs/licensing.md#beta-3-review-boundaries--december-20-2026). For evaluation, use the source instructions below and synthetic data. No account, server or API key is required.
+**Beta 3 is an unsigned review candidate.** Public standalone binary distribution is on hold pending [native security and license checks](docs/licensing.md#beta-3-review-boundaries--december-20-2026). For evaluation, use the source instructions below and synthetic data. No account, server or API key is required.
 
 [Five investigation exercises](docs/exercises.md) · [Candidate changes](CHANGELOG.md) · [Verification record](PROGRESS.md) · [Remaining gates](REQUIREMENTS.md)
 
@@ -16,7 +16,8 @@ For a first investigation, [download the synthetic log](https://raw.githubuserco
 
 Use an unsigned review build only after confirming its provenance and SHA-256 digest. The [build guide](docs/release.md) describes platform requirements, artifact checks and removal.
 
-- **Windows x64** — In the Windows review artifact, verify the installer with `Get-FileHash .\CyberSentinel-Setup.exe -Algorithm SHA256`. Follow the [Windows test guide](docs/windows-test.md) as a normal user. Launch CyberSentinel from Start. To uninstall, use Installed apps. Manage evidence separately under Workspaces.
+- **Windows with Python** — [Install the project wheel](docs/windows-wheel.md) using 23 hash-locked dependencies obtained separately. The project wheel contains no native libraries.
+- **Standalone Windows x64** — In the Windows review artifact, verify the installer with `Get-FileHash .\CyberSentinel-Setup.exe -Algorithm SHA256`. Follow the [Windows test guide](docs/windows-test.md) as a normal user. Launch CyberSentinel from Start. To uninstall, use Installed apps. Manage evidence separately under Workspaces.
 - **Linux x86-64** — Extract the Linux tarball into a private folder and run `./CyberSentinel/CyberSentinel`. Keep the adjacent libraries and notices. A graphical desktop with Qt platform dependencies is required. Remove the extracted directory to uninstall.
 - **From this checkout** — Use Python 3.11 or 3.12 with a dedicated virtual environment. The existing PyPI project named `cybersentinel` is unrelated. This distribution uses `cybersentinel-desktop`.
 
@@ -80,7 +81,7 @@ Original CyberSentinel code is [MIT licensed](LICENSE), copyright 2026 Tural Has
 
 ## Beta 3 verification
 
-[Candidate 6855743](https://github.com/hasanlitural/cybersentinel/actions/runs/50627470459)
+[Candidate 5d8b970](https://github.com/hasanlitural/cybersentinel/actions/runs/50628889379)
 uses a Windows build with CPython 3.14.11, Qt 6.12.1, SQLite 3.55.0
 and OpenSSL 3.5.10. Settings shows the versions loaded by your installation.
 For an authorized review copy, follow the [private test procedure](docs/windows-test.md)

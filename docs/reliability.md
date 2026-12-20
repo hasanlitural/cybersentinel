@@ -124,3 +124,10 @@ events were still pending after writing. Draining took 100.98 seconds
 60,000 exact records per file in order, a Stopped session and SQLite
 integrity. Keep inputs in place until counts catch up. Rotation or stopping
 while behind can lose unread records. This test leaves both files intact.
+
+A second concurrent run at 5d8b970 used
+`python -c "from benchmarks.monitor import monitor; monitor(rounds=13, batch=400)"`.
+The worker observed 93,600 records in exact order through 12 rotations
+in 261.1 seconds. Each rotation followed a two-second drain period.
+This exercises heavier steady writes. It does not test a writer rotating
+away unread data.
