@@ -6,8 +6,16 @@ try {
     $principal = [Security.Principal.WindowsPrincipal]::new($identity)
     if ($principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { throw 'Elevated' }
     $name = 'Review' + [char]0x03A9
+    $step = 11
+    $profileRoot = (Get-ItemProperty "HKLM:\Software\Microsoft\Windows NT\CurrentVersion\ProfileList\$($identity.User.Value)").ProfileImagePath
+    if ($profileRoot -ne "C:\Users\$name") { throw 'Wrong SID profile' }
+    $env:USERPROFILE = $profileRoot
+    $env:LOCALAPPDATA = "$profileRoot\AppData\Local"
+    $env:APPDATA = "$profileRoot\AppData\Roaming"
+    $step = 12
     $local = [Environment]::GetFolderPath('LocalApplicationData')
     if ($local -ne "C:\Users\$name\AppData\Local") { throw 'Unexpected profile' }
+    $step = 13
     $root = Join-Path $local 'Programs\CyberSentinel'
     if (Test-Path -LiteralPath $root) { throw 'Not fresh' }
     $step = 20
