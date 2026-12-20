@@ -113,3 +113,14 @@ sources have independent retry counters. A missing source beyond the retry
 limit stops the session. Previously committed batches stay Partial.
 A file may disappear between discovery and its first open. The user must
 trust the directory and parent path throughout the session.
+
+## Sustained backlog
+
+Run `python -m benchmarks.backlog` in an isolated checkout with room for
+120,000 events. Two files each receive 400 lines per second for 150 ticks
+while a worker polls once per second. In a Debian Python 3.12 run, 48,000
+events were still pending after writing. Draining took 100.98 seconds
+(251.29 seconds total). After stopping and reopening, the check verified
+60,000 exact records per file in order, a Stopped session and SQLite
+integrity. Keep inputs in place until counts catch up. Rotation or stopping
+while behind can lose unread records. This test leaves both files intact.

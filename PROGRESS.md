@@ -311,3 +311,7 @@ deprecation warning. The subsequent PAM change passed 69 reader and
 scenario tests. [PAM fixture comparison](docs/scenarios.md) records an
 attribution fix with unchanged filter disagreement counts. Recheck the
 installer on the actual release revision before distribution.
+
+- Beta 3 monitoring checkpoint. Verified 120,000 ordered records across two
+  live files with a sustained backlog, drain and database reopen. See
+  docs/reliability.md. Does not establish lossless rotation.
