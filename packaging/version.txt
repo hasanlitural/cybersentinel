@@ -1,5 +1,5 @@
 VSVersionInfo(
-  ffi=FixedFileInfo(filevers=(1,0,0,2), prodvers=(1,0,0,2),
+  ffi=FixedFileInfo(filevers=(1,0,0,3), prodvers=(1,0,0,3),
                     mask=0x3f, flags=0x02, OS=0x40004, fileType=1,
                     subtype=0, date=(0,0)),
   kids=[
@@ -7,7 +7,7 @@ VSVersionInfo(
       StringStruct('ProductName', 'CyberSentinel'),
       StringStruct('FileDescription', 'CyberSentinel desktop log analysis'),
       StringStruct('OriginalFilename', 'CyberSentinel.exe'),
-      StringStruct('ProductVersion', '1.0.0b2'),
-      StringStruct('FileVersion', '1.0.0.2')])]),
+      StringStruct('ProductVersion', '1.0.0b3'),
+      StringStruct('FileVersion', '1.0.0.3')])]),
     VarFileInfo([VarStruct('Translation', [1033,1200])])
   ])

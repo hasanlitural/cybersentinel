@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cybersentinel-desktop"
-version = "1.0.0b2"
+version = "1.0.0b3"
 license = "MIT"
 license-files = ["LICENSE"]
 description = "Local desktop log analysis and incident investigation"

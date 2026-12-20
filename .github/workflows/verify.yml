@@ -61,6 +61,7 @@ jobs:
           - {os: ubuntu-24.04, python: '3.11'}
           - {os: ubuntu-24.04, python: '3.12'}
           - {os: windows-2025, python: '3.12'}
+          - {os: windows-2025, python: '3.14.11'}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -77,11 +78,17 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y libegl1 libgl1 libxcb-cursor0 libxcb-icccm4 libxcb-keysyms1 libxcb-xkb1 libxcb-image0 libxcb-render-util0 libxkbcommon-x11-0 libx11-xcb1 libxcb-shape0 libxcb-sync1 libxcb-randr0 libxcb-xfixes0 libxcb-util1 libxcb-shm0 libxcb-render0 xvfb xauth
-      - if: matrix.python == '3.12'
+      - if: matrix.python != '3.11'
         run: python -m pip install -r requirements-dev.txt -c packaging/constraints-py312.txt
       - if: matrix.python == '3.11'
         run: python -m pip install -r requirements-dev.txt
       - run: python -m pip check
+      - name: Check Windows packaging interpreter
+        if: matrix.python == '3.14.11'
+        run: |
+          python -c "import ssl,sys; print(sys.version, ssl.OPENSSL_VERSION); assert sys.version_info[:3] == (3,14,11) and ssl.OPENSSL_VERSION_INFO[:3] == (3,5,10)"
+          python -m pip freeze --all > runner-pins.txt
+          pip-audit --disable-pip --no-deps -r runner-pins.txt
       - name: Export a synthetic EVTX record on the disposable Windows runner
         if: runner.os == 'Windows'
         shell: pwsh
@@ -143,15 +150,22 @@ jobs:
             exit 1
           }
       - name: Freeze desktop application
-        if: matrix.python == '3.12' && (github.event_name == 'workflow_dispatch' || github.ref_type == 'tag' || startsWith(github.ref, 'refs/heads/desktop-beta-'))
-        run: python packaging/freeze.py
+        if: (matrix.python == '3.14.11' || (runner.os == 'Linux' && matrix.python == '3.12')) && (github.event_name == 'workflow_dispatch' || github.ref_type == 'tag' || startsWith(github.ref, 'refs/heads/desktop-beta-'))
+        shell: pwsh
+        run: |
+          if ($IsWindows) {
+            $env:PATH = "$env:pythonLocation;$env:pythonLocation\Scripts;$env:SystemRoot\System32;$env:SystemRoot"
+          }
+          python packaging/freeze.py
+          if ($LASTEXITCODE -ne 0) { throw 'Freeze failed' }
+          if ($IsWindows) { ./packaging/verify-runtime.ps1 dist/CyberSentinel }
       - name: Exercise standalone Linux bundle
         if: runner.os == 'Linux' && matrix.python == '3.12' && (github.event_name == 'workflow_dispatch' || github.ref_type == 'tag' || startsWith(github.ref, 'refs/heads/desktop-beta-'))
         run: |
           xvfb-run -a env QT_QPA_PLATFORM=xcb dist/CyberSentinel/CyberSentinel --smoke
           tar -czf dist/CyberSentinel-linux-x86_64.tar.gz -C dist CyberSentinel
       - name: Prepare pinned Beta 1 upgrade baseline
-        if: runner.os == 'Windows' && (github.event_name == 'workflow_dispatch' || github.ref_type == 'tag' || startsWith(github.ref, 'refs/heads/desktop-beta-'))
+        if: matrix.python == '3.14.11' && (github.event_name == 'workflow_dispatch' || github.ref_type == 'tag' || startsWith(github.ref, 'refs/heads/desktop-beta-'))
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -159,6 +173,14 @@ jobs:
           set -euo pipefail
           prior=4631d20e05705966a730f524d86b75b8c538377e
           git fetch --no-tags --depth=1 "https://github.com/$GITHUB_REPOSITORY.git" "$prior"
+          if gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17354672032/zip" > beta2.zip 2>beta2-error.txt; then
+            echo '5de7c6c7b0b1e10c2d2c7c1e84740a2790974f0e8dc2cb4cbb45e34ce2bbfca9  beta2.zip' | sha256sum -c -
+            python -c "import zipfile; zipfile.ZipFile('beta2.zip').extract('CyberSentinel-Setup.exe','beta2')"
+            echo 'fbdacda2ddd0312d189f64b580532291e4d7af8649e5b144f090a9d8b6389466  beta2/CyberSentinel-Setup.exe' | sha256sum -c -
+          else
+            echo "::error::Verified Beta 2 installer required for this upgrade gate"
+            exit 1
+          fi
           mkdir baseline
           git archive "$prior" | tar -xf - -C baseline
           if gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17269335091/zip" > prior.zip 2>download-error.txt; then
@@ -172,7 +194,7 @@ jobs:
             cp baseline/dist/CyberSentinel-Setup.exe previous.exe
           fi
       - name: Build, install, smoke, upgrade and remove per-user installer
-        if: runner.os == 'Windows' && (github.event_name == 'workflow_dispatch' || github.ref_type == 'tag' || startsWith(github.ref, 'refs/heads/desktop-beta-'))
+        if: matrix.python == '3.14.11' && (github.event_name == 'workflow_dispatch' || github.ref_type == 'tag' || startsWith(github.ref, 'refs/heads/desktop-beta-'))
         env:
           QT_QPA_PLATFORM: windows
         run: |
@@ -190,8 +212,12 @@ jobs:
           python packaging/upgrade_fixture.py "$fixture" baseline
           if ($LASTEXITCODE -ne 0) { throw 'Beta 1 fixture failed' }
           $before = (Get-FileHash "$fixture\case-Default.sqlite").Hash
+          Invoke-Checked 'beta2\CyberSentinel-Setup.exe' $install
+          if ((Get-Item "$target\CyberSentinel.exe").VersionInfo.FileVersion -ne '1.0.0.2') { throw 'Beta 2 version mismatch' }
+          Invoke-Checked "$target\CyberSentinel.exe" "--smoke --upgrade-check `"$fixture`""
           Invoke-Checked 'dist\CyberSentinel-Setup.exe' $install
-          if ((Get-Item "$target\CyberSentinel.exe").VersionInfo.FileVersion -ne '1.0.0.2') { throw 'Upgrade version mismatch' }
+          if ((Get-Item "$target\CyberSentinel.exe").VersionInfo.FileVersion -ne '1.0.0.3') { throw 'Upgrade version mismatch' }
+          ./packaging/verify-runtime.ps1 "$target"
           $env:PATH = "$env:SystemRoot\system32;$env:SystemRoot"
           $env:LANG = 'de_DE.UTF-8'
           foreach ($scale in '1', '1.5') {
@@ -203,8 +229,15 @@ jobs:
           if ((Get-FileHash "$fixture\case-Default.sqlite").Hash -ne $before) { throw "Evidence changed" }
           $digest = (Get-FileHash -Algorithm SHA256 dist\CyberSentinel-Setup.exe).Hash
           Write-Output "::notice::CyberSentinel-Setup.exe SHA256 $digest"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: matrix.python == '3.14.11' && (github.event_name == 'workflow_dispatch' || github.ref_type == 'tag' || startsWith(github.ref, 'refs/heads/desktop-beta-'))
+        with:
+          name: windows-runtime
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 7
       - name: Hash artifacts
-        if: matrix.python == '3.12' && (github.event_name == 'workflow_dispatch' || github.ref_type == 'tag' || startsWith(github.ref, 'refs/heads/desktop-beta-'))
+        if: (matrix.python == '3.14.11' || (runner.os == 'Linux' && matrix.python == '3.12')) && (github.event_name == 'workflow_dispatch' || github.ref_type == 'tag' || startsWith(github.ref, 'refs/heads/desktop-beta-'))
         shell: bash
         run: |
           cd dist
@@ -212,7 +245,7 @@ jobs:
           mv ../SHA256SUMS .
           sha256sum -c SHA256SUMS
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
-        if: matrix.python == '3.12' && (github.event_name == 'workflow_dispatch' || github.ref_type == 'tag' || startsWith(github.ref, 'refs/heads/desktop-beta-'))
+        if: (matrix.python == '3.14.11' || (runner.os == 'Linux' && matrix.python == '3.12')) && (github.event_name == 'workflow_dispatch' || github.ref_type == 'tag' || startsWith(github.ref, 'refs/heads/desktop-beta-'))
         with:
           name: beta-review-${{ runner.os }}
           if-no-files-found: error

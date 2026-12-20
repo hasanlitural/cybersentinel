@@ -2,7 +2,7 @@ include app.py test_*.py requirements*.txt
 include data/sample_logs/*.sample data/rules/detection_rules.json
 include sentinel/icon.png sentinel/icon.ico
 recursive-include tests *.py
-recursive-include packaging *.txt *.py *.desktop *.iss *.md GPL-3 LGPL-3
+recursive-include packaging *.ps1 *.json *.txt *.py *.desktop *.iss *.md GPL-3 LGPL-3
 include docs/*.md
 exclude .env
 include docs/demo.log.sample docs/example.html docs/offsets.jsonl docs/journal.jsonl docs/sigma-keyword.json

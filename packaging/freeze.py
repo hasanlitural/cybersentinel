@@ -167,3 +167,10 @@ if __name__ == "__main__":
     run([*options, "packaging/launcher.py"])
     bundle = Path("dist/CyberSentinel")
     collect_notices(bundle / "notices", bundle)
+    if sys.platform == "win32":
+        from runtime import cleanup
+
+        previous = json.loads(
+            Path("packaging/beta2-native.json").read_text(encoding="utf-8")
+        )
+        Path("build/retire.iss").write_text(cleanup(bundle, previous), encoding="utf-8")
