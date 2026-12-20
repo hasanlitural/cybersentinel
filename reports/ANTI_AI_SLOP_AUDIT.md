@@ -97,3 +97,13 @@ logical-pixel label was visible in all three captures. The Qt accessibility
 interface exposed the name. Tests check keyboard selection and Tab focus.
 These checks cannot establish Narrator speech, native focus appearance
 or behavior when moving between physical monitors.
+
+## Monitoring warning after Beta 3
+
+Stopped a real worker after 500 of 501 synthetic lines. The earlier
+checkout showed Stopped. In the updated application, the overview showed
+Partial and the footer identified the five unread bytes. Inspected the
+populated Qt 6.12.1 window offscreen at 125% in Dark, Light and AMOLED
+at 1024 × 680 and 1366 × 800. The footer remained visible. A pytest-qt
+check captured one accessible completion announcement without the file,
+path or session name. Actual speech and cross-display focus need testing.

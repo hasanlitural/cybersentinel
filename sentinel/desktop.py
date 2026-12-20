@@ -19,7 +19,13 @@ from PySide6.QtCore import (
     QTimer,
     qVersion,
 )
-from PySide6.QtGui import QIcon, QKeySequence, QShortcut
+from PySide6.QtGui import (
+    QAccessible,
+    QAccessibleAnnouncementEvent,
+    QIcon,
+    QKeySequence,
+    QShortcut,
+)
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QApplication,
@@ -704,8 +710,18 @@ class Window(QMainWindow):
         def done(sid):
             self.restore(sid)
             self.go("overview")
-            self.notify(
-                f"Session saved   /   {self.meta['events']:,} events   /   {self.meta['detections']:,} detections"
+            if self.meta.get("monitor_warning"):
+                self.notify(f"Partial session · {self.meta['monitor_warning']}")
+                announcement = (
+                    "Partial monitoring session. Check unread or missing input."
+                )
+            else:
+                self.notify(
+                    f"Session saved   /   {self.meta['events']:,} events   /   {self.meta['detections']:,} detections"
+                )
+                announcement = "Session saved. Overview available."
+            QAccessible.updateAccessibility(
+                QAccessibleAnnouncementEvent(self.status, announcement)
             )
 
         self.run(

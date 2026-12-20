@@ -23,6 +23,8 @@ class Tail:
         self.path = path
         self.offset = 0
         self.identity = None
+        self.unread = 0
+        self.lost_on_rotation = False
         self.last = b""
 
     def poll(self, limit: int = 500) -> Iterator[dict]:
@@ -59,10 +61,13 @@ class Tail:
                 or info.st_size < self.offset
                 or f.read(len(self.last)) != self.last
             ):
+                if self.unread:
+                    self.lost_on_rotation = True
                 self.offset = 0
                 self.last = b""
                 self.identity = key
             f.seek(self.offset)
+            self.unread = max(0, info.st_size - self.offset)
             for _ in range(limit):
                 line = f.readline(65539)
                 if len(line) > 65538:
@@ -70,6 +75,7 @@ class Tail:
                 if not line.endswith(b"\n"):
                     break
                 self.offset = f.tell()
+                self.unread = max(0, info.st_size - self.offset)
                 self.last = line[-64:]
                 text = line.decode("utf-8-sig").rstrip("\r\n")
                 if "\0" in text:
@@ -167,14 +173,30 @@ def _monitor(db, paths, folder, meta, accept, checkpoint, progress, stop, interv
             missing.pop(path, None)
             if stop.is_set():
                 break
+        unread = sum(tail.unread for tail in tails.values())
+        if any(tail.lost_on_rotation for tail in tails.values()):
+            meta["monitor_warning"] = (
+                "Rotation with unread data. Check archived inputs."
+            )
+        elif unread:
+            meta["monitor_warning"] = (
+                f"{unread:,} unread bytes at last poll, including partial lines."
+            )
+        elif missing:
+            meta["monitor_warning"] = "A monitored file was missing at the last poll."
+        else:
+            meta.pop("monitor_warning", None)
         if db.in_transaction:
             checkpoint()
             db.commit()
+        warning = meta.get("monitor_warning", "")
         progress(
             f"Monitoring · {len(tails)} files · {meta['events']:,} events · {meta['detections']:,} detections · {now()}"
+            + (f" · {warning}" if warning else "")
         )
         stop.wait(interval)
-    meta["state"] = "Stopped"
+    if not meta.get("monitor_warning"):
+        meta["state"] = "Stopped"
 
 
 def analyze(

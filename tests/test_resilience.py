@@ -209,3 +209,53 @@ def test_directory_scope_requires_opt_in(tmp_path):
             stop=Step(lambda c: c.set()),
         )
     assert not case.history()
+
+
+@pytest.mark.parametrize("action", ["stop", "rotate", "drain"])
+def test_known_unread_data_does_not_look_complete(tmp_path, action):
+    case = Store(tmp_path)
+    path = tmp_path / "queue.log"
+    path.write_bytes(b"record\n" * 501)
+    messages = []
+
+    def advance(clock):
+        if action == "stop" or clock.tick == 2:
+            clock.set()
+        elif action == "rotate":
+            path.rename(tmp_path / "old")
+            path.write_bytes(b"replacement\n")
+
+    analyze(
+        case, [path], "Queue", interval=1, stop=Step(advance), progress=messages.append
+    )
+    saved = Store(tmp_path).history()[0]
+    assert saved["events"] == (500 if action == "stop" else 501)
+    assert saved["state"] == ("Stopped" if action == "drain" else "Partial")
+    assert "unread" in messages[0].lower()
+    if action == "rotate":
+        assert "rotation" in saved["monitor_warning"].lower()
+    elif action == "stop":
+        assert "unread" in saved["monitor_warning"].lower()
+    else:
+        assert not saved.get("monitor_warning")
+
+
+def test_partial_tail_clears_only_after_newline(tmp_path):
+    case = Store(tmp_path)
+    path = tmp_path / "partial.log"
+    path.write_bytes(b"first\nunfinished")
+    messages = []
+
+    def advance(clock):
+        if clock.tick == 1:
+            with path.open("ab") as stream:
+                stream.write(b"\n")
+        else:
+            clock.set()
+
+    analyze(
+        case, [path], "Line", interval=1, stop=Step(advance), progress=messages.append
+    )
+    assert "unread" in messages[0] and "unread" not in messages[1]
+    assert case.history()[0]["state"] == "Stopped"
+    assert case.history()[0]["events"] == 2

@@ -423,3 +423,21 @@ Five new regressions failed at the baseline and passed after the fix.
 96 parser and detection tests passed. See docs/scenarios.md for 57 external
 numeric web peers, one unresolved conflict and the small separate check.
 No change to the preserved Beta 3 installer.
+
+## Standard account and monitored input
+
+The [Windows profile check](https://github.com/hasanlitural/cybersentinel/actions/runs/50658650728)
+at 8152ec8 passed against the original 5d8b970 installer after the runner
+lacked unzip and two profile checks failed. The test now uses .NET ZIP
+support, verifies the registered profile SID path and starts a fresh
+environment. It checked a Unicode non-administrator account, requested
+German regional settings, restricted PATH, outbound firewall rules for
+the three named executables, default installation, shortcut, installed
+smoke at 125% and 200%, and removal. The hosted OS retained development
+tools and network connectivity. Child traffic and the effective UI language
+were not independently observed. This does not replace a disconnected VM.
+
+Three regressions reproduced missing backlog warnings or incorrect terminal
+states. The UI test separately failed on a missing announcement. Added a
+partial-line recovery test. Local Qt 6.12.1 passed 263 tests with 90%
+statement coverage. See docs/reliability.md and the tracked visual audit.

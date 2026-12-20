@@ -267,3 +267,26 @@ def test_runtime_information_is_selectable_and_private(window, tmp_path):
         QAccessible.Text.Name
     )
     assert "LGPL" in text
+
+
+def test_stopping_behind_announces_partial_without_source(
+    qtbot, window, tmp_path, monkeypatch
+):
+    from PySide6.QtGui import QAccessible
+
+    source = tmp_path / "private-source.log"
+    source.write_bytes(b"sample\n" * 501)
+    announced = []
+    monkeypatch.setattr(
+        QAccessible,
+        "updateAccessibility",
+        lambda event: announced.append(event.message()),
+    )
+    window.start_import([source], "private identity", interval=60)
+    qtbot.waitUntil(lambda: "Monitoring" in window.status.text(), timeout=10000)
+    window.stop_btn.click()
+    qtbot.waitUntil(lambda: window.busy is None, timeout=10000)
+    assert window.meta["state"] == "Partial"
+    assert "unread" in window.status.text()
+    assert len(announced) == 1 and "Partial" in announced[0]
+    assert "private" not in announced[0] and str(tmp_path) not in announced[0]

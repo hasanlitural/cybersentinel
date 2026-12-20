@@ -131,3 +131,14 @@ The worker observed 93,600 records in exact order through 12 rotations
 in 261.1 seconds. Each rotation followed a two-second drain period.
 This exercises heavier steady writes. It does not test a writer rotating
 away unread data.
+
+## Incomplete reads in source after Beta 3
+
+Monitoring reports the unread byte count observed when opening each file.
+This includes an unfinished line. Wait for it to clear before stopping.
+A stop with known unread data or a missing input saves a Partial session.
+A detected rotation or truncation with unread bytes leaves the session
+Partial even if the replacement drains. Preserve the rotated file for
+separate investigation. The watcher does not reopen archives or guess the
+number of missing events. Writes after the last observation and undetected
+replacements can still be missed.
