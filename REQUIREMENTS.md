@@ -29,7 +29,7 @@ B = Externally blocked. Evidence for the release baseline is in
 |19|IP Intelligence and Risk Scoring|P|Local scoring available. Optional external lookup missing|
 |20|MITRE ATT&CK Integration|P|Partial mappings and attribution in docs/detection.md|
 |21|Incident Center|V|Timeline, evidence, notes and restored investigation checked|
-|22|Live Monitoring|P|Single file, 28,800-row rate check. Multi-file and directory missing|
+|22|Live Monitoring|P|Multiple files and directory discovery. Long soak and burst loss remain|
 |23|Reporting and Export|P|Four formats and redaction tested. Large reports can truncate|
 |24|Workspace and Analysis History|V|Persistence and private-copy upgrade test|
 |25|Database and Local Storage|P|SQLite recovery tested. Unencrypted files require OS protection|

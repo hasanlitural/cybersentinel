@@ -214,3 +214,18 @@ def test_accessible_context_follows_workspace_and_sidebar(window, qtbot):
     name = "Investigation with a long name"
     window.switch(name)
     assert name in spoken(window.workspace)
+
+
+def test_folder_monitor_confirmation_and_stop(window, qtbot, tmp_path, monkeypatch):
+    folder = tmp_path / "sample logs"
+    folder.mkdir()
+    (folder / "source.log").write_text("synthetic event\n")
+    monkeypatch.setattr(QFileDialog, "getExistingDirectory", lambda *_: str(folder))
+    window.go("live")
+    check_modal(Import, lambda dialog: dialog.interval.setValue(1))
+    window.choose_folder()
+    qtbot.waitUntil(lambda: "Monitoring" in window.status.text())
+    window.stop_btn.click()
+    qtbot.waitUntil(lambda: window.busy is None)
+    assert window.meta["sources"] == ["source.log"]
+    assert window.meta["events"] == 1

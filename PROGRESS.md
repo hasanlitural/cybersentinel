@@ -239,3 +239,12 @@ All eleven Qt desktop tests passed offscreen at both 125% and 200% with
 ea35e2f. Added one explicitly unscoped Sigma JSON keyword input with strict
 validation, stable IDs and active-list preservation. All 21 rule UI tests
 passed. Native lists retain replacement semantics. No YAML or general Sigma engine.
+
+## Monitoring checkpoint
+
+7426546 passed [CI](https://github.com/hasanlitural/cybersentinel/actions/runs/50599927754).
+Three new monitoring regressions initially failed. The multi-source change
+passed a 220-test Linux run including a Qt folder dialog and stop test,
+then all ten resilience tests after the additional opt-in and hard-link
+test. The deployment limits are in docs/reliability.md. Watch current
+main CI for Windows checks. No change to the Beta 2 artifacts.

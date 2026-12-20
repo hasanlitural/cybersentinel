@@ -25,14 +25,19 @@ class Tail:
         self.identity = None
         self.last = b""
 
-    def poll(self) -> Iterator[dict]:
+    def poll(self, limit: int = 500) -> Iterator[dict]:
         try:
             before = self.path.lstat()
         except FileNotFoundError as exc:
             if self.identity is not None:
                 raise
             raise ValueError("Monitoring requires a regular local file") from exc
-        if not stat.S_ISREG(before.st_mode):
+        if (
+            not stat.S_ISREG(before.st_mode)
+            or before.st_nlink != 1
+            or getattr(before, "st_file_attributes", 0)
+            & stat.FILE_ATTRIBUTE_REPARSE_POINT
+        ):
             raise ValueError("Monitoring requires a regular local file")
 
         def opener(path: str, flags: int) -> int:
@@ -58,7 +63,7 @@ class Tail:
                 self.last = b""
                 self.identity = key
             f.seek(self.offset)
-            for _ in range(500):
+            for _ in range(limit):
                 line = f.readline(65539)
                 if len(line) > 65538:
                     raise ValueError("Live record exceeds 64 KiB")
@@ -105,6 +110,73 @@ def _addresses(db: Connection, sid: int, stop: Event) -> None:
         )
 
 
+def _directory_logs(folder: Path, identity: os.stat_result) -> list[Path]:
+    current = folder.lstat()
+    if (
+        not stat.S_ISDIR(current.st_mode)
+        or getattr(current, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT
+        or not os.path.samestat(identity, current)
+    ):
+        raise ValueError("Monitoring folder changed or is linked.")
+    paths = []
+    with os.scandir(folder) as entries:
+        for index, entry in enumerate(entries):
+            if index >= 1024:
+                raise ValueError("Choose a folder with at most 1024 entries.")
+            if entry.name.startswith(".") or not entry.name.endswith(".log"):
+                continue
+            if entry.is_file(follow_symlinks=False):
+                paths.append(Path(entry.path))
+            if len(paths) > 32:
+                raise ValueError("Monitor at most 32 files.")
+    return sorted(paths)
+
+
+def _monitor(db, paths, folder, meta, accept, checkpoint, progress, stop, interval):
+    identity = folder.lstat() if folder else None
+    tails: dict[Path, Tail] = {}
+    missing: dict[Path, int] = {}
+    while not stop.is_set():
+        current = _directory_logs(folder, identity) if folder else paths
+        for path in current:
+            if path in tails:
+                continue
+            if len(tails) >= 32:
+                raise ValueError("Monitor at most 32 files per session.")
+            tails[path] = Tail(path)
+            meta["sources"] = [source.name for source in tails]
+        for path, tail in tails.items():
+            previous = meta["events"]
+            try:
+                for row in tail.poll(max(1, 500 // len(tails))):
+                    accept(row, path.name)
+                    if stop.is_set():
+                        break
+            except FileNotFoundError:
+                if (
+                    tail.identity is None
+                    or missing.get(path, 0) >= ROTATION_RETRIES
+                    or previous != meta["events"]
+                ):
+                    raise
+                missing[path] = missing.get(path, 0) + 1
+                progress(
+                    f"Waiting for rotated file · retry {missing[path]}/{ROTATION_RETRIES}"
+                )
+                continue
+            missing.pop(path, None)
+            if stop.is_set():
+                break
+        if db.in_transaction:
+            checkpoint()
+            db.commit()
+        progress(
+            f"Monitoring · {len(tails)} files · {meta['events']:,} events · {meta['detections']:,} detections · {now()}"
+        )
+        stop.wait(interval)
+    meta["state"] = "Stopped"
+
+
 def analyze(
     store: Store,
     paths: list[Path],
@@ -114,12 +186,21 @@ def analyze(
     stop: Event | None = None,
     progress: Callable[[str], None] = lambda _: None,
     interval: int = 0,
+    *,
+    directory: bool = False,
 ) -> int:
     if not paths or len(paths) > 32 or not name.strip() or len(name) > 120:
         raise ValueError("Name this session and select 1–32 files")
-    if interval and (len(paths) != 1 or not 1 <= interval <= 300):
-        raise ValueError("Monitor one file every 1–300 seconds")
-    if any(str(p).startswith(("//", chr(92) * 2)) or not p.is_file() for p in paths):
+    if any(str(p).startswith(("//", chr(92) * 2)) for p in paths):
+        raise ValueError("Choose regular local files")
+    if directory and (not interval or len(paths) != 1 or not paths[0].is_dir()):
+        raise ValueError("Choose one local folder for monitoring")
+    folder = paths[0] if directory else None
+    if interval and (
+        not 1 <= interval <= 300 or len({p.name for p in paths}) != len(paths)
+    ):
+        raise ValueError("Monitor distinct filenames every 1–300 seconds")
+    if not folder and any(not p.is_file() for p in paths):
         raise ValueError("Choose regular local files")
     if not interval and sum(p.stat().st_size for p in paths) > MAX_BYTES:
         raise ValueError("Select at most 256 MiB per session")
@@ -129,7 +210,7 @@ def analyze(
     meta = {
         "name": name,
         "created": now(),
-        "sources": [p.name for p in paths],
+        "sources": [] if folder else [p.name for p in paths],
         "mode": mode,
         "events": 0,
         "detections": 0,
@@ -199,37 +280,9 @@ def analyze(
                 meta["detections"] += 1
 
         if interval:
-            tail = Tail(paths[0])
-            missing = 0
-            while not stop.is_set():
-                previous = meta["events"]
-                try:
-                    for row in tail.poll():
-                        accept(row, tail.path.name)
-                        if stop.is_set():
-                            break
-                except FileNotFoundError:
-                    if (
-                        tail.identity is None
-                        or missing >= ROTATION_RETRIES
-                        or previous != meta["events"]
-                    ):
-                        raise
-                    missing += 1
-                    progress(
-                        f"Waiting for rotated file · retry {missing}/{ROTATION_RETRIES}"
-                    )
-                    stop.wait(interval)
-                    continue
-                missing = 0
-                if db.in_transaction:
-                    checkpoint()
-                    db.commit()
-                progress(
-                    f"Monitoring · {meta['events']:,} events · {meta['detections']:,} detections · {now()}"
-                )
-                stop.wait(interval)
-            meta["state"] = "Stopped"
+            _monitor(
+                db, paths, folder, meta, accept, checkpoint, progress, stop, interval
+            )
         else:
             for index, path in enumerate(paths, 1):
                 progress(f"File {index} of {len(paths)} · {path.name}")

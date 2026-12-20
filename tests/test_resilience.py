@@ -122,3 +122,90 @@ def test_disk_full_rolls_back_new_session(tmp_path, monkeypatch):
     assert s.page(sid, "events")[1][0]["raw"] == "original"
     with base() as db:
         assert db.execute("PRAGMA integrity_check").fetchone() == ("ok",)
+
+
+def test_multi_file_monitor_continues_during_rotation(tmp_path):
+    case = Store(tmp_path)
+    a, b = tmp_path / "a.log", tmp_path / "b.log"
+    a.write_bytes(b"first\n")
+    b.write_bytes(b"second\n")
+
+    def rotate(clock):
+        if clock.tick == 1:
+            a.rename(tmp_path / "old")
+            with b.open("ab") as stream:
+                stream.write(b"third\n")
+        elif clock.tick == 2:
+            a.write_bytes(b"fourth\n")
+        else:
+            clock.set()
+
+    sid = analyze(case, [a, b], "Concurrent", interval=1, stop=Step(rotate))
+    assert [(row["source"], row["raw"]) for row in case.page(sid, "events")[1]] == [
+        ("a.log", "first"),
+        ("b.log", "second"),
+        ("b.log", "third"),
+        ("a.log", "fourth"),
+    ]
+
+
+def test_directory_discovery_is_bounded_and_shallow(tmp_path):
+    case = Store(tmp_path)
+    folder = tmp_path / "input"
+    folder.mkdir()
+    (folder / "nested").mkdir()
+    (folder / "nested" / "hidden.log").write_bytes(b"hidden\n")
+    (folder / "hidden.txt").write_bytes(b"hidden\n")
+    (folder / "start.log").write_bytes(b"one\n")
+
+    def add_file(clock):
+        if clock.tick == 1:
+            (folder / "new.log").write_bytes(b"two\n")
+        else:
+            clock.set()
+
+    sid = analyze(
+        case, [folder], "Folder", interval=1, directory=True, stop=Step(add_file)
+    )
+    assert [r["raw"] for r in case.page(sid, "events")[1]] == ["one", "two"]
+    assert case.history()[0]["sources"] == ["start.log", "new.log"]
+    for i in range(31):
+        (folder / f"{i}.log").touch()
+    with pytest.raises(ValueError, match="32"):
+        analyze(
+            case,
+            [folder],
+            "Too many",
+            directory=True,
+            interval=1,
+            stop=Step(lambda c: c.set()),
+        )
+
+
+def test_live_duplicate_basename_fails_closed(tmp_path):
+    case = Store(tmp_path)
+    src = tmp_path / "x.log"
+    src.touch()
+    with pytest.raises(ValueError, match="distinct"):
+        analyze(case, [src, src], "Alias", interval=1, stop=Step(lambda c: c.set()))
+
+
+def test_directory_scope_requires_opt_in(tmp_path):
+    case = Store(tmp_path)
+    folder = tmp_path / "logs"
+    folder.mkdir()
+    with pytest.raises(ValueError, match="regular"):
+        analyze(case, [folder], "Denied", interval=1, stop=Step(lambda c: c.set()))
+    original = folder / "input.log"
+    original.write_bytes(b"training\n")
+    os.link(original, folder / "alias.log")
+    with pytest.raises(ValueError, match="regular"):
+        analyze(
+            case,
+            [folder],
+            "Linked",
+            directory=True,
+            interval=1,
+            stop=Step(lambda c: c.set()),
+        )
+    assert not case.history()

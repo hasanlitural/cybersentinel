@@ -87,3 +87,29 @@ sequence of 28,800 records across three rotations in 80.21 seconds.
 The producer issued 400 rows per second during active bursts, eight times
 the earlier rate, retaining the two-second drain periods. This stays below
 the configured 500-line poll bound. No overload guarantee follows.
+
+## Folder monitoring in current source
+
+In **Live monitoring**, choose individual files with distinct basenames,
+or choose **Monitor a folder**. Confirm only a private local directory whose
+current and future contents you are authorized to save. The reader uses
+direct children with lowercase .log suffixes, excludes dot names, skips
+symbolic links during discovery and never descends into subdirectories.
+The extra folder confirmation includes the full selected path. Individual
+file selection cannot silently become a directory subscription.
+
+Try two small UTF-8 log files with trailing newlines. Add another .log file
+during a folder session. Stop, open Event explorer and compare the source
+column with each input. The session keeps basenames and raw evidence.
+A session is limited to 32 distinct filenames and a folder to 1,024 entries.
+Each poll divides 500 lines across the tracked files. An idle file does
+not donate its share. Input order follows the selected files or sorted
+discoveries, not global event time. Review cross-file timestamps before
+interpreting correlations. No recursive discovery, chronological merge,
+persistent watcher or lossless rotation guarantee is provided.
+
+The reader rejects hard-linked inputs and a replaced directory. Missing
+sources have independent retry counters. A missing source beyond the retry
+limit stops the session. Previously committed batches stay Partial.
+A file may disappear between discovery and its first open. The user must
+trust the directory and parent path throughout the session.

@@ -33,10 +33,10 @@ class Form(QDialog):
 
 
 class Import(Form):
-    def __init__(self, parent, files: list[Path], live=False):
+    def __init__(self, parent, files: list[Path], live=False, *, directory=False):
         super().__init__(
             parent,
-            "Monitor a local log" if live else "Import local logs",
+            "Monitor local logs" if live else "Import local logs",
             "Start monitoring" if live else "Analyze",
         )
         self.name = line("Session name")
@@ -54,6 +54,16 @@ class Import(Form):
             self.form.addRow("Poll every", self.interval)
         else:
             self.form.addRow("Format", self.mode)
+        if directory:
+            folder = viewer("Folder to monitor")
+            folder.setPlainText(str(files[0]))
+            self.form.addRow("Folder", folder)
+            warning = label(
+                "This saves current and future non-dot .log files from this folder only, including raw text. Use a private authorized folder. Limit 32 filenames and 1,024 entries. No subfolders or linked files."
+            )
+            warning.setWordWrap(True)
+            self.form.addRow(warning)
+            return
         preview = viewer("First source preview")
         preview.setPlainText(ingest.preview(files[0]))
         self.form.addRow(f"First file preview   /   {len(files)} selected", preview)

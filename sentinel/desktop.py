@@ -335,12 +335,12 @@ class Window(QMainWindow):
         layout.addStretch()
         layout.addWidget(
             label(
-                "Monitor an authorized file" if live else "Start a local investigation",
+                "Monitor authorized logs" if live else "Start a local investigation",
                 "title",
             )
         )
         info = label(
-            "Read UTF-8 lines from the beginning, then poll for appends and rotation. Rules run without ML. Stop to finalize and inspect the session. No system service is installed."
+            "Select up to 32 UTF-8 files or follow current and future .log files in one folder. Files are read from the beginning in polling order. Stop to finalize IP scores. ML stays off."
             if live
             else "Drop one or more logs here, or select files to preview them. Raw evidence stays in this workspace.\n\nSSH and syslog   /   web access and errors   /   firewall and DNS\nWindows JSON exports   /   CSV   /   JSON Lines   /   text\n\nUp to 32 local files, 256 MiB and 250,000 events per session.",
             "hint",
@@ -350,7 +350,7 @@ class Window(QMainWindow):
         layout.addLayout(
             row(
                 button(
-                    "Select file…" if live else "Choose logs…",
+                    "Select files…" if live else "Choose logs…",
                     partial(self.choose, live),
                     "primary",
                 ),
@@ -358,6 +358,8 @@ class Window(QMainWindow):
                 None,
             )
         )
+        if live:
+            layout.addWidget(button("Monitor a folder…", self.choose_folder))
         layout.addStretch(2)
         return w
 
@@ -618,35 +620,41 @@ class Window(QMainWindow):
         except (ValueError, sqlite3.Error) as exc:
             self.error(exc)
 
+    def choose_folder(self):
+        if self.busy:
+            return
+        folder = QFileDialog.getExistingDirectory(self, "Monitor local .log files")
+        if folder:
+            self.preview([Path(folder)], True, directory=True)
+
     def choose(self, live=False):
         if self.busy:
             return
-        if live:
-            f = QFileDialog.getOpenFileName(self, "Monitor local UTF-8 log")[0]
-            files = [f] if f else []
-        else:
-            files = QFileDialog.getOpenFileNames(self, "Import logs")[0]
+        files = QFileDialog.getOpenFileNames(
+            self, "Monitor UTF-8 logs" if live else "Import logs"
+        )[0]
         if files:
             self.preview([Path(f) for f in files], live)
 
-    def preview(self, paths, live=False):
+    def preview(self, paths, live=False, *, directory=False):
         if self.busy:
             return
         try:
             if len(paths) > 32:
                 raise ValueError("Select at most 32 files")
-            form = dialogs.Import(self, paths, live)
+            form = dialogs.Import(self, paths, live, directory=directory)
             if form.exec():
                 self.start_import(
                     paths,
                     form.name.text(),
                     form.mode.currentText(),
                     form.interval.value() if live else 0,
+                    directory=directory,
                 )
         except (ValueError, OSError) as exc:
             self.error(exc)
 
-    def start_import(self, paths, name, mode="Auto", interval=0):
+    def start_import(self, paths, name, mode="Auto", interval=0, *, directory=False):
         store = self.store
         tail = self.ml.value() / 100
 
@@ -659,7 +667,15 @@ class Window(QMainWindow):
 
         self.run(
             lambda stop, update: service.analyze(
-                store, paths, name, mode, tail, stop, update, interval
+                store,
+                paths,
+                name,
+                mode,
+                tail,
+                stop,
+                update,
+                interval,
+                directory=directory,
             ),
             done,
             "Stop monitoring" if interval else "Cancel",
