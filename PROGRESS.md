@@ -148,3 +148,35 @@ See docs/reliability.md for timing and rotation constraints. Both original
 Beta 1 binaries were recovered in /workspace/beta1-recovered with matching
 pinned hashes. Its wheel and sdist are the CI versions. Its source archive
 was regenerated at 4631d20. The previous local archives were unavailable.
+
+## Verified Beta 2 review build · December 20, 2026
+
+Use **c1623fe826f2bb502b0245cbdd2867995dcb513b** for the binaries.
+[CI](https://github.com/hasanlitural/cybersentinel/actions/runs/50597750806)
+and the [headless run](https://github.com/hasanlitural/cybersentinel/actions/runs/50597750781)
+passed. All three OS/Python jobs passed the legacy scripts. Ruff, store
+type checks, Bandit, pip-audit and Gitleaks passed within their workflow scope.
+
+- Windows Server 2025, Python 3.12 passed 178 tests. Four skips concern
+  symlinks and POSIX FIFO support. Both original Beta 1 hashes passed.
+  The Windows job installed Beta 1, launched it and upgraded to Beta 2
+  at a Unicode path. The installed executable version matched 1.0.0.2.
+  Both 100% and 150% scale launches exercised synthetic analysis and a copy
+  of a prior case with notes, search and evidence. Removal succeeded and
+  the prior database digest matched. This runner had developer tools.
+- Ubuntu 24.04 passed 182 tests on Python 3.11 and 3.12. Both CI archive
+  digests and all four file digests were independently checked. Debian 13
+  offscreen launch of the downloaded Linux bundle passed the prior-case
+  test. All 479 native inventory hashes matched again.
+- [Windows review artifact](https://github.com/hasanlitural/cybersentinel/actions/runs/50597750806/artifacts/17354672032)
+  installer SHA-256 `fbdacda2ddd0312d189f64b580532291e4d7af8649e5b144f090a9d8b6389466`.
+- [Linux review artifact](https://github.com/hasanlitural/cybersentinel/actions/runs/50597750806/artifacts/17354144375)
+  bundle SHA-256 `a2827d8a5532f03c0f828ce4ecfd3b12eda54935d4226358a246ce6c0ec480a2`.
+
+The GitHub prerelease is a draft targeting c1623fe. Asset uploads to
+uploads.github.com returned HTTP 403. The draft links to the Windows
+Actions artifact, expiring December 27, 2026. Preserve /workspace/beta2.
+Do not overwrite Beta 1. Follow [the personal test](docs/windows-test.md)
+in a clean standard-user profile. Verify a real non-English locale, mixed
+DPI and screen reader navigation. Review native redistribution and signing,
+long-duration reliability and external evaluation before stable publication.

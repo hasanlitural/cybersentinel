@@ -41,8 +41,8 @@ including the CLI and desktop application. Recent work covers
 [log rotation and storage failures](https://github.com/hasanlitural/cybersentinel/commit/8a11f7c),
 [keyboard access and upgrade testing](https://github.com/hasanlitural/cybersentinel/commit/2a77d5d)
 and a [Windows runner fix](https://github.com/hasanlitural/cybersentinel/commit/184a670).
-On the [main CI run](https://github.com/hasanlitural/cybersentinel/actions/runs/50597352083),
-181 tests passed on Ubuntu with Python 3.12. Windows passed 177 with four
+On the [Beta 2 CI run](https://github.com/hasanlitural/cybersentinel/actions/runs/50597750806),
+182 tests passed on Ubuntu with Python 3.11 and 3.12. Windows passed 178 with four
 platform-specific skips involving symlinks and POSIX file handling.
 The [roadmap](https://github.com/hasanlitural/cybersentinel/blob/main/ROADMAP.md)
 tracks the remaining work before stable distribution.

@@ -57,3 +57,8 @@ Directory names alone cannot establish which third-party code a module
 includes. Review those 57 files against the runner's Python distribution
 and bundler, plus source availability and library replacement, before
 redistribution. This count does not apply to the Windows installer.
+
+The [final review build](https://github.com/hasanlitural/cybersentinel/actions/runs/50597750806)
+at c1623fe was extracted separately. All 479 hashes matched its own
+inventory. The attribution counts and types of unmatched paths were the
+same as above. The archive digests differ between builds.
