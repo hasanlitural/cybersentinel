@@ -41,7 +41,7 @@ B = Externally blocked. Evidence for the release baseline is in
 |31|Automated Testing|V|Extended Python CI matrix, legacy scripts and security scans|
 |32|Real Application GUI Testing|P|Qt event loop and three themes. Interactive clean OS checks pending|
 |33|Realistic Security Benchmarks|P|Synthetic controls and independent template labels. Real incident labels absent|
-|34|Windows Standalone Application|P|Separate Windows wheel install passed. Unsigned installer needs clean offline testing|
+|34|Windows Standalone Application|P|Fresh install, upgrade, removal and separate wheel passed on hosted Windows. Clean offline VM pending|
 |35|Linux Desktop Distribution|P|16 Ubuntu package revisions upgraded. Native licensing and portability remain|
 |36|PyPI Packaging|P|Wheel and sdist checked. Windows lock verified. Registry rights pending|
 |37|Optional Docker Support|V|Non-root offline CLI workflow passed|
@@ -58,6 +58,6 @@ B = Externally blocked. Evidence for the release baseline is in
 |48|Final Anti-AI-Slop Audit|P|Review in reports/ANTI_AI_SLOP_AUDIT.md. Final interactive checks pending|
 |49|Final Release Quality Gates|B|Requires platform, legal and signing review before stable claims|
 |50|Release Engineering|P|Private draft and verified artifacts. Release upload host blocked|
-|51|Final Required Deliverables|P|Personal test package and source ready. Public distribution pending|
+|51|Final Required Deliverables|P|Beta 3 test kits, SBOMs and source verified. Public standalone release pending|
 |52|Final Completion Report|P|Evidence checkpoint available. No final acceptance claim|
 |53|Final Execution Directive|P|Continue verified milestones under current maintainer instructions|

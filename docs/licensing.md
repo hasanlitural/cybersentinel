@@ -225,3 +225,22 @@ The private review materials include the
 and [OpenSSL 3.5.10 license](https://github.com/openssl/openssl/blob/openssl-3.5.10/LICENSE.txt).
 Retain Inno's original copyright and web addresses. Verify all applicable
 notices on the actual distribution before authorizing it.
+
+### Windows candidate 5d8b970
+
+Of 311 inventoried native files, 282 matched wheel records and 27
+matched CPython payloads. The remaining two are the application and
+the SQLite build. File versions confirmed one OpenSSL 3.5.10 pair,
+CPython 3.14.11, Qt 6.12.1 and SQLite 3.55.0. The OpenMP copy in
+scikit-learn reports 14.52.37029.0. The older Shiboken copy was absent
+from the installed tree. The builder fails on unexpected OpenMP imports
+outside scikit-learn. This static scan cannot rule out dynamic loads.
+MSVC components still span 14.40, 14.44, 14.51 and 14.52. The
+[separate dependency path](windows-wheel.md) avoids including those
+files in the CyberSentinel wheel.
+
+Both candidate SBOMs passed strict CycloneDX 1.5 JSON validation.
+pip-audit reported no known vulnerabilities or skipped dependencies for
+31 Windows and 29 Linux Python pins. These counts include build tools.
+Native libraries, compiled-in code, the bootloader and installer require
+their own review. No Authenticode signature was present on the installer.

@@ -38,6 +38,12 @@ self-attested role of **Primary maintainer**.
 
 ## Beta 3 maintenance evidence
 
+[Candidate checks](https://github.com/hasanlitural/cybersentinel/actions/runs/50628889379)
+at 5d8b970 passed 253 tests on each Ubuntu configuration and 250 with four
+filesystem skips on each Windows configuration. The [native review](docs/licensing.md)
+records 16 Ubuntu security updates, the Windows runtime changes and the
+remaining limitations on standalone distribution.
+
 [Windows wheel verification](https://github.com/hasanlitural/cybersentinel/actions/runs/50629285835)
 tests an alternative to bundling third-party DLLs. Users can obtain
 [locked dependencies separately](docs/windows-wheel.md). A

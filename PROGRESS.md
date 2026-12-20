@@ -384,3 +384,35 @@ No vendor wheels are uploaded by this job. See docs/windows-wheel.md.
 - [Main at 9fd3e0f](https://github.com/hasanlitural/cybersentinel/actions/runs/50628753029)
   passed. The 5d8b970 Debian rotation run retained 93,600 ordered records
   across 12 drained rotations. See docs/reliability.md.
+
+## Recovery checkpoint · Beta 3 personal testing · December 20, 2026
+
+The exact standalone build is **5d8b970** on desktop-beta-3-review.
+[Verification](https://github.com/hasanlitural/cybersentinel/actions/runs/50628889379)
+and [headless checks](https://github.com/hasanlitural/cybersentinel/actions/runs/50628889388)
+passed. Ubuntu 3.11 and 3.12 each passed 253 tests. Windows 3.12 and
+3.14.11 each passed 250, skipping four symlink and FIFO checks. The
+Windows 3.14.11 job verified a fresh install, smoke and removal on a
+hosted runner, then a pinned Beta 1 to Beta 2 to Beta 3 upgrade with a
+Unicode path, two scale factors and preserved synthetic evidence. Verified
+the extracted Linux bundle separately on Debian. Rechecked the Windows
+and Linux artifact ZIP hashes against the API and payloads against their
+manifests. The Windows hash also matched the workflow log.
+
+| Build artifact | SHA-256 |
+|---|---|
+| CyberSentinel-Setup.exe | `6a949db04b84d4ad9738bbbcbbb47b7a67b237fe3eec523936a07e5e73e6696f` |
+| CyberSentinel-linux-x86_64.tar.gz | `7ca1e7d8618153bf025a2a06b9bdd0cdeb857b2522dab6be52096701868f319d` |
+| Project wheel | `2d0ef0d34e8ee4a3dfd9ba8ea90dc31a6ca70c00d4c306cb8762ed04b02ce79f` |
+| Windows lock at 91b564a | `cd8fac0b126893a08d65cf7c77d90e740c325859c04f88eacbc7291408887f69` |
+
+Later changes add the separately verified wheel workflow, lock and
+documentation. No change to installer code or application modules.
+Public standalone release remains on hold. CI artifacts on a public
+repository are not confidential. Preserve review copies separately before
+the December 27 expiry. No license grant is confirmed for Microsoft DLLs.
+See docs/licensing.md and docs/windows-wheel.md. Verify clean offline
+standard-user installation, Unicode account, native locale, mixed screens,
+Narrator, compatible Qt replacement and the remaining native obligations.
+The application worksheet is private and unsubmitted. No public release,
+registry upload or adoption claim.
