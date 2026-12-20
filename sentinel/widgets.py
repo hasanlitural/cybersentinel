@@ -30,7 +30,7 @@ COLUMNS = {
     "incidents": "status severity title time ip rule",
     "anomalies": "id time flag forest lof ip",
     "techniques": "technique tactic name detections",
-    "history": "name created events detections anomalies errors duplicates state",
+    "history": "name state created events detections anomalies errors duplicates",
     "exports": "time format sections disclosure file",
 }
 HEAD = {
@@ -103,9 +103,18 @@ def show(value):
     return str(value)
 
 
+def session_state(item):
+    state = show(item.get("state"))
+    warning = item.get("monitor_warning")
+    if state == "Partial" and isinstance(warning, str) and warning:
+        return f"Partial · {warning[:240]}"
+    return state
+
+
 class Records(QAbstractTableModel):
     def __init__(self, kind):
         super().__init__()
+        self.kind = kind
         self.fields = COLUMNS[kind].split()
         self.rows = []
 
@@ -134,6 +143,13 @@ class Records(QAbstractTableModel):
                     else "Dark"
                 ][8]
             )
+        if (
+            index.isValid()
+            and self.kind == "history"
+            and self.fields[index.column()] == "state"
+            and role in (Qt.AccessibleTextRole, Qt.ToolTipRole)
+        ):
+            return session_state(self.rows[index.row()])
         if index.isValid() and role == Qt.DisplayRole:
             key = self.fields[index.column()]
             val = show(self.rows[index.row()].get(key))
@@ -310,11 +326,20 @@ class Explorer(QWidget):
             )
         import json
 
+        heading = ""
+        if self.kind == "history":
+            state = session_state(item) if item else ""
+            self.details.setAccessibleDescription(state)
+            if state.startswith("Partial · "):
+                heading = state + "\n\n"
         self.details.setPlainText(
-            "\n".join(
+            heading
+            + "\n".join(
                 f"{k:>15}   {json.dumps(v, indent=2 if isinstance(v, dict) or k == 'timeline' else None, ensure_ascii=False) if isinstance(v, (list, dict)) else show(v)}"
                 for k, v in item.items()
-                if not k.startswith("_") and v is not None
+                if not k.startswith("_")
+                and v is not None
+                and not (heading and k == "monitor_warning")
             )
         )
 

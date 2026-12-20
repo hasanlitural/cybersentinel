@@ -456,3 +456,8 @@ statement coverage. See docs/reliability.md and the tracked visual audit.
   both standalone packages. Verified the built wheel and source hashes.
   Only staged project packages can enter the beta-review upload step.
   Historical artifacts remain unchanged.
+
+- History follow-up to issue 8. Before the change the selected history
+  state had no accessible text for the stored warning. Reopened a temporary
+  database and verified keyboard selection across a partial session, a
+  drained session and an older row without a reason. See the visual audit.

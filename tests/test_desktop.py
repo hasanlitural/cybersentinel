@@ -290,3 +290,36 @@ def test_stopping_behind_announces_partial_without_source(
     assert "unread" in window.status.text()
     assert len(announced) == 1 and "Partial" in announced[0]
     assert "private" not in announced[0] and str(tmp_path) not in announced[0]
+
+
+def test_history_retains_warning_after_reopen(qtbot, tmp_path):
+    from sentinel.store import Store
+
+    store = Store(tmp_path)
+    with store.connect() as db:
+        for item in (
+            {"name": "Legacy", "state": "Partial"},
+            {"name": "Drained", "state": "Stopped"},
+            {"name": "Gap", "state": "Partial", "monitor_warning": "5 unread bytes"},
+        ):
+            db.execute("INSERT INTO sessions(meta) VALUES(?)", (json.dumps(item),))
+    # Reopen through the history model without restoring a synthetic incomplete case.
+    from sentinel.widgets import Explorer
+
+    view = Explorer("history")
+    qtbot.addWidget(view)
+    view.show()
+    rows = Store(tmp_path).history()
+    view.setrows(len(rows), rows)
+    col = view.model.fields.index("state")
+    view.grid.setCurrentIndex(view.model.index(0, col))
+    view.grid.setFocus()
+    assert view.grid.currentIndex().data(Qt.DisplayRole) == "Partial"
+    assert "5 unread bytes" in view.grid.currentIndex().data(Qt.AccessibleTextRole)
+    assert view.details.toPlainText().startswith("Partial")
+    assert "5 unread bytes" in view.details.accessibleDescription()
+    for state in ("Stopped", "Partial"):
+        qtbot.keyClick(view.grid, Qt.Key_Down)
+        assert view.grid.currentIndex().data(Qt.AccessibleTextRole) == state
+        assert "unread" not in view.details.toPlainText()
+        assert "unread" not in view.details.accessibleDescription()

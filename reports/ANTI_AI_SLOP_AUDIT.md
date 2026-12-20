@@ -107,3 +107,13 @@ populated Qt 6.12.1 window offscreen at 125% in Dark, Light and AMOLED
 at 1024 × 680 and 1366 × 800. The footer remained visible. A pytest-qt
 check captured one accessible completion announcement without the file,
 path or session name. Actual speech and cross-display focus need testing.
+
+## Restored session warning
+
+The first layout tried to fit the full reason in the State column.
+At 1024 × 680 the cell truncated it. Moved State next to the session
+name, left the short state visible and placed the reason first in
+the plain-text details. Rechecked the three themes at both sizes
+above with the same input. The stored reason is available through
+the cell's accessible text and tooltip. After moving down with the
+keyboard to a drained or older session, the old reason clears.
