@@ -1,0 +1,53 @@
+name: Review Beta 3 in a fresh Windows profile
+on:
+  workflow_dispatch:
+  push:
+    branches: [review-windows-standard]
+    paths:
+      - .github/workflows/windows-profile.yml
+      - packaging/profile-test.ps1
+permissions:
+  actions: read
+  contents: read
+jobs:
+  standard-user:
+    runs-on: windows-2025
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Verify the preserved installer before use
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17367067866/zip" > review.zip
+          echo 'dce5052e60bae7367115c0982f0cacd0d21bb1a2970ef385bf92bce79c23d556  review.zip' | sha256sum -c -
+          unzip -p review.zip CyberSentinel-Setup.exe > Setup.exe
+          echo '6a949db04b84d4ad9738bbbcbbb47b7a67b237fe3eec523936a07e5e73e6696f  Setup.exe' | sha256sum -c -
+      - name: Exercise a disposable non-administrator profile
+        shell: pwsh
+        run: |
+          $name = 'ReviewΩ'
+          $secret = ConvertTo-SecureString ("aB7!" + [Guid]::NewGuid().ToString('N')) -AsPlainText -Force
+          $account = New-LocalUser -Name $name -Password $secret
+          try {
+            $users = Get-LocalGroup -SID S-1-5-32-545
+            if ($account.SID.Value -notin (Get-LocalGroupMember $users).SID.Value) {
+              Add-LocalGroupMember -Group $users -Member $account
+            }
+            $stage = New-Item -ItemType Directory -Path C:\SentinelReview
+            Copy-Item Setup.exe, packaging/profile-test.ps1 $stage.FullName
+            $app = "C:\Users\$name\AppData\Local\Programs\CyberSentinel"
+            foreach ($file in 'C:\SentinelReview\Setup.exe', "$app\CyberSentinel.exe", "$app\unins000.exe") {
+              New-NetFirewallRule -DisplayName 'Sentinel review only' -Direction Outbound -Action Block -Program $file | Out-Null
+            }
+            if (Get-NetFirewallProfile | Where-Object Enabled -ne True) { throw 'Firewall profile is inactive' }
+            $credential = [PSCredential]::new("$env:COMPUTERNAME\$name", $secret)
+            $p = Start-Process powershell.exe -Credential $credential -LoadUserProfile -WorkingDirectory $stage.FullName -ArgumentList '-NoProfile -NonInteractive -File C:\SentinelReview\profile-test.ps1' -PassThru -Wait
+            if ($p.ExitCode) { throw "Review step failed with code $($p.ExitCode)" }
+          } finally {
+            Remove-LocalUser -SID $account.SID
+          }
