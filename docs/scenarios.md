@@ -87,3 +87,32 @@ without implying authentication failure. Unsupported messages remain
 unresolved. The upstream labels evaluate address extraction only. This
 positive-only slice cannot estimate precision, attack recall or real-world
 prevalence. Future parser tuning needs a new unseen evaluation set.
+
+## PAM filter comparison · December 20, 2026
+
+The [Fail2ban pam-generic fixture](https://github.com/fail2ban/fail2ban/blob/61799e15e1dd4389dea0cc7595da0a287835a177/fail2ban/tests/files/logs/pam-generic)
+is a different upstream source from the SSH exercise. Obtain it separately
+under the [upstream license](https://github.com/fail2ban/fail2ban/blob/61799e15e1dd4389dea0cc7595da0a287835a177/COPYING).
+Save the unchanged raw bytes locally and run
+`python -m benchmarks.pam_labels /path/to/pam-generic`. A digest check
+prevents silent fixture changes. No external log rows are included here.
+
+For each of nine filter annotations, the comparison predicts a match if
+the next row parses as a failed authentication with a numeric address and
+no error. It compares that prediction against the upstream filter label,
+then separately checks whether an upstream positive has the expected
+address. No DNS lookup runs.
+
+| Source revision | TP | TN | FP | FN | Correct IP on numeric positives |
+|---|---:|---:|---:|---:|---:|
+| 08ea526 | 4 | 0 | 1 | 4 | 3 of 4 |
+| After PAM field handling update | 4 | 0 | 1 | 4 | 4 of 4 |
+
+Four positive rows carry hostnames. These now retain the name as
+source_host without manufacturing an IP. The negative is an older PAM
+format the upstream filter intentionally excludes. The reader recognizes
+its failure text, so the disagreement remains. Free text in a trailing
+account name previously overwrote a peer on one row. The regression checks
+now cover peer-like text in both username positions. The updated parser
+was developed using these disagreements. This is a development set, not
+a blind test or a measure of incident detection accuracy.

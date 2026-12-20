@@ -284,15 +284,28 @@ def _auth(message: str) -> Event | None:
             "user": session[2],
         }
     if "authentication failure" in message:
-        pam = dict(re.findall(r"\b(user|rhost|ruser)=(\S+)", message))
-        return {
+        # The final user field is free text. Never parse its contents as
+        # additional remote address fields. Retain the original line.
+        before, _, target = message.partition(" user=")
+        remote = re.search(r"(?:^|\s)ruser=(.*?)(?=\s+rhost=|$)", before)
+        peers = re.findall(r"(?:^|\s)rhost=(\S*)", before)
+        peer = peers[-1] if peers else None
+        result: Event = {
             "category": "auth",
             "action": "authentication",
             "outcome": "failure",
-            "ip": pam.get("rhost"),
-            "user": pam.get("ruser") or pam.get("user"),
-            "target_user": pam.get("user"),
+            "ip": peer,
+            "user": (remote[1] if remote else None) or target or None,
+            "target_user": target or None,
         }
+        if peer and len(peer) <= 253 and re.search("[A-Za-z]", peer):
+            labels = peer.removesuffix(".").split(".")
+            if len(labels) > 1 and all(
+                re.fullmatch(r"[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?", label)
+                for label in labels
+            ):
+                result.update(ip=None, source_host=peer)
+        return result
     return None
 
 

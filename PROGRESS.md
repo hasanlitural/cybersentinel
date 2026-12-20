@@ -300,3 +300,14 @@ The subsequent evidence checkpoint changes documentation only.
   Narrator and mixed displays, native runtime updates and source compliance,
   a longer live soak and independent incident labels. Review the security
   notice before using the archived installer. Keep public distribution on hold.
+
+## Beta 3 candidate · December 20, 2026
+
+Preserve 4ecca80 and both prior beta branches. 08ea526 adds pinned Windows
+runtime checks, hash-guarded retirement of old native files and a four-job
+Python/platform matrix plus security checks. The isolated local Qt 6.12.1
+suite passed 244 tests at 90% coverage, with one Qt test constructor
+deprecation warning. The subsequent PAM change passed 69 reader and
+scenario tests. [PAM fixture comparison](docs/scenarios.md) records an
+attribution fix with unchanged filter disagreement counts. Recheck the
+installer on the actual release revision before distribution.

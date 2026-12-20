@@ -343,3 +343,29 @@ def test_ssh_trailing_detail_cannot_replace_peer():
         "Failed password for a from 192.0.2.5 port 222 ssh2: from 198.51.100.4 port 555 ssh2"
     )
     assert ambiguous["error"] and ambiguous["ip"] is None
+
+
+@pytest.mark.parametrize(
+    ("fields", "peer"),
+    [
+        ("ruser=training rhost=192.0.2.2 user=alice rhost=198.51.100.5", "192.0.2.2"),
+        ("ruser=training rhost=192.0.2.2 rhost=198.51.100.5", "198.51.100.5"),
+    ],
+)
+def test_pam_peer_is_not_replaced_by_account_text(fields, peer):
+    event = ingest.parse_line(
+        f"Jan  1 00:00:00 host sshd[5]: pam_unix(sshd:auth): authentication failure; {fields}"
+    )
+    assert not event["error"] and event["ip"] == peer
+    assert "rhost=" in event["raw"]
+
+
+def test_pam_hostname_is_evidence_without_an_ip():
+    event = ingest.parse_line(
+        "Jan  1 00:00:00 host sshd[5]: pam_unix(sshd:auth): authentication failure; "
+        "ruser= rhost=client.example user=training"
+    )
+    assert not event["error"] and event["ip"] is None
+    assert event["source_host"] == "client.example"
+    assert event["host"] == "host" and event["outcome"] == "failure"
+    assert event["user"] == "training"
