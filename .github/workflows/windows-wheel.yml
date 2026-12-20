@@ -40,9 +40,11 @@ jobs:
                   assert not z.read(name).startswith((b"MZ", b"\x7fELF"))
           PY
       - name: Obtain pinned dependencies directly from PyPI
-        run: python -m pip --isolated download --only-binary=:all: --require-hashes -r packaging/windows-py314.lock -d deps
+        run: |
+          python -m pip --isolated download --only-binary=":all:" --require-hashes -r packaging/windows-py314.lock -d deps
       - run: python -m venv review
-      - run: ./review/Scripts/python.exe -m pip --isolated install --no-index --find-links=deps --only-binary=:all: --require-hashes -r packaging/windows-py314.lock
+      - run: |
+          ./review/Scripts/python.exe -m pip --isolated install --no-index --find-links=deps --only-binary=":all:" --require-hashes -r packaging/windows-py314.lock
       - run: ./review/Scripts/python.exe -m pip --isolated install --no-index --no-deps (Get-Item dist/*.whl).FullName
       - run: ./review/Scripts/python.exe -m pip check
       - name: Launch the installed application away from the checkout
