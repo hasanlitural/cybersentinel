@@ -140,3 +140,17 @@ def test_live_invalid_input(tmp_path):
     f.write_bytes(b"binary\0record\n")
     with pytest.raises(ValueError, match="UTF-8"):
         list(tail.poll())
+
+
+def test_web_peer_exercise_preserves_unattributed_evidence(tmp_path):
+    path = Path("docs/web-peers.log.sample")
+    store = Store(tmp_path)
+    sid = analyze(store, [path], "Peer exercise")
+    count, events = store.page(sid, "events")
+    assert count == 3 and store.history()[0]["errors"] == 1
+    assert events[-1]["raw"] == path.read_text(encoding="utf-8").splitlines()[-1]
+    assert events[-1]["error"] == "Ambiguous web client"
+    assert {row["ip"] for row in store.page(sid, "ips")[1]} == {
+        "192.0.2.3",
+        "2001:db8::2",
+    }

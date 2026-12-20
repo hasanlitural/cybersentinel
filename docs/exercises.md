@@ -1,6 +1,6 @@
-# Five offline log investigation exercises
+# Six offline log investigation exercises
 
-Use an empty training workspace. Both inputs are fictional and can be shared
+Use an empty training workspace. The included training inputs are fictional and can be shared
 with a bug report. Keep real evidence private.
 
 ## Which event happened first?
@@ -109,3 +109,22 @@ the event time. Request contemporaneous resolver or endpoint records.
 Neither failure alone establishes a compromise. Compare the
 [upstream filter evaluation](scenarios.md#pam-filter-comparison--december-20-2026)
 before drawing conclusions about coverage.
+
+## When should a client address stay unknown?
+
+Use source from 0ba13e3 or later. Import the [web error sample](web-peers.log.sample)
+in Auto mode. Before opening IP intelligence, write down which addresses
+you would associate with each line. Inspect the raw evidence in Event
+explorer and compare the parser result.
+
+| Row | Expected client | Reason |
+|---|---|---|
+| 1 | 2001:db8::2 | Brackets enclose an IPv6 literal. The following 443 is a port. |
+| 2 | 192.0.2.3 | A single client field identifies a peer. |
+| 3 | Unknown | Two client fields conflict. The record is retained with an error. |
+
+Expect three events, one record error and two observed client addresses.
+The last record cannot justify an address-based action. Request a trusted
+proxy log with an independent request identifier before attributing it.
+A peer may itself be a proxy. Compare the
+[external fixture results](scenarios.md#independent-web-error-peer-check).

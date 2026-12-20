@@ -1,3 +1,12 @@
+# Source after Beta 3
+
+- Retain conflicting Nginx client fields for review without attributing a
+  peer. Recognize additional Apache IPv6 and syslog error formats.
+- Report unread bytes during monitoring. Warn on stop or rotation with
+  known unread data and preserve the reason in session history.
+- Verify the preserved installer under a fresh Windows standard account.
+  Exclude combined standalone binaries from new CI artifact uploads.
+
 # 1.0.0b3 · unsigned review candidate
 
 - Update Qt to 6.12.1 and Windows packaging to CPython 3.14.11,

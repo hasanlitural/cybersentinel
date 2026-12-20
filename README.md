@@ -4,9 +4,14 @@ CyberSentinel is an offline desktop application for investigating security logs.
 
 **Beta 3 is an unsigned review candidate.** Public standalone binary distribution is on hold pending [native security and license checks](docs/licensing.md#beta-3-review-boundaries--december-20-2026). For evaluation, use the source instructions below and synthetic data. No account, server or API key is required.
 
-[Five investigation exercises](docs/exercises.md) · [Candidate changes](CHANGELOG.md) · [Verification record](PROGRESS.md) · [Remaining gates](REQUIREMENTS.md)
+[Six investigation exercises](docs/exercises.md) · [Candidate changes](CHANGELOG.md) · [Verification record](PROGRESS.md) · [Remaining gates](REQUIREMENTS.md)
 
 ![Dark overview showing the four included log samples](docs/screens/overview.png)
+
+New to the project? [Investigate three web errors](docs/exercises.md#when-should-a-client-address-stay-unknown)
+to see how the current parser handles conflicting evidence.
+[Check an external fixture](docs/scenarios.md#independent-web-error-peer-check)
+or [contribute a regression test](CONTRIBUTING.md#pick-a-first-contribution).
 
 ## Install and launch
 
@@ -24,7 +29,7 @@ Use an unsigned review build only after confirming its provenance and SHA-256 di
 [Download the current source](https://github.com/hasanlitural/cybersentinel/archive/refs/heads/main.zip)
 or clone the repository. Extract the archive first. Open a terminal in the
 folder containing pyproject.toml. The source is ahead of the beta even
-though its package version still reads 1.0.0b2. Record the commit when reporting issues.
+though its package version still reads 1.0.0b3. Record the commit when reporting issues.
 
 **Windows PowerShell** with Python 3.12
 

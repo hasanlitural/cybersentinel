@@ -1,0 +1,3 @@
+[Wed Jan 08 04:15:12.001 2025] [core:error] [client [2001:db8::2]:443] failed
+2025/01/08 04:15:13 [error] failed, client: 192.0.2.3, server: training
+2025/01/08 04:15:14 [error] failed, client: 192.0.2.1, server: lab, client: 198.51.100.8, server: proxy

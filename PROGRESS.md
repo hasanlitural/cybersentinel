@@ -461,3 +461,9 @@ statement coverage. See docs/reliability.md and the tracked visual audit.
   state had no accessible text for the stored warning. Reopened a temporary
   database and verified keyboard selection across a partial session, a
   drained session and an older row without a reason. See the visual audit.
+
+- [Verification at e68736f](https://github.com/hasanlitural/cybersentinel/actions/runs/50659140461)
+  passed after historical digest review. The headless and separate
+  Windows installation workflows passed too. Added a sixth SOC exercise
+  and a service regression. Its three records produced exactly one error
+  and two attributed peers. The original conflicting record was preserved.

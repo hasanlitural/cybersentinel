@@ -55,6 +55,14 @@ verification commands, platform, remaining limitations and migration impact.
 - [Test keyboard access with Narrator](https://github.com/hasanlitural/cybersentinel/issues/6) using the synthetic sign-in sample.
 - [Compare two authentication formats](https://github.com/hasanlitural/cybersentinel/issues/7) with independently labeled records.
 
+For a first local change, run the [web peer exercise](docs/exercises.md#when-should-a-client-address-stay-unknown).
+Choose a valid error envelope with an unusual but documented client format.
+Provide a synthetic documentation address, a reference for the format and
+a negative control where similar text occurs inside the request. Verify the
+raw event survives and a rejected address never appears in IP intelligence.
+Keep the upstream comparison files unchanged. A new external comparison
+should use fresh, licensed annotations selected before evaluating the parser.
+
 Start with a focused check such as `python -m pytest -q tests/test_ingest.py`.
 Use a disposable checkout for the three legacy scripts if you have personal
 settings in .env. Exclude local data from commits and issue attachments.
