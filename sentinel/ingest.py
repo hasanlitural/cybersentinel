@@ -15,6 +15,8 @@ from ipaddress import ip_address
 from pathlib import Path
 from typing import Any, TextIO
 
+from . import evtx
+
 Event = dict[str, Any]
 MAX_RECORD = 65536
 MAX_DOCUMENT = 8 * 1024 * 1024
@@ -385,6 +387,60 @@ _ALIASES = {
 }
 
 
+def windows_record(raw: str) -> Event:
+    """Map rendered XML while reserving security IDs for the auditing provider."""
+    from defusedxml import ElementTree
+
+    if len(raw) > MAX_RECORD:
+        raise ValueError("Oversized EVTX record")
+    ns = "{http://schemas.microsoft.com/win/2004/08/events/event}"
+    try:
+        root = ElementTree.fromstring(raw, forbid_dtd=True)
+    except ElementTree.ParseError as exc:
+        raise ValueError("Malformed EVTX XML") from exc
+    system = root.find(ns + "System")
+    if root.tag != ns + "Event" or system is None:
+        raise ValueError("Expected Windows event system metadata")
+    provider = system.find(ns + "Provider")
+    time = system.find(ns + "TimeCreated")
+    code = system.findtext(ns + "EventID") or ""
+    if not re.fullmatch(r"[0-9]{1,5}", code) or int(code) > 65535:
+        raise ValueError("Invalid Windows event ID")
+    source = provider.get("Name") if provider is not None else None
+    channel = system.findtext(ns + "Channel")
+    fields = {}
+    for data in root.findall(ns + "EventData/" + ns + "Data"):
+        key = data.get("Name")
+        if key:
+            if key in fields:
+                raise ValueError("Duplicate named EVTX field")
+            fields[key] = data.text
+    host = system.findtext(ns + "Computer")
+    extra = {
+        "EventID": code,
+        "Channel": channel,
+        "Provider": source,
+        "Computer": host,
+        "EventData": fields,
+    }
+    audited = source == "Microsoft-Windows-Security-Auditing" and channel == "Security"
+    login = audited and code in ("4624", "4625")
+    return _event(
+        raw,
+        "evtx",
+        extra=extra,
+        host=host,
+        original_time=time.get("SystemTime") if time is not None else None,
+        event_id=code if audited else None,
+        category="auth" if login else "windows",
+        user=fields.get("TargetUserName"),
+        ip=fields.get("IpAddress"),
+        port=fields.get("IpPort"),
+        action="login" if login else None,
+        outcome=("success" if code == "4624" else "failure") if login else None,
+    )
+
+
 def _journal(raw: str, item: dict) -> Event:
     """Read journalctl JSON without using the host clock or running journalctl."""
     stamp = item["__REALTIME_TIMESTAMP"]
@@ -535,6 +591,9 @@ def _open(path: Path) -> Iterator[TextIO]:
 
 def preview(path: Path) -> str:
     """Return a bounded preview, without writing, executing or rendering content."""
+    if Path(path).suffix.lower() == ".evtx":
+        evtx.check(Path(path))
+        return "Windows EVTX archive. Events will be read locally during analysis."
     with _open(Path(path)) as stream:
         data = stream.read(4096)
         if "\0" in data:
@@ -660,6 +719,14 @@ def read_events(path: Path, mode: str = "Auto") -> Iterator[Event]:
     if mode not in MODES:
         raise ValueError("Unknown log format")
     path = Path(path)
+    if mode == "Auto" and path.suffix.lower() == ".evtx":
+        seen = False
+        for record in evtx.records(path, MAX_RECORD):
+            seen = True
+            yield windows_record(record)
+        if not seen:
+            raise ValueError("No records found")
+        return
     with _open(path) as stream:
         if mode == "Auto":
             mode = _detect(path, stream.read(4096).lstrip())

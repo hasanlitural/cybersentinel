@@ -44,7 +44,7 @@ Try two short [investigation exercises](docs/exercises.md) on time zones and fal
 
 ## Analysis boundaries
 
-- [Import formats](docs/formats.md) include OpenSSH, PAM, traditional syslog, Apache/Nginx, selected firewall and DNS records, CSV, JSON, JSON Lines, Windows JSON exports and plain text. Convert binary EVTX before import. Yearless records assume the current UTC year. Review time assumptions before combining sources.
+- [Import formats](docs/formats.md) include OpenSSH, PAM, traditional syslog, Apache/Nginx, selected firewall and DNS records, CSV, JSON, JSON Lines, Windows JSON exports and plain text. The current Windows source reads saved EVTX files in Auto mode. Beta 2 and Linux require JSON exports. Yearless records assume the current UTC year. Review time assumptions before combining sources.
 - Each session accepts up to 32 files and 256 MiB. The desktop limits event and finding counts to approximately 250,000 each. Supply files in time order. Repeats remain visible and can contribute to thresholds.
 - The desktop has [22 built-in indicators](docs/detection.md), constrained literal custom rules and 13 offline Enterprise ATT&CK v17.1 references. IP scores reflect local observations. [Model limits](docs/models.md) include a bounded sample and a 20-row minimum. Disable models in Settings by setting the tail to zero.
 - **Live monitoring** reads authorized UTF-8 files from the beginning, then polls for complete appended lines. Current source supports [multiple files or a folder](docs/reliability.md#folder-monitoring-in-current-source). Beta 2 reads one file. Stop to finalize address scores. Rotation can lose or repeat records. There is no background daemon.

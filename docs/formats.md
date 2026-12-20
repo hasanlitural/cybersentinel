@@ -12,7 +12,7 @@ Choose **Auto** for mixed text lines. The reader looks at the first 4,096 charac
 | DNS | dnsmasq query[type] and BIND client query lines. |
 | CSV | Comma-delimited header and one physical line per record, up to 256 distinct column names of at most 128 characters each. |
 | JSON | One object, an array, or a list under events, logs, records, data or entries. Maximum 8 MiB per document. |
-| JSON Lines | One JSON object per physical line, including structured application records or flat Windows event exports. Binary EVTX is unsupported. |
+| JSON Lines | One JSON object per physical line, including structured application records or flat Windows event exports. Use this route for Beta 2 and Linux. |
 
 Use UTF-8 with optional BOM or BOM-marked UTF-16. Newline-delimited records stream in source order. Blank lines are ignored. Oversized records (over 65,536 decoded characters), invalid encodings, binary data, unusable headers and malformed JSON documents stop the import. Malformed individual CSV and JSON Lines records remain visible with an error. Convert large arrays to JSON Lines. Live ingestion uses UTF-8 and complete individual lines only.
 
@@ -42,3 +42,23 @@ _HOSTNAME and _COMM provide host and process when present. Only sshd,
 sshd-session and sshd-auth select SSH message interpretation. Unsupported
 binary, null or repeated messages and invalid clocks are flagged. The raw
 record and extra fields remain available.
+
+## Windows EVTX archives · source after Beta 2
+
+On Windows, choose **Import logs**, select a saved .evtx file on a trusted
+local drive and keep Auto. The preview checks the signature. Analysis
+uses the local Windows Event Log API to read the file in forward order.
+It does not subscribe to a live channel, execute the logged text or load
+provider message resources. Use an up-to-date Windows installation and
+a non-administrator account. Do not open archives of uncertain origin
+outside an isolated environment.
+
+The raw field contains Windows-rendered event XML. Preserve the original
+archive separately for forensic examination. The XML timestamp retains
+seven fractional digits if present. The normalized UTC timestamp has
+microsecond precision. Security channel records from the Windows Security
+Auditing provider map 4624 and 4625 to login outcomes. Other providers
+retain their event ID in extra metadata to avoid collisions. Repeated
+named data fields, oversized rendered records (65,536 UTF-16 units) and
+unsupported archives stop the import. XML DTDs and external entities
+are forbidden. Export JSON for Linux or the frozen Beta 2 application.

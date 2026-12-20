@@ -26,3 +26,4 @@ setuptools==84.2.1
 shiboken6==6.11.3
 threadpoolctl==3.8.0
 tzdata==2026.6
+defusedxml==0.7.1

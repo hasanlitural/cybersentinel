@@ -248,3 +248,10 @@ passed a 220-test Linux run including a Qt folder dialog and stop test,
 then all ten resilience tests after the additional opt-in and hard-link
 test. The deployment limits are in docs/reliability.md. Watch current
 main CI for Windows checks. No change to the Beta 2 artifacts.
+
+## EVTX source milestone
+
+Eight new XML and input tests reproduced missing support. The parser and
+existing reader checks passed 58 tests on Debian. The native Windows API
+requires CI verification with the runner-generated synthetic record.
+Beta 2 remains unchanged. No claim of general EVTX compatibility.

@@ -82,6 +82,16 @@ jobs:
       - if: matrix.python == '3.11'
         run: python -m pip install -r requirements-dev.txt
       - run: python -m pip check
+      - name: Export a synthetic EVTX record on the disposable Windows runner
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $fixture = Join-Path $env:RUNNER_TEMP 'Training Ω.evtx'
+          eventcreate.exe /T INFORMATION /ID 917 /L APPLICATION /SO CyberSentinelFixture /D "CyberSentinel synthetic event"
+          if ($LASTEXITCODE -ne 0) { throw 'Synthetic event creation failed' }
+          wevtutil.exe epl Application "$fixture" "/q:*[System[Provider[@Name='CyberSentinelFixture']]]"
+          if ($LASTEXITCODE -ne 0) { throw 'Fixture export failed' }
+          "CYBERSENTINEL_TEST_EVTX=$fixture" >> $env:GITHUB_ENV
       - name: Test desktop and services
         id: tests
         run: python -m pytest tests --cov=sentinel --cov-report=term-missing -ra --junitxml=results.xml
