@@ -15,8 +15,26 @@ self-attested role of **Primary maintainer**.
 | Public open source | GitHub reports public visibility and MIT on main. The [license](LICENSE) names Tural Hasanli. Third-party terms remain separate. |
 | Active maintenance | [Beta 2 checks](https://github.com/hasanlitural/cybersentinel/actions/runs/50597750806) passed at c1623fe. Ubuntu passed 182 tests per Python version. Windows passed 178 with four filesystem skips. [Upgrade regression](https://github.com/hasanlitural/cybersentinel/commit/c1623fe) and [concurrent monitoring](https://github.com/hasanlitural/cybersentinel/commit/36e0011) document recent work. |
 | Responsibilities | The original creator and owner reports responsibility for direction, development oversight, architecture, security review, testing, documentation, releases and repository administration. GitHub confirms the public profile and repository owner. |
-| Educational value | [Two investigations](docs/exercises.md) teach time normalization and the need for corroboration. The [56-case benchmark](docs/scenarios.md) exposes six false alarms and six misses. It measures synthetic cases only. |
+| Educational value | [Four exercises](docs/exercises.md) cover time normalization, corroboration, journal provenance and offline address lists. The [56-case benchmark](docs/scenarios.md) exposes six false alarms and six misses. It measures synthetic cases only. |
 | Usage and impact | The [repository API](https://api.github.com/repos/hasanlitural/cybersentinel) showed zero stars and zero forks on December 20. The [contributors endpoint](https://api.github.com/repos/hasanlitural/cybersentinel/contributors) returned only the owner. Traffic data was unavailable. No verified downloads, deployments or downstream adoption are claimed. |
+
+## Evidence since the installer build
+
+[Current source checks](https://github.com/hasanlitural/cybersentinel/actions/runs/50600989025) passed at c9a1b02. Ubuntu passed 242 tests on both Python versions. Windows passed 239 including the extra EVTX check, with four platform skips.
+
+- [Windows archive import](https://github.com/hasanlitural/cybersentinel/actions/runs/50600400899)
+  uses an event generated and exported on a disposable CI runner. The
+  [monitoring checks](https://github.com/hasanlitural/cybersentinel/actions/runs/50600159325)
+  cover multi-file rotation and folder discovery.
+- [Independent SSH parser evaluation](docs/scenarios.md#independent-ssh-source-benchmark)
+  measures source addresses on an upstream test fixture. Held-out matches
+  improved from four to eight of 28. Twenty remain unresolved. This result
+  is separate from attack detection and provides no evidence of user adoption.
+- [Sampling exercise](docs/models.md#sampling-sensitivity-after-beta-2)
+  shows why looking at the first 5,000 events misses late outliers.
+- [Installed component review](docs/licensing.md#installed-windows-review--december-20-2026)
+  records native runtime concerns. The installer remains unsigned and the
+  prerelease remains a draft. These newer source features are absent from it.
 
 ## Readiness
 

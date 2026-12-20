@@ -274,3 +274,29 @@ reports passed schema validation. The [native review](docs/licensing.md)
 identifies runtime versions predating security fixes. Do not distribute.
 The two IP parser boundary tests failed before the input caps, then all
 58 targeted tests passed. These are source safeguards only.
+
+## Verified source checkpoint · December 20, 2026
+
+Resume at the tip of main. Code revision c9a1b029d895e359ff6bc6c558cc696ed2f90a76
+passed [the main matrix](https://github.com/hasanlitural/cybersentinel/actions/runs/50600989025)
+and [headless verification](https://github.com/hasanlitural/cybersentinel/actions/runs/50600988975).
+The subsequent evidence checkpoint changes documentation only.
+
+- Ubuntu 24.04 on Python 3.11 and 3.12 passed 242 tests each. Windows
+  Server 2025 on Python 3.12 passed 239, including the additional native
+  EVTX test. Four skips require symlink privileges or POSIX FIFO support.
+  Each job passed the three original scripts. Local Debian passed 242
+  with 90% sentinel statement coverage. Static checks, dependency review
+  and isolated wheel installation passed within the workflow scope.
+- All 53 [matrix rows](REQUIREMENTS.md) are present. Recovered scope has
+  16 verified, two implemented with original criteria unverified, 32 partial
+  and three externally blocked sections. Missing subfeatures remain listed.
+- No new binaries replace Beta 2. The draft still targets c1623fe.
+  /workspace/beta2 holds the eleven original checksummed files. The separate
+  /workspace/review package includes private form material and must stay
+  outside Git. GitHub uploads and the program page remained inaccessible
+  after the cloud refresh. No application was sent.
+- Next gates include an offline Windows VM without development tools,
+  Narrator and mixed displays, native runtime updates and source compliance,
+  a longer live soak and independent incident labels. Review the security
+  notice before using the archived installer. Keep public distribution on hold.

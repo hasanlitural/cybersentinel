@@ -29,7 +29,7 @@ Both use synthetic data. The UTC example includes a reader regression test.
   legally shareable fixture for an additional authentication format. Compare
   true and false matches using the same window and grouping policy. Document
   excluded rows and source-specific limitations before proposing defaults.
-- **Measure sampling bias.** Compare model ranking on the current bounded
-  prefix with a fixed-seed reservoir. Publish the memory cost, latency and
-  number of late planted outliers retained. Avoid changing the default
-  until a reproducible benefit outweighs the loss of chronological context.
+- **Extend the [sampling comparison](docs/models.md#sampling-sensitivity-after-beta-2).**
+  Add periodically spaced outliers and compare at least three fixed seeds.
+  Report omissions and extra flags on ordinary rows separately. Keep labels
+  out of model inputs and preserve the existing late-burst baseline.

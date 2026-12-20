@@ -74,3 +74,16 @@ The active workspace was missing from the Qt accessible name. A failing
 QAccessible regression prompted full case names, dynamic sidebar actions
 and matching stop labels. A Space-key test checks both sidebar states
 with reduced motion. These checks do not establish Narrator compatibility.
+
+## Verification after the accessibility and reader changes
+
+At ea35e2f the eleven desktop tests passed at QT_SCALE_FACTOR 1.25 and 2
+in separate Linux offscreen runs. The additional folder monitor and indicator
+checks subsequently passed at default scale. The live source tests confirm
+folder scope, new file discovery and independent retries. The local IP result
+dialog showed a subnet match without logging the queried address in activity.
+The journal exercise yielded six literal matches but only five SSH records
+in the behavioral finding. No live service, external reputation response or
+real customer incident was simulated. See [evaluation](../docs/scenarios.md)
+for the 20 unresolved held-out SSH sources and unchanged false alarm counts.
+The [Windows review](../docs/licensing.md) leaves distribution gates open.
