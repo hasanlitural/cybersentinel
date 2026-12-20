@@ -75,7 +75,7 @@ _ACCESS = re.compile(
 )
 _SSH = re.compile(
     r"^(?P<result>Failed|Accepted) (?P<auth_method>\S+) for (?:invalid user )?"
-    r"(?P<user>\S+) from (?P<ip>\S+)(?: port (?P<port>\d+))?"
+    r"(?P<user>.+) from (?P<ip>\S+)(?: port (?P<port>\d+))?"
 )
 
 
@@ -227,8 +227,35 @@ def _dns(message: str) -> Event | None:
     }
 
 
+_SSHD = ("sshd", "sshd-session", "sshd-auth")
+
+
+def _disconnect(message: str) -> Event | None:
+    match = re.match(
+        r"^(?:error: )?(?:Connection (?:closed|reset) by|Received disconnect from|Disconnected from) "
+        r"(?P<peer>[0-9A-Fa-f:.]+)(?: |$)",
+        message,
+    )
+    if not match:
+        return None
+    peer = match["peer"]
+    if (
+        "Received disconnect from" in message
+        and peer.endswith(":")
+        and not peer.endswith("::")
+    ):
+        peer = peer[:-1]
+    return {"category": "network", "action": "disconnect", "ip": peer}
+
+
 def _auth(message: str) -> Event | None:
+    # OpenSSH may append free text after the protocol. If both portions
+    # contain a complete peer, leave the address unresolved.
     login = _SSH.match(message)
+    if login and (details := re.search(r" port [0-9]+ ssh[12]:", message)):
+        if re.search(r"\bfrom \S+ port [0-9]+", message[details.end() :]):
+            return {"category": "auth", "error": "Ambiguous SSH peer"}
+        login = _SSH.match(message[: details.end()])
     if login:
         fields = login.groupdict()
         result = fields.pop("result")
@@ -301,6 +328,12 @@ def _text(line: str, mode: str) -> Event:
         context = prefix.groupdict()
         context["original_time"] = context.pop("stamp")
     message = context.get("message", line)
+    if (
+        mode in ("Auto", "Auth")
+        and context.get("process") in _SSHD
+        and (disconnected := _disconnect(message))
+    ):
+        return _event(line, "auth", **context, **disconnected)
     for name, match in _MATCHERS.items():
         if mode in ("Auto", name) and (fields := match(message)):
             return _event(line, name.lower(), **context, **fields)
@@ -371,8 +404,8 @@ def _journal(raw: str, item: dict) -> Event:
         if isinstance(item.get(key), str):
             fields[name] = item[key]
     # A sender-supplied SYSLOG_IDENTIFIER alone must not select the SSH parser.
-    if fields.get("process") in ("sshd", "sshd-session", "sshd-auth"):
-        fields.update(_auth(message) or {})
+    if fields.get("process") in _SSHD:
+        fields.update(_auth(message) or _disconnect(message) or {})
     event = _event(raw, "json", extra=item, **fields)
     event.update(original_time=stamp, time=instant.isoformat(timespec="microseconds"))
     return event

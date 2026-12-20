@@ -35,3 +35,55 @@ performance. This exercise covers JSON input and rule correlation only. It
 does not measure anomaly models, other parsers or a deployment's base rates.
 Keep the [earlier authentication benchmark](detection.md) separate because
 its prediction criterion combines three rules.
+
+## Disagreement review
+
+The labels describe desired review decisions. Rules consume event evidence.
+The following review keeps the original labels, thresholds and denominators.
+
+| Case | Why the alert and disposition differ | Evidence to seek |
+|---|---|---|
+| AUTH-001 stale credential | Seven failures exceed five | Service owner and rotation history |
+| AUTH-005 approved shift | UTC night matches the unauthorized twin | Staff schedule and host timezone |
+| AUTH-007 fleet rollout | Three hosts meet the fan-out condition | Deployment authorization |
+| WIN-001 onboarding | Event 4720 records creation regardless of approval | Request and actor privileges |
+| NET-004 archive mirror | Repeated large successful responses meet the byte threshold | Asset role and transfer direction |
+| WEB-003 compliance check | Scanner identification also matches approved tools | Scope, time and source of audit |
+| AUTH-001 interrupted attempts | Two failures fall below five | Earlier attempts from other sensors |
+| AUTH-004 one failure then success | Requires three failures | Independent device and session evidence |
+| AUTH-007 two hosts | Requires three distinct targets | Normal host access for this user |
+| NET-001 partial denial | Three ports fall below ten | Logging coverage and dropped rows |
+| NET-004 single export | One large response falls below three | Sensitivity and authorization |
+| WEB-004 brief errors | Three errors fall below twenty | Request context and application traces |
+
+No threshold implementation defect emerged in these twelve cases.
+Lowering a threshold cannot supply the missing authorization context. The
+reader changes left all four baseline counts unchanged.
+
+## Independent SSH source benchmark
+
+Use the [Fail2ban 1.1.0 SSH test data](https://github.com/fail2ban/fail2ban/blob/61799e15e1dd4389dea0cc7595da0a287835a177/fail2ban/tests/files/logs/sshd)
+under its [upstream license](https://github.com/fail2ban/fail2ban/blob/61799e15e1dd4389dea0cc7595da0a287835a177/COPYING).
+Save the raw file separately as sshd. No upstream rows are redistributed.
+Run `python -m benchmarks.ssh_sources /path/to/sshd`, then append
+`--held-out` for the second partition. The script checks the source digest.
+
+Out of 153 annotation lines, 52 lacked a directly usable positive label
+and adjacent record with a literal expected address. The script groups
+eligible rows by canonical address. A first SHA-256 byte below 85 places
+that address in the held-out partition. It was scored after the parser
+changes. Rows may share other properties across partitions.
+
+| Partition | Correct before (617b44a) | Correct after | Missing after | Different after | Ambiguous after |
+|---|---:|---:|---:|---:|---:|
+| Development | 18/73 | 34/73 | 38 | 0 | 1 |
+| Held out | 4/28 | 8/28 | 20 | 0 | 0 |
+
+Before the change, the development group also had 54 missing and one
+incorrect address. The held-out group had 24 missing. A login now separates
+trailing protocol detail from the principal. If both parts name complete
+peers the reader records an error. Selected SSH disconnects supply a peer
+without implying authentication failure. Unsupported messages remain
+unresolved. The upstream labels evaluate address extraction only. This
+positive-only slice cannot estimate precision, attack recall or real-world
+prevalence. Future parser tuning needs a new unseen evaluation set.

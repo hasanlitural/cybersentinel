@@ -70,3 +70,25 @@ parameters first, separate later sessions by host and time, rerun the ranking
 within each new session, then compare against withheld analyst labels. Avoid
 sharing duplicate events or frequency counts across the split. Report both
 per-session and aggregate counts, including unscored observations.
+
+## Sampling sensitivity after Beta 2
+
+Run `python -m benchmarks.sampling`. The same 10,000 synthetic rows include
+20 unusually large transfers at the very end. Both estimators run on the
+same 5,000 selected rows, ordered by input position, with a 5% tail.
+Seed 23 generates inputs and seed 42 drives reservoir replacement. The
+stride example assumes a known total of exactly twice the capacity.
+
+| Selection | Late rows retained | IF flagged late | LOF flagged late | Other rows flagged by either | Selection ms | Peak traced bytes |
+|---|---:|---:|---:|---:|---:|---:|
+| Prefix | 0 | 0 | 0 | 427 | 110.6 | 2126801 |
+| Reservoir | 12 | 12 | 12 | 439 | 284.4 | 2144284 |
+| Every second row | 10 | 10 | 10 | 448 | 199.4 | 2144222 |
+
+One Debian 13 observation includes row generation, selection and ordering,
+excluding models and native memory. Neither estimator can recover omitted
+rows. Other flags can reflect variation among ordinary rows. These are
+size outliers without threat labels. A stride can systematically miss
+periodic activity. A reservoir changes peer frequencies and sacrifices
+the complete initial sequence. Keep the current prefix explicit until a
+broader comparison supports a user-selectable alternative.

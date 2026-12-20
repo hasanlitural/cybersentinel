@@ -78,3 +78,12 @@ On Debian 13 with Python 3.12.14 and the c1623fe reader, the run took
 240.61 seconds. All 10,800 lines matched in order across 11 rotations.
 This is a bounded concurrency check with time to drain the file. It does
 not address sustained overload, immediate deletion or multi-day uptime.
+
+## Higher sustained rate
+
+Run `python -c 'from benchmarks.monitor import monitor; monitor(4,400)'`.
+On Debian 13 the independent producer and reader preserved the exact
+sequence of 28,800 records across three rotations in 80.21 seconds.
+The producer issued 400 rows per second during active bursts, eight times
+the earlier rate, retaining the two-second drain periods. This stays below
+the configured 500-line poll bound. No overload guarantee follows.

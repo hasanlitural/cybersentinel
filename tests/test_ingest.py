@@ -305,3 +305,41 @@ def test_training_offsets_preserve_local_dates_at_one_instant():
     ]
     assert {row["time"] for row in rows} == {"2026-01-31T20:15:00.000000+00:00"}
     assert [row["raw"] for row in rows] == sample.read_text().splitlines()
+
+
+def test_ssh_uses_terminal_peer_after_ambiguous_user():
+    user = "trainer from 192.0.2.99 port 2222 ssh2"
+    row = ingest.parse_line(
+        f"Failed password for invalid user {user} from 198.51.100.3 port 31000 ssh2"
+    )
+    assert (row["user"], row["ip"], row["port"]) == (user, "198.51.100.3", 31000)
+
+
+@pytest.mark.parametrize(
+    "description",
+    [
+        "Connection closed by 203.0.113.8 port 42 [preauth]",
+        "Connection reset by 203.0.113.8 port 43",
+        "Received disconnect from 203.0.113.8: 11: closed",
+        "Disconnected from 203.0.113.8 port 123",
+    ],
+)
+def test_disconnect_is_not_login_failure(description):
+    row = ingest.parse_line(f"Jan  1 10:20:30 lab sshd[9]: {description}")
+    assert row["ip"] == "203.0.113.8"
+    assert row["outcome"] is None
+    assert row["action"] == "disconnect"
+    assert (
+        ingest.parse_line(f"Jan  1 10:20:30 lab logger[9]: {description}")["ip"] is None
+    )
+
+
+def test_ssh_trailing_detail_cannot_replace_peer():
+    row = ingest.parse_line(
+        "Failed password for trainer from 192.0.2.5 port 222 ssh1: ruser from 198.51.100.4"
+    )
+    assert row["ip"] == "192.0.2.5"
+    ambiguous = ingest.parse_line(
+        "Failed password for a from 192.0.2.5 port 222 ssh2: from 198.51.100.4 port 555 ssh2"
+    )
+    assert ambiguous["error"] and ambiguous["ip"] is None

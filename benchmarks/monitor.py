@@ -10,7 +10,7 @@ from sentinel.service import analyze
 from sentinel.store import Store
 
 
-def monitor(rounds: int = 12) -> None:
+def monitor(rounds: int = 12, batch: int = 50) -> None:
     with TemporaryDirectory() as root, ThreadPoolExecutor(max_workers=1) as pool:
         store = Store(Path(root))
         log = Path(root) / "live.log"
@@ -31,7 +31,7 @@ def monitor(rounds: int = 12) -> None:
                         reader.result()
                         raise RuntimeError("Reader stopped before the producer")
                     with log.open("a", encoding="utf-8") as stream:
-                        for _ in range(50):
+                        for _ in range(batch):
                             line = (
                                 f"2026-01-01T12:00:00Z host app: record {len(expected)}"
                             )

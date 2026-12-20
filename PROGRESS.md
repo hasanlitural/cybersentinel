@@ -214,3 +214,14 @@ Two new backup regressions failed before the change and passed afterward.
 All 18 backup and resilience tests passed. The reader checks file identity
 at each connection and refuses hard-linked databases. No schema migration.
 06453e4 adds journal export parsing on top of 1a9bdeb, whose CI passed.
+
+## SSH and evaluation milestone
+
+[617b44a](https://github.com/hasanlitural/cybersentinel/actions/runs/50599327069)
+passed CI. The independent [SSH fixture review](docs/scenarios.md) found
+one attribution error on development records. Six reader regressions
+cover ambiguous suffixes, usernames and disconnects. Held-out address
+matches improved from 4/28 to 8/28. The synthetic 56-case labels and
+results remain unchanged. Local pytest passed 205 with 90% sentinel
+statement coverage. Sampling and monitoring evidence is in docs/models.md
+and docs/reliability.md. No Beta 2 binaries were changed.
