@@ -65,3 +65,16 @@ with TemporaryDirectory() as root:
         assert db.execute("SELECT count(DISTINCT json_extract(data,'$.raw')) FROM records WHERE kind='events'").fetchone()[0]==20000
     print(elapsed,getrusage(RUSAGE_SELF).ru_maxrss/1024,store.history()[0])
 ```
+
+## Concurrent writer check
+
+Run `python -m benchmarks.monitor` in a source checkout. This takes about
+four minutes and uses a temporary workspace. A producer appends 50 unique
+lines every second for 18 seconds and waits two seconds before the next
+cycle. A separate worker polls every second. After 12 cycles the check
+compares every stored raw line in insertion order with the input sequence.
+
+On Debian 13 with Python 3.12.14 and the c1623fe reader, the run took
+240.61 seconds. All 10,800 lines matched in order across 11 rotations.
+This is a bounded concurrency check with time to drain the file. It does
+not address sustained overload, immediate deletion or multi-day uptime.

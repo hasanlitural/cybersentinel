@@ -142,3 +142,9 @@ the file version to 1.0.0.2, keeps ProductVersion at 1.0.0b2 and adds a
 cross-platform resource consistency test. The Windows upgrade assertion
 remains unchanged. The [updated overview](docs/screens/overview.png)
 came from that checkout with the bundled synthetic logs.
+
+The concurrent reader exercise stored all 10,800 lines in order in 240.61 s.
+See docs/reliability.md for timing and rotation constraints. Both original
+Beta 1 binaries were recovered in /workspace/beta1-recovered with matching
+pinned hashes. Its wheel and sdist are the CI versions. Its source archive
+was regenerated at 4631d20. The previous local archives were unavailable.
