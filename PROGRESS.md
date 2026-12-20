@@ -190,3 +190,11 @@ Verified public owner and MIT, created issues 6 and 7. Administrative API
 edits, traffic, application form access and draft asset uploads returned 403.
 Private reporting is disabled. Six user-confirmed form fields are mapped
 outside Git. No email, submission, public release or new adoption claim.
+
+## Distribution review
+
+a7d7869 restores the specification and public evidence. The Linux
+[provenance review](docs/licensing.md) accounts for 56 CPython files and
+the PyInstaller launcher. The local CycloneDX report passed strict validation.
+All 28 pinned build dependencies returned no known findings from pip-audit.
+Windows runtime rights, native advisories and corresponding source remain open.

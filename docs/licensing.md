@@ -62,3 +62,61 @@ The [final review build](https://github.com/hasanlitural/cybersentinel/actions/r
 at c1623fe was extracted separately. All 479 hashes matched its own
 inventory. The attribution counts and types of unmatched paths were the
 same as above. The archive digests differ between builds.
+
+## Beta 2 provenance review, December 20
+
+Run `python packaging/sbom.py /path/to/CyberSentinel > linux.cdx.json` on
+the trusted extracted directory. The CycloneDX 1.5 file covers 479 hashed
+native files, CPython and a superset of 28 Python build dependencies. It
+passed the CycloneDX strict JSON validator. For the Python subset, copy
+the lines after the two-line header of notices/build-inventory.txt to
+frozen.txt and run `pip-audit --no-deps --disable-pip -r frozen.txt`.
+PyPI reported no known vulnerabilities for all 28 pins on the review date.
+This excludes CPython, OS libraries, vendored native code and the installer.
+
+### Disposition of the 57 previously unmatched Linux files
+
+The CI log identified CPython 3.12.16 on Ubuntu 24.04 x64. Verified the
+[GitHub runner distribution](https://github.com/actions/python-versions/releases/tag/3.12.16-40260402378)
+archive against SHA-256
+`dec61ed20cd3e71143f1642ef9966945dea8ae4f3e96b306205a710da4f2191a`.
+Comparing its regular members by hash matched libpython and all 55 dynamic
+extensions. Python-LICENSE.txt also matched the distribution's LICENSE.txt.
+
+The last file is the packaged launcher. The reference Linux x64 run
+bootloader matched the PyInstaller 6.22.3 wheel RECORD. Comparing the two
+ELF LOAD ranges from readelf (-lW), file offsets 0–0x10550 and
+0x10d90–0x112e0 exclusive, found six changed bytes at offsets 40–43, 60
+and 62, in the section table metadata. The loaded program code and data
+matched. This identifies the loader only. The appended application archive
+differs by design. The bundled PyInstaller COPYING.txt includes the
+Bootloader Exception. Preserve it and review modifications separately.
+
+### Windows review and open obligations
+
+The [Inno Setup file log](https://github.com/hasanlitural/cybersentinel/actions/runs/50597750806/job/156125542412)
+lists python312.dll, ucrtbase.dll, VCRUNTIME140 and VCRUNTIME140_1, MSVCP
+libraries under PySide6 and renamed copies in wheel directories. It also
+lists both libcrypto-3 and libcrypto-3-x64, paired SSL libraries and Qt
+Core, Gui, Network, OpenGL, OpenGLWidgets, Svg, Test and Widgets. File
+names cannot establish their versions, origin or rights. Collect the
+installed directory inventory with the SBOM command on Windows and compare
+each runtime to the permitted files and holder's rights under the
+[Microsoft redistribution terms](https://learn.microsoft.com/en-us/cpp/windows/redistributing-visual-cpp-files).
+Review UCRT deployment separately, OpenSSL attribution for both copies,
+Inno Setup terms and the installed Qt plugins. No Windows clearance is claimed.
+
+### Qt distribution decision
+
+Both installed PySide6 Essentials and Shiboken 6.11.3 metadata offer
+LGPL-3.0-only, GPL-2.0-only or GPL-3.0-only. Their wheel file lists contain
+no separate license files. The Linux notices contain GPL-3, LGPL-3 and a
+replacement notice. Shared libraries are separate. Before distributing,
+provide prominent Qt attribution, preserve copyright and third-party
+notices, supply corresponding source for the exact covered libraries,
+patches and build scripts through a compliant distribution mechanism, and
+verify replacement with compatible modified libraries. Permit debugging
+of those changes. Record source checksums and installation instructions
+where required. General upstream links alone do not demonstrate compliance.
+See [LGPLv3 section 4](https://www.gnu.org/licenses/lgpl-3.0.html).
+Keep both builds private while these obligations and native advisories remain open.
