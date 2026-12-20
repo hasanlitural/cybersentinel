@@ -25,7 +25,7 @@ jobs:
           set -euo pipefail
           gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17367067866/zip" > review.zip
           echo 'dce5052e60bae7367115c0982f0cacd0d21bb1a2970ef385bf92bce79c23d556  review.zip' | sha256sum -c -
-          unzip -p review.zip CyberSentinel-Setup.exe > Setup.exe
+          pwsh -NoProfile -Command '[System.IO.Compression.ZipFile]::ExtractToDirectory("review.zip","review"); Move-Item review/CyberSentinel-Setup.exe Setup.exe'
           echo '6a949db04b84d4ad9738bbbcbbb47b7a67b237fe3eec523936a07e5e73e6696f  Setup.exe' | sha256sum -c -
       - name: Exercise a disposable non-administrator profile
         shell: pwsh
