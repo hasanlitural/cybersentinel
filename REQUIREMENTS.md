@@ -22,14 +22,14 @@ B = Externally blocked. Evidence for the release baseline is in
 |12|Security Overview|V|UTC interval keyboard drilldown and event counts tested|
 |13|Advanced Log Analyzer|P|Text, structured formats and journal JSON verified. Binary journals and EVTX missing|
 |14|Normalized Security Event Model|V|Original records, source fields and timezone regression in test_ingest|
-|15|Threat Detection Engine|P|22 rules evaluated. Independent labels needed|
+|15|Threat Detection Engine|P|22 rules evaluated. Independent SSH extraction evaluated. Attack labels needed|
 |16|Security Event Correlation|P|Entity windows available. Extend cross-source sequences|
-|17|Detection Rule Manager|P|Constrained editor present. Sigma import missing|
+|17|Detection Rule Manager|P|One unscoped Sigma JSON keyword supported. Scoped logic and YAML unsupported|
 |18|Machine Learning and Anomaly Analysis|P|IF and LOF tested. Bound 5,000 rows and quantify sample bias|
 |19|IP Intelligence and Risk Scoring|P|Local scoring available. Optional external lookup missing|
 |20|MITRE ATT&CK Integration|P|Partial mappings and attribution in docs/detection.md|
 |21|Incident Center|V|Timeline, evidence, notes and restored investigation checked|
-|22|Live Monitoring|P|Single file, 11 concurrent rotations. Multi-file and directory missing|
+|22|Live Monitoring|P|Single file, 28,800-row rate check. Multi-file and directory missing|
 |23|Reporting and Export|P|Four formats and redaction tested. Large reports can truncate|
 |24|Workspace and Analysis History|V|Persistence and private-copy upgrade test|
 |25|Database and Local Storage|P|SQLite recovery tested. Unencrypted files require OS protection|
@@ -40,7 +40,7 @@ B = Externally blocked. Evidence for the release baseline is in
 |30|Accessibility and Desktop Usability|B|Keyboard checks passed. Narrator and physical mixed DPI require Windows|
 |31|Automated Testing|V|Beta 2 CI matrix, legacy scripts and security scans|
 |32|Real Application GUI Testing|P|Qt event loop and three themes. Interactive clean OS checks pending|
-|33|Realistic Security Benchmarks|P|Synthetic paired controls. Independent licensed dataset pending|
+|33|Realistic Security Benchmarks|P|Synthetic controls and upstream SSH fixture. Real incident labels absent|
 |34|Windows Standalone Application|P|Unsigned installer and upgrade passed. Clean offline profile pending|
 |35|Linux Desktop Distribution|P|x86-64 tarball verified. Native licensing and portability remain|
 |36|PyPI Packaging|P|Wheel and sdist installed in CI. Registry rights and publication pending|

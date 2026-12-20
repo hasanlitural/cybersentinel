@@ -5,7 +5,7 @@ recursive-include tests *.py
 recursive-include packaging *.txt *.py *.desktop *.iss *.md GPL-3 LGPL-3
 include docs/*.md
 exclude .env
-include docs/demo.log.sample docs/example.html docs/offsets.jsonl docs/journal.jsonl
+include docs/demo.log.sample docs/example.html docs/offsets.jsonl docs/journal.jsonl docs/sigma-keyword.json
 include benchmarks/*.py
 include docs/screens/*.png
 include CONTRIBUTING.md SECURITY.md CODE_OF_CONDUCT.md CHANGELOG.md ROADMAP.md SUPPORT.md

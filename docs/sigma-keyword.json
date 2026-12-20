@@ -1,0 +1,11 @@
+{
+  "title": "Training SSH password failure",
+  "id": "796f20b2-99fa-4467-9be1-3c903fe97295",
+  "description": "Inspect the original text and process before attributing the failure.",
+  "level": "low",
+  "logsource": {},
+  "detection": {
+    "keywords": ["Failed password for "],
+    "condition": "keywords"
+  }
+}

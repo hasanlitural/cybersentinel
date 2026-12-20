@@ -143,3 +143,25 @@ ORGANIZATION HE/SHE REPRESENTS OR IS SPONSORED BY (IF ANY), THE MITRE CORPORATIO
 AGENTS, AND EMPLOYEES, DISCLAIM ALL WARRANTIES, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTY THAT
 THE USE OF THE INFORMATION THEREIN WILL NOT INFRINGE ANY RIGHTS OR ANY IMPLIED WARRANTIES OF MERCHANTABILITY OR
 FITNESS FOR A PARTICULAR PURPOSE.
+
+## Import one global Sigma keyword · source after Beta 2
+
+Download the [training JSON](sigma-keyword.json). Open Detection rules,
+choose Import JSON and review Details before confirming. This object adds
+one rule to the active set. The existing native JSON **list** format still
+replaces the whole set after confirmation. Keep a backup before changes.
+
+The accepted subset uses the six fields in the example. A canonical
+lowercase UUID is encoded in base32 for a stable SIG- identifier. Use a
+standard Sigma level, an explicitly empty logsource and one literal string
+in the keywords list. The condition must equal keywords. The reader rejects
+source restrictions, additional fields, YAML syntax, patterns, escapes,
+filters and compound conditions. Never remove a source restriction to force
+a conversion. No external rule code runs.
+
+The local rule performs a case-insensitive substring search on each raw
+record in future analyses. Import [the journal exercise](journal.jsonl)
+in a training workspace. The keyword matches six records including the copy
+from logger. The built-in AUTH-001 uses only the five SSH observations.
+Inspect why a text match and a behavioral indicator differ. Restore the
+previous revision afterward. Export writes native rules, not Sigma.

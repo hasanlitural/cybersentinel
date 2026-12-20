@@ -232,3 +232,10 @@ The accessible workspace context regression failed with the generic button
 name. With the fix the reduced-motion test passed using QAccessible and
 Space. Three actual Qt captures refreshed after da6aa39. See the tracked
 audit for counts and timings.
+
+## Constrained keyword import
+
+All eleven Qt desktop tests passed offscreen at both 125% and 200% with
+ea35e2f. Added one explicitly unscoped Sigma JSON keyword input with strict
+validation, stable IDs and active-list preservation. All 21 rule UI tests
+passed. Native lists retain replacement semantics. No YAML or general Sigma engine.

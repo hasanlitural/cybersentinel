@@ -24,6 +24,7 @@ FITNESS FOR A PARTICULAR PURPOSE.
 from __future__ import annotations
 
 import re
+from base64 import b32encode
 from collections import OrderedDict
 from collections.abc import Iterator
 from dataclasses import dataclass, field
@@ -31,6 +32,7 @@ from datetime import UTC, datetime
 from ipaddress import ip_address
 from typing import Any
 from urllib.parse import unquote_plus
+from uuid import UUID
 
 Record = dict[str, Any]
 SEVERITIES = ("INFO", "LOW", "MEDIUM", "HIGH", "CRITICAL")
@@ -326,6 +328,35 @@ _ADVICE = {
     "Network": "Check service ownership, allowed traffic and transfer volume at both endpoints.",
     "Web": "Check response status, application audit logs and authorized testing schedules.",
 }
+
+
+def sigma_keyword(data: dict) -> Record:
+    """Convert only one global Sigma keyword. Never drop a scoped predicate."""
+    required = {"title", "id", "description", "level", "logsource", "detection"}
+    if data.keys() != required or data["logsource"] != {}:
+        raise ValueError("Only a single unscoped Sigma keyword in JSON is supported.")
+    match = data["detection"]
+    if (
+        not isinstance(match, dict)
+        or match.keys() != {"keywords", "condition"}
+        or match["condition"] != "keywords"
+        or not isinstance(match["keywords"], list)
+        or len(match["keywords"]) != 1
+    ):
+        raise ValueError("Expected one keyword and the condition keywords.")
+    word = match["keywords"][0]
+    if not isinstance(word, str) or any(c in word for c in "*?\\"):
+        raise ValueError("Wildcards and escapes are unsupported.")
+    if not isinstance(data["id"], str) or str(UUID(data["id"])) != data["id"]:
+        raise ValueError("Expected a canonical lowercase UUID.")
+    code = "SIG-" + b32encode(UUID(data["id"]).bytes).decode().rstrip("=")
+    if data["level"] not in ("informational", "low", "medium", "high", "critical"):
+        raise ValueError("Unsupported Sigma level.")
+    severity = "INFO" if data["level"] == "informational" else data["level"].upper()
+    rule = _rule(code, data["title"], "Sigma keyword", severity, data["description"])
+    rule["contains"] = word
+    validate([rule])
+    return rule
 
 
 def validate(rules: object) -> None:

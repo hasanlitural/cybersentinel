@@ -41,7 +41,7 @@ def _unique(keys: list[tuple[str, object]]) -> dict:
     return result
 
 
-def read_rules(path: Path) -> list[dict]:
+def read_rules(path: Path, active: list[dict] | None = None) -> list[dict]:
     if str(path).startswith(("//", chr(92) * 2)) or not path.is_file():
         raise ValueError("Choose a regular JSON file.")
     with path.open("rb") as stream:
@@ -52,6 +52,8 @@ def read_rules(path: Path) -> list[dict]:
         rules = json.loads(data.decode("utf-8-sig"), object_pairs_hook=_unique)
     except RecursionError as exc:
         raise ValueError("Rule JSON is nested too deeply.") from exc
+    if isinstance(rules, dict) and active is not None:
+        rules = [*active, detect.sigma_keyword(rules)]
     detect.validate(rules)
     return rules
 
@@ -260,7 +262,7 @@ class RuleManager(QWidget):
         )
         if file:
             try:
-                self._confirm(read_rules(Path(file)))
+                self._confirm(read_rules(Path(file), self.versions[0][1]))
             except (ValueError, OSError) as exc:
                 self.description.setPlainText(f"Import failed. {exc}"[:250])
 

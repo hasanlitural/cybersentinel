@@ -153,3 +153,42 @@ def test_try_builtin_with_allowlist(manager):
     dialog.ignored.setText("192.0.2.1")
     dialog._test()
     assert "Matches: 0" in dialog.output.toPlainText()
+
+
+def test_keyword_import_preserves_active_rules_and_rejects_duplicates():
+    path = Path("docs/sigma-keyword.json")
+    combined = read_rules(path, detect.DEFAULTS)
+    assert combined[:-1] == detect.DEFAULTS
+    keyword = combined[-1]
+    assert keyword["severity"] == "LOW"
+    engine = detect.Engine([keyword])
+    assert engine.feed({"id": 1, "raw": "FAILED PASSWORD FOR test"})[0]["evidence"] == [
+        1
+    ]
+    assert not engine.feed({"id": 2, "raw": "successful login"})
+    with pytest.raises(ValueError):
+        read_rules(path, combined)
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"logsource": {"product": "windows"}},
+        {"level": "urgent"},
+        {"detection": {"keywords": ["word*"], "condition": "keywords"}},
+        {"detection": {"keywords": ["x", "y"], "condition": "keywords"}},
+        {"detection": {"keywords": ["x"], "condition": "not keywords"}},
+        {"detection": {"keywords": ["x"], "condition": "keywords", "filter": {}}},
+        {"detection": None},
+        {"id": "other"},
+        {"fields": ["name"]},
+    ],
+)
+def test_reject_lossy_sigma_import(tmp_path, change):
+    import json
+
+    data = json.loads(Path("docs/sigma-keyword.json").read_text())
+    path = tmp_path / "input.json"
+    path.write_text(json.dumps(data | change))
+    with pytest.raises(ValueError):
+        read_rules(path, detect.DEFAULTS)
