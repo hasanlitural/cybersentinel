@@ -15,7 +15,7 @@ self-attested role of **Primary maintainer**.
 | Public open source | GitHub reports public visibility and MIT on main. The [license](LICENSE) names Tural Hasanli. Third-party terms remain separate. |
 | Active maintenance | [Beta 2 checks](https://github.com/hasanlitural/cybersentinel/actions/runs/50597750806) passed at c1623fe. Ubuntu passed 182 tests per Python version. Windows passed 178 with four filesystem skips. [Upgrade regression](https://github.com/hasanlitural/cybersentinel/commit/c1623fe) and [concurrent monitoring](https://github.com/hasanlitural/cybersentinel/commit/36e0011) document recent work. |
 | Responsibilities | The original creator and owner reports responsibility for direction, development oversight, architecture, security review, testing, documentation, releases and repository administration. GitHub confirms the public profile and repository owner. |
-| Educational value | [Five exercises](docs/exercises.md) cover time normalization, corroboration, journal provenance, offline address lists and PAM attribution. The [56-case benchmark](docs/scenarios.md) exposes six false alarms and six misses. It measures synthetic cases only. |
+| Educational value | [Six exercises](docs/exercises.md) cover time normalization, corroboration, journal provenance, offline address lists, PAM attribution and conflicting web log fields. The [56-case benchmark](docs/scenarios.md) exposes six false alarms and six misses. It measures synthetic cases only. |
 | Usage and impact | The [repository API](https://api.github.com/repos/hasanlitural/cybersentinel) showed zero stars and zero forks on December 20. The [contributors endpoint](https://api.github.com/repos/hasanlitural/cybersentinel/contributors) returned only the owner. Traffic data was unavailable. No verified downloads, deployments or downstream adoption are claimed. |
 
 ## Source milestones after Beta 2
@@ -61,6 +61,28 @@ measures the time to drain 120,000 synthetic records across two watched files.
 The [Windows build](https://github.com/hasanlitural/cybersentinel/commit/6855743)
 pins and verifies native runtime inputs. These are maintenance examples.
 They do not establish independent use or production safety.
+
+## Recent verification
+
+[Updated source verification](https://github.com/hasanlitural/cybersentinel/actions/runs/50659643536)
+at d5af091 passed 268 tests per Ubuntu configuration and 265 per Windows
+configuration with four documented filesystem skips. The
+[Windows wheel check](https://github.com/hasanlitural/cybersentinel/actions/runs/50659485367)
+tested the same application code. These updates postdate the archived
+standalone installer.
+
+- [Standard Windows account](https://github.com/hasanlitural/cybersentinel/actions/runs/50658650728)
+  tested the archived installer in a fresh Unicode profile. A network-isolated
+  clean consumer machine is still a manual check.
+- [Web error comparison](docs/scenarios.md#independent-web-error-peer-check)
+  recorded 56 correct peer addresses and one unresolved conflict in 57
+  eligible records. Four were held out. The [sixth investigation](docs/exercises.md#when-should-a-client-address-stay-unknown)
+  reproduces why ambiguous input should remain unattributed.
+- [History issue 8](https://github.com/hasanlitural/cybersentinel/issues/8)
+  and [its implementation](https://github.com/hasanlitural/cybersentinel/commit/0ba13e3)
+  document a maintainer-led accessibility improvement. The change preserves
+  a warning when a session is reopened and clears it on record changes.
+  This work is not evidence of outside contributions.
 
 ## Readiness
 

@@ -467,3 +467,33 @@ statement coverage. See docs/reliability.md and the tracked visual audit.
   Windows installation workflows passed too. Added a sixth SOC exercise
   and a service regression. Its three records produced exactly one error
   and two attributed peers. The original conflicting record was preserved.
+
+## Recovery checkpoint after 7a10715
+
+[Main at d5af091](https://github.com/hasanlitural/cybersentinel/actions/runs/50659643536)
+passed both Ubuntu environments with 268 tests each. Windows 3.12 and
+3.14.11 each passed 265 with the four documented platform skips. Existing
+deprecation warnings remain. Security checks, all three legacy scripts,
+source packaging and [headless verification](https://github.com/hasanlitural/cybersentinel/actions/runs/50659643580)
+passed. The [separate Windows wheel test](https://github.com/hasanlitural/cybersentinel/actions/runs/50659485367)
+passed at 0ba13e3. Application modules are unchanged since that run.
+The local project-only wheel was smoke tested using installed Linux
+dependencies after the empty virtual environment lacked Qt. Its Python
+and asset contents matched the checkout. No standalone installer rebuild
+was required for this test. The preserved 5d8b970 installer predates the
+web attribution and monitoring changes. Keep its original hashes and
+review-only status.
+
+The December 20 Ubuntu archive comparison matched 91 library hashes
+across 84 packages. Retrieved and SHA-256 verified all 211 indexed source
+files across 64 source packages in the private review workspace. This
+does not close all native licensing or security checks. See docs/licensing.md
+and docs/windows-test.md. Preserve the separate review-next and candidate
+directories outside Git. Do not include private worksheets in releases.
+
+Repository visibility and MIT status were verified again. The About edit
+was denied by the GitHub integration (403). The description still covers
+only the CLI. Private vulnerability reporting is disabled. The six-field
+application worksheet is unsubmitted. No account email was recorded.
+Next review the outstanding manual checks in docs/windows-test.md and
+refresh the native inventory if any runtime or installer bytes change.

@@ -244,3 +244,40 @@ pip-audit reported no known vulnerabilities or skipped dependencies for
 31 Windows and 29 Linux Python pins. These counts include build tools.
 Native libraries, compiled-in code, the bootloader and installer require
 their own review. No Authenticode signature was present on the installer.
+
+### Ubuntu archive cross-check and Qt replacement
+
+On December 20, 2026, verified Ubuntu's signed noble, noble-updates and
+noble-security InRelease files with the archive key fingerprint above.
+The amd64 Packages and Sources indexes for main and universe matched
+their SHA-256 entries. For each of the 84 captured package revisions,
+downloaded the exact .deb from the indexed pool path, verified the archive
+digest and compared its regular shared-library members to the installed
+file hashes. All 91 expected native hashes matched. The source indexes
+mapped these versions to 64 source packages with 211 source files.
+The refreshed security pocket covered 38 revisions. All 38 met or
+exceeded the listed versions. The 46 absent entries have verified
+provenance but still need separate vulnerability review.
+
+For an independent comparison, use the CSV manifests accompanying the
+review copy. Verify signed index dates before use. Check the package name,
+architecture, version and archive digest, then inspect the regular members
+of `dpkg-deb --fsys-tarfile package.deb` without installing the package.
+Match the SHA-256 of each library to the corresponding SBOM entry.
+Vendor patches, embedded third-party terms and distribution obligations
+require separate examination.
+
+In a disposable extraction of 5d8b970, used GNU objcopy to add a
+non-loaded .review metadata section to libQt6Core.so.6. The resulting
+library had SHA-256
+`4a6194f1e1462127bdad3967410fef303c997365b526dcb3f50c6046f2989e58`.
+The Linux loader trace showed that exact location initialized and
+the application passed its installed smoke check. This demonstrates
+replacement without a startup hash lock. It does not verify a rebuilt
+Qt library, Windows replacement, ABI compatibility with other versions
+or completeness of corresponding source.
+
+The local review set also retained all 211 files in the Ubuntu source
+manifests, verified by SHA-256 against the signed indexes. These are the
+distribution package inputs. Other components including Qt wheels and
+Windows libraries require their own provenance and terms.

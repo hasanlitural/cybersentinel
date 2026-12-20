@@ -37,3 +37,19 @@ hash differs, if security software blocks installation or if elevation is reques
 Record the OS build, locale, scale, version, digest, expected and observed
 results. Share only redacted synthetic reproductions. Report security issues
 privately as described in [SECURITY.md](../SECURITY.md).
+
+## Automated coverage and remaining manual check
+
+[Review run 50658650728](https://github.com/hasanlitural/cybersentinel/actions/runs/50658650728)
+used the exact archived installer on Windows Server 2025. A new standard
+account had a Unicode profile name. The script requested German regional
+settings, restricted PATH and installed outbound firewall rules for the
+setup, application and uninstaller. Default installation, Start menu
+shortcut, synthetic smoke at 125% and 200%, and removal passed.
+
+The host still had network access and development tools. It cannot establish
+how a clean disconnected consumer PC behaves, verify speech output or test
+dragging between displays. Keep those results separate. For issue 6,
+record the first unreachable control, the keys used, expected focus,
+actual Narrator speech and whether restarting at the second scale helps.
+Do not attach private event data.
