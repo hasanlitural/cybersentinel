@@ -123,8 +123,8 @@ def _event(raw: str, parser: str, **fields: Any) -> Event:
             event[name] = None
         elif address:
             try:
-                if "%" in address:
-                    raise ValueError("Zone identifiers unsupported")
+                if len(address) > 45 or "%" in address:
+                    raise ValueError("Oversized or scoped address")
                 event[name] = str(ip_address(address))
             except ValueError:
                 errors.append(f"Invalid {name}")
@@ -748,6 +748,8 @@ def read_events(path: Path, mode: str = "Auto") -> Iterator[Event]:
 
 def match_indicator(path: Path, address: str, stop: StopEvent) -> str | None:
     """Compare a selected address locally with an authorized plain-text feed."""
+    if len(address) > 45 or "%" in address:
+        raise ValueError("Invalid selected address.")
     target = ip_address(address)
     best = None
     count = 0
@@ -763,7 +765,7 @@ def match_indicator(path: Path, address: str, stop: StopEvent) -> str | None:
             if not value:
                 continue
             try:
-                if "%" in value:
+                if len(value) > 49 or "%" in value:
                     raise ValueError
                 network = ip_network(value, strict=True)
             except ValueError as exc:

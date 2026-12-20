@@ -1,3 +1,19 @@
+# Unreleased · source after Beta 2
+
+- Read saved EVTX through the Windows event API. Import Linux journal JSON
+  exports offline. Keep host provenance for SSH failures and disconnects.
+- Monitor multiple named logs or a bounded folder. Check a selected IP
+  against a local address list. Import a strictly limited global keyword
+  from Sigma JSON. See the [training exercises](docs/exercises.md).
+- Reject replaced or hard-linked workspace files. Verify the affected
+  database before reopening. No schema migration is required.
+- Expose full workspace names and current sidebar actions to accessibility
+  clients. Review [current status](REQUIREMENTS.md) and [CI](PROGRESS.md)
+  for evidence and remaining limitations.
+
+These changes are outside the 1.0.0b2 review binaries. No new release
+version or registry upload has been assigned.
+
 # 1.0.0b2 · review build
 
 Adds keyboard access to UTC intervals, safer monitoring across rotation, explicit partial sessions, disk exhaustion tests, evaluation of all 22 rules and native component inventories. The installer checks use a Beta 1 baseline and disposable investigation. Back up workspaces before upgrading.

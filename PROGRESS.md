@@ -265,3 +265,12 @@ Added separate tests for release of native handles on early close, oversize
 and read errors. A local IP or CIDR list check uses the worker, validates
 the entire file and leaves scores unchanged. All 240 local tests passed
 with 90% statement coverage. No external reputation service was contacted.
+
+## Independent native inventory
+
+52866d1 added an isolated Windows review job. The [inventory job](https://github.com/hasanlitural/cybersentinel/actions/runs/50600686207)
+verified all 357 pre-install native hashes and removal. Both CycloneDX
+reports passed schema validation. The [native review](docs/licensing.md)
+identifies runtime versions predating security fixes. Do not distribute.
+The two IP parser boundary tests failed before the input caps, then all
+58 targeted tests passed. These are source safeguards only.

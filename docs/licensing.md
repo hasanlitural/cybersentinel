@@ -120,3 +120,36 @@ of those changes. Record source checksums and installation instructions
 where required. General upstream links alone do not demonstrate compliance.
 See [LGPLv3 section 4](https://www.gnu.org/licenses/lgpl-3.0.html).
 Keep both builds private while these obligations and native advisories remain open.
+
+## Installed Windows review · December 20, 2026
+
+The [independent Windows runner](https://github.com/hasanlitural/cybersentinel/actions/runs/50600686207)
+checked the original archive and installer digests, installed to a Unicode
+directory, verified 357 pre-install native entries and removed the app.
+The metadata ZIP digest matched GitHub. Both Windows and Linux inventories
+passed strict CycloneDX 1.5 JSON validation. On Windows, 283 hashes matched
+wheel records. The remaining 74 were 54 DLLs, 19 Python extensions and the
+launcher. The installer and its generated uninstaller are outside this count.
+Version resources are declarations, not proof of origin or licensing.
+
+- The installed Qt6Core version was 6.11.3.0. Keep the LGPL review above open.
+- MSVCP and VC runtime files span 14.40, 14.42, 14.44 and 14.52. UCRT reports
+  10.0.26100.1742. Determine which files came from permitted redistributable
+  packages before any distribution. A DLL from the host OS is not evidence
+  of a redistribution grant.
+- OpenSSL files report both 3.5.9 and 3.0.16. The latter predates the
+  [3.0.18 and 3.0.19 security fixes](https://github.com/openssl/openssl/blob/openssl-3.0.19/CHANGES.md)
+  including CVE-2025-9230 and CVE-2025-15467. No determination of runtime
+  reachability or vendor backports has been made. Rebuild with supported,
+  patched runtimes and verify actual loaded modules before distribution.
+- python312.dll reports 3.12.10. [CPython 3.12.11](https://github.com/python/cpython/blob/v3.12.11/Misc/NEWS.d/3.12.11.rst)
+  includes security fixes for archive handling and oversized IP inputs.
+  Source after Beta 2 bounds address lengths before calling ipaddress.
+  This does not patch the installer or replace an interpreter update.
+- pip-audit returned no known vulnerabilities for 30 Windows Python build
+  pins. This finding excludes the Python interpreter and the native files.
+
+Use only synthetic samples in a disposable offline profile. Keep this
+installer out of production. Treat both inventories as partial because
+statically linked code, fonts, compressed modules and system components
+need separate review. No public distribution clearance is claimed.

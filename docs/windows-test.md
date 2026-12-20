@@ -1,6 +1,8 @@
 # CyberSentinel 1.0.0b2 · Windows x64 personal test
 
-Use a disposable standard-user Windows profile and synthetic data. This
+**Use a disposable offline VM with synthetic data only.** The original build contains runtime versions that predate security fixes. See the [component review](licensing.md#installed-windows-review--december-20-2026). Do not use real case files or connect to production systems.
+
+Sign in as a standard user. This
 installer is unsigned. Keep Windows security controls enabled. Stop if the
 hash differs, if security software blocks installation or if elevation is requested.
 

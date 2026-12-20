@@ -1,10 +1,11 @@
 # Community preparation
 
-These are drafts for maintainer review. No issue was filed, announcement
-posted or repository metadata changed. Confirm contribution and license
-terms, make the referenced desktop revision available and verify its links
-before publishing. Respect each community's self-promotion rules. Identify
-your role and tailor a single post to its audience.
+The description and announcements below are drafts. Two contributor issues
+are open for [keyboard testing](https://github.com/hasanlitural/cybersentinel/issues/6)
+and [independent authentication labels](https://github.com/hasanlitural/cybersentinel/issues/7).
+No announcement was posted. The repository description still refers to the CLI
+because GitHub denied administrative changes. Respect community rules and
+identify your role if sharing the project.
 
 ## Proposed GitHub description
 

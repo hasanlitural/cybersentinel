@@ -2,7 +2,7 @@
 
 CyberSentinel is an offline desktop application for investigating security logs. Import authorized records, follow a detection to its supporting events and keep an investigation timeline in a local SQLite workspace. The optional batch CLI remains available.
 
-**1.0.0b2 is a beta.** See [verification results](PROGRESS.md) and [remaining release checks](ROADMAP.md). No account, server or API key is required.
+**Beta 2 is an unsigned review build.** The default branch has [newer source changes](CHANGELOG.md) that are absent from the [tested installer revision](https://github.com/hasanlitural/cybersentinel/tree/c1623fe). See [verification results](PROGRESS.md) and [remaining release checks](ROADMAP.md). No account, server or API key is required.
 
 ![Dark overview showing the four included log samples](docs/screens/overview.png)
 
@@ -18,13 +18,29 @@ Use an unsigned review build only after confirming its provenance and SHA-256 di
 - **Linux x86-64** — Extract the Linux tarball into a private folder and run `./CyberSentinel/CyberSentinel`. Keep the adjacent libraries and notices. A graphical desktop with Qt platform dependencies is required. Remove the extracted directory to uninstall.
 - **From this checkout** — Use Python 3.11 or 3.12 with a dedicated virtual environment. The existing PyPI project named `cybersentinel` is unrelated. This distribution uses `cybersentinel-desktop`.
 
-```sh
-python -m venv .venv
-# On Windows PowerShell use .\.venv\Scripts\Activate.ps1
-source .venv/bin/activate
-python -m pip install .
-cybersentinel
+[Download the current source](https://github.com/hasanlitural/cybersentinel/archive/refs/heads/main.zip)
+or clone the repository. Extract the archive first. Open a terminal in the
+folder containing pyproject.toml. The source is ahead of the beta even
+though its package version still reads 1.0.0b2. Record the commit when reporting issues.
+
+**Windows PowerShell** with Python 3.12
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install .
+.\.venv\Scripts\cybersentinel.exe
 ```
+
+**Linux** with Python 3.11 or 3.12 and the [Qt runtime libraries](docs/release.md#python-and-linux)
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install .
+.venv/bin/cybersentinel
+```
+
+Installation can download dependencies. Analysis can run offline afterward.
+A successful first launch shows the import view. No sign-in is required.
 
 For existing development environments, run `python -m sentinel.desktop`. A verified local wheel can replace the dot in the install command.
 
