@@ -153,7 +153,7 @@ jobs:
           git archive "$prior" | tar -xf - -C baseline
           if gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17269335091/zip" > prior.zip 2>download-error.txt; then
             echo '51bd4880d09b77393ef6e7c42dafc46cf0ca1289dba09c11f88ff9bedff9b218  prior.zip' | sha256sum -c -
-            unzip -p prior.zip CyberSentinel-Setup.exe > previous.exe
+            python -c "import shutil, zipfile; shutil.copyfileobj(zipfile.ZipFile('prior.zip').open('CyberSentinel-Setup.exe'), open('previous.exe', 'xb'))"
             echo '1a9909d547c0a9b25490d72bbcca22ac1c90a9c56d3f1b7b9de694b0f888a53b  previous.exe' | sha256sum -c -
           else
             echo "::notice::Rebuilding expired or unavailable Beta 1 from pinned source"
