@@ -190,3 +190,18 @@ travel with the binaries. In particular, Linux libcrypto advertises OpenSSL
 3.0.13. An Ubuntu version string alone cannot establish whether a specific
 fix was backported. Collect the exact distro package revisions and compare
 them to Ubuntu security notices before any release. Keep binaries private.
+
+### Ubuntu security revisions
+
+Check [noble-security](https://archive.ubuntu.com/ubuntu/dists/noble-security/)
+on every review. The December 19 2026 InRelease signature verified against
+Ubuntu archive key fingerprint F6ECB3762474EDA9D21B7022871920D1991BC93C.
+The main and universe amd64 Packages.xz SHA-256 values matched that
+document. Compare each binary package in notices/debian-versions.tsv
+to its security pocket version with dpkg --compare-versions. Presence
+in a security index does not imply exploitable code. Absence does not
+prove safety. The [reviewed minimum revisions](../packaging/noble-security.tsv)
+cover the 16 packages behind in fd126df. Recheck the full inventory and
+refresh these minimums as new advisories appear. Use
+`bash packaging/check-noble.sh /path/to/notices/debian-versions.tsv`
+to verify those floors locally.

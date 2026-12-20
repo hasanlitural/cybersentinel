@@ -356,3 +356,12 @@ and disconnect reasons from attempts, including sudo rollups. Four new
 regressions failed before the changes and passed afterward. Local Qt
 6.12.1 ran 253 tests with 90% coverage. The original 56-scenario result
 remains 22 TP, 22 TN, six FP and six FN. No operational accuracy claim.
+
+## Ubuntu review after fd126df
+
+The candidate exported 84 package revisions from Ubuntu 24.04. The
+December 19 signed noble-security main and universe indexes listed 38
+of them. Sixteen revisions were behind, including libssl3t64 and
+libsqlite3-0. Do not distribute this bundle. Added a version floor and
+targeted runner updates. Verified the floor accepts its exact versions
+and rejects the previous bundle. See docs/licensing.md.
