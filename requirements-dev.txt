@@ -6,7 +6,7 @@ hypothesis>=6
 pypdf>=6.7
 ruff==0.17.7
 mypy>=1.17
-bandit>=1.8
+bandit>=1.9.4
 pip-audit>=2.9
 build>=1.2
 pyinstaller>=6.15,<7
