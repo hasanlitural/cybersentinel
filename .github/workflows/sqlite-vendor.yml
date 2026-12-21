@@ -1,0 +1,27 @@
+name: Check SQLite publisher archive
+on:
+  workflow_dispatch:
+  push:
+    branches: [review-sqlite-b7]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Match publisher SHA3 and calculate the installer SHA256
+        run: |
+          python - <<'PY'
+          import hashlib, io, re, urllib.request, zipfile
+          base = 'https://www.sqlite.org/'
+          page = urllib.request.urlopen(base+'download.html',timeout=30).read().decode()
+          row, = [line for line in page.splitlines() if 'sqlite-dll-win-x64-' in line and line.startswith('PRODUCT,')]
+          _, version, path, size, sha3 = row.strip().split(',')
+          assert re.fullmatch(r'2026/sqlite-dll-win-x64-[0-9]+\.zip',path)
+          print(row)
+          payload = urllib.request.urlopen(base+path,timeout=30).read(10_000_000)
+          assert len(payload)==int(size) and hashlib.sha3_256(payload).hexdigest()==sha3
+          print('SHA256',hashlib.sha256(payload).hexdigest())
+          z = zipfile.ZipFile(io.BytesIO(payload))
+          print(z.namelist(),hashlib.sha256(z.read('sqlite3.dll')).hexdigest())
+          PY
