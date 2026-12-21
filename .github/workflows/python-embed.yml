@@ -2,7 +2,7 @@ name: Verify official Windows embedded Python archive
 on:
   workflow_dispatch:
   push:
-    branches: [review-python-embed]
+    branches: [review-python-embed, review-python-b7]
 permissions:
   contents: read
 jobs:
@@ -22,4 +22,11 @@ jobs:
           foreach ($name in 'python.exe','pythonw.exe','python314.dll') {
             $sig = Get-AuthenticodeSignature "verified/$name"
             if ($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Subject -notmatch 'Python Software Foundation') { throw "Unexpected signer for $name" }
+          }
+          $files = Get-ChildItem verified -File | Where-Object { $_.Extension -in '.exe','.dll','.pyd' -and $_.Name -ne 'sqlite3.dll' }
+          if ($files.Count -ne 32) { throw 'Unexpected private interpreter inventory' }
+          foreach ($item in $files) {
+            $signature = Get-AuthenticodeSignature $item.FullName
+            $digest = (Get-FileHash $item.FullName).Hash
+            Write-Output "PSF-archive $digest $($item.Name) $($item.VersionInfo.FileVersion) $($signature.Status)"
           }
