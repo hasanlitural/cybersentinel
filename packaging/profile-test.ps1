@@ -19,11 +19,13 @@ try {
     if ($local -ne "C:\Users\$name\AppData\Local") { throw 'Unexpected profile' }
     $step = 13
     $product = 'Siftwarden'
-    $version = '1.0.0.5'
+    $version = '1.0.0.6'
     if ($args -contains '-LegacyBeta3') {
         $product = 'CyberSentinel'
         $version = '1.0.0.3'
     }
+    $online = $args -contains '-Online'
+    if ($online) { $product = 'Siftwarden-B6' }
     $root = Join-Path $local "Programs\$product"
     if (Test-Path -LiteralPath $root) { throw 'Not fresh' }
     $step = 20
@@ -40,17 +42,28 @@ try {
     Invoke-Review 'C:\SentinelReview\Setup.exe' '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART'
     $step = 40
     $exe = "$root\$product.exe"
-    if ((Get-Item $exe).VersionInfo.FileVersion -ne $version) { throw 'Wrong version' }
+    $arguments = '--smoke'
+    if ($online) {
+        $exe = "$root\pythonw.exe"
+        $product = 'Siftwarden Beta 6'
+        $arguments = '-I -B -m sentinel.desktop --smoke'
+        if (!(Test-Path "$root\packages\siftwarden_desktop-1.0.0b6.dist-info\METADATA")) { throw 'Missing package' }
+    } elseif ((Get-Item $exe).VersionInfo.FileVersion -ne $version) { throw 'Wrong version' }
     $shortcut = Join-Path ([Environment]::GetFolderPath('Programs')) "$product.lnk"
     if (!(Test-Path $shortcut)) { throw 'Missing shortcut' }
+    if ($online) {
+        $link = (New-Object -ComObject WScript.Shell).CreateShortcut($shortcut)
+        if ($link.TargetPath -ne $exe -or $link.Arguments -ne '-I -B -m sentinel.desktop') { throw 'Wrong shortcut' }
+    }
     $step = 50
     foreach ($scale in '1.25','2') {
         $env:QT_SCALE_FACTOR = $scale
-        Invoke-Review $exe '--smoke'
+        Invoke-Review $exe $arguments
         $step += 1
     }
     $step = 60
     Invoke-Review "$root\unins000.exe" '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART'
+    if ($online -and (Test-Path "$root\packages\sentinel\desktop.py")) { throw 'Package retained' }
     if ((Test-Path $exe) -or (Test-Path $shortcut)) { throw 'Uninstall incomplete' }
 } catch {
     exit $step

@@ -1,10 +1,10 @@
 <img src="sentinel/siftwarden.svg" width="76" alt="">
 
-# Siftwarden 1.0 Beta 5
+# Siftwarden 1.0 Beta 6
 
 Siftwarden is an offline desktop application for investigating security logs. Import authorized records, follow a detection to its supporting events and keep an investigation timeline in a local SQLite workspace. The optional batch CLI remains available.
 
-[Get the Beta 5 Windows test kit and check its SHA-256](docs/beta5.md#personal-windows-test). Public standalone binary distribution is on hold pending [native security and license checks](docs/licensing.md#beta-3-review-boundaries--december-20-2026). For evaluation, use the source instructions below and synthetic data. No account, server or API key is required.
+[Get the previous Beta 5 Windows test kit and check its SHA-256](docs/beta5.md#personal-windows-test). Public standalone binary distribution is on hold pending [native security and license checks](docs/licensing.md#beta-3-review-boundaries--december-20-2026). For evaluation, use the source instructions below and synthetic data. No account, server or API key is required.
 
 [Eight investigation exercises](docs/exercises.md) · [Candidate changes](CHANGELOG.md) · [Verification record](PROGRESS.md) · [Remaining gates](REQUIREMENTS.md)
 
@@ -34,7 +34,7 @@ Use an unsigned review build only after confirming its provenance and SHA-256 di
 
 [Download the current source](https://github.com/hasanlitural/cybersentinel/archive/refs/heads/main.zip)
 or clone the repository. Extract the archive first. Open a terminal in the
-folder containing pyproject.toml. The package version is `1.0.0b5`. Record the commit when reporting issues.
+folder containing pyproject.toml. The package version is `1.0.0b6`. Record the commit when reporting issues.
 
 **Windows PowerShell** with Python 3.12
 

@@ -1,0 +1,78 @@
+name: Graphical Windows setup with publisher downloads
+on:
+  workflow_dispatch:
+  push:
+    branches: [review-setup-b6]
+permissions:
+  contents: read
+jobs:
+  setup:
+    runs-on: windows-2025
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.14.11'
+      - name: Build only the project wheel
+        run: python -m pip wheel --no-deps . -w dist
+      - name: Reject native libraries and embedded installers
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import zipfile
+          wheel, = Path("dist").glob("*.whl")
+          assert wheel.name.endswith("-py3-none-any.whl")
+          with zipfile.ZipFile(wheel) as z:
+              for name in z.namelist():
+                  assert not name.lower().endswith((".pyd", ".exe", ".dll", ".msi", ".whl", ".so"))
+                  assert not z.read(name).startswith((b"MZ", b"\x7fELF"))
+          PY
+      - name: Compile setup using only the project payload
+        run: |
+          New-Item -ItemType Directory build -Force
+          Copy-Item dist/*.whl build/project.whl
+          python packaging/online.py
+          if ($LASTEXITCODE) { throw 'Invalid pins' }
+          & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /target:exe /out:build\Unpack.exe /reference:System.IO.Compression.dll /reference:System.IO.Compression.FileSystem.dll packaging\Unpack.cs
+          if ($LASTEXITCODE) { throw 'Compiler error' }
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" packaging\online.iss
+          if ($LASTEXITCODE) { throw 'Installer compiler error' }
+      - name: Exercise a disposable non-administrator profile
+        shell: pwsh
+        run: |
+          Copy-Item online\Siftwarden-Setup.exe Setup.exe
+          $name = 'ReviewΩ'
+          $secret = ConvertTo-SecureString ("aB7!" + [Guid]::NewGuid().ToString('N')) -AsPlainText -Force
+          $account = New-LocalUser -Name $name -Password $secret
+          try {
+            $users = Get-LocalGroup -SID S-1-5-32-545
+            if ($account.SID.Value -notin (Get-LocalGroupMember $users).SID.Value) {
+              Add-LocalGroupMember -Group $users -Member $account
+            }
+            $stage = New-Item -ItemType Directory -Path C:\SentinelReview
+            Copy-Item Setup.exe, packaging/profile-test.ps1 $stage.FullName
+            $app = "C:\Users\$name\AppData\Local\Programs\Siftwarden-B6"
+            foreach ($file in "$app\pythonw.exe", "$app\python.exe", "$app\unins000.exe") {
+              New-NetFirewallRule -DisplayName 'Sentinel review only' -Direction Outbound -Action Block -Program $file | Out-Null
+            }
+            if (Get-NetFirewallProfile | Where-Object Enabled -ne True) { throw 'Firewall profile is inactive' }
+            $credential = [PSCredential]::new("$env:COMPUTERNAME\$name", $secret)
+            $p = Start-Process powershell.exe -Credential $credential -LoadUserProfile -UseNewEnvironment -WorkingDirectory $stage.FullName -ArgumentList '-NoProfile -NonInteractive -File C:\SentinelReview\profile-test.ps1 -Online' -PassThru -Wait
+            if ($p.ExitCode) { throw "Review step failed with code $($p.ExitCode)" }
+          } finally {
+            Remove-LocalUser -SID $account.SID
+          }
+      - shell: bash
+        run: |
+          cd online
+          sha256sum Siftwarden-Setup.exe > SHA256SUMS
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: Siftwarden-Beta6-Online
+          path: online/
+          if-no-files-found: error
+          retention-days: 7

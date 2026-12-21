@@ -61,13 +61,13 @@ jobs:
         run: |
           set -euo pipefail
           mkdir personal-test
-          cp dist/siftwarden_desktop-1.0.0b5-py3-none-any.whl packaging/windows-py314.lock docs/windows-wheel.md docs/demo.log.sample docs/scheduled-task.yml docs/task-events.jsonl LICENSE personal-test/
+          cp dist/siftwarden_desktop-1.0.0b6-py3-none-any.whl packaging/windows-py314.lock docs/windows-wheel.md docs/demo.log.sample docs/scheduled-task.yml docs/task-events.jsonl LICENSE personal-test/
           cd personal-test
           sha256sum *.whl windows-py314.lock windows-wheel.md demo.log.sample scheduled-task.yml task-events.jsonl LICENSE > SHA256SUMS
           sha256sum -c SHA256SUMS
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
-          name: Siftwarden-Beta5-Windows-personal-test
+          name: Siftwarden-Beta6-Windows-personal-test
           path: personal-test/
           if-no-files-found: error
           retention-days: 7

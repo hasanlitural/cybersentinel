@@ -1136,6 +1136,34 @@ def main():
             "selection": {"EventID": "4698"}
         }:
             raise RuntimeError("Installer YAML check failed")
+        from scipy.special import bdtr
+
+        from .models import analyze as rank
+
+        # Exercise the compiled binomial CDF and both model paths on installed wheels.
+        observations = [
+            {
+                "id": i,
+                "ip": "192.0.2.2",
+                "bytes": 100 + i % 7,
+                "status": 200,
+                "time": f"2026-01-01T10:{i % 60:02d}:00Z",
+            }
+            for i in range(99)
+        ]
+        observations.append(
+            {
+                "id": 99,
+                "ip": "2001:db8::1",
+                "bytes": 2**32,
+                "status": 403,
+                "time": "2026-01-02T03:00:00Z",
+            }
+        )
+        if not abs(bdtr(1, 3, 0.5) - 0.5) < 1e-10 or [
+            (r["id"], r["flag"]) for r in rank(observations, 0.01)
+        ] != [(99, "Isolation Forest + LOF")]:
+            raise RuntimeError("Installed statistical checks failed")
         # Exercise the installed parsers, model imports and report fonts as well as Qt.
         sample = path / "test.log"
         sample.write_text(

@@ -1,0 +1,9 @@
+Siftwarden 1.0 Beta 6 for Windows x64
+
+This unsigned evaluation build needs internet access during setup and about 3 GB of free space. Use a standard account on a supported Windows installation. Keep Windows security controls enabled.
+
+Setup downloads Python 3.14.11 from www.python.org and 24 packages from files.pythonhosted.org. Their publishers receive ordinary download information including your IP address. SHA-256 checks are required for each file. Analysis runs locally after installation.
+
+The packages retain their respective licenses. See LICENSE.txt and packages in the application folder. This installer uses Inno Setup by Jordan Russell and Martijn Laan, https://jrsoftware.org/.
+
+Use synthetic logs for testing. Back up existing workspaces before first launch. The application shares workspace settings with earlier versions. Removing this installation preserves investigation data.

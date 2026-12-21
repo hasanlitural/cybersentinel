@@ -656,3 +656,14 @@ The 53-section review retains 17 V, 31 P, 2 U and 3 B. New scoped
 checks do not close broader requirements. Next pursue independently
 adjudicated incident labels and physical Windows testing. Keep combined
 binaries withheld for rights and security review. Application unsubmitted.
+
+### Beta 6 installer development
+
+Confirmed the missing graphical route with a failing bootstrap input test.
+The PSF release HTML check failed. The pinned archive matched the digest
+in its Sigstore metadata and three Authenticode signatures passed on
+[Windows](https://github.com/hasanlitural/cybersentinel/actions/runs/50808363089).
+This checks the published digest, without independently verifying the
+Sigstore signature. Added a separate per-user setup with a managed ZIP
+helper and pinned publisher downloads. Local desktop smoke, identity,
+model and bootstrap tests passed. Windows execution still pending.

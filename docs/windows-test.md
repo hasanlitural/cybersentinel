@@ -1,4 +1,4 @@
-# Siftwarden 1.0 Beta 5 · Windows x64 personal test
+# Siftwarden 1.0 Beta 6 · Windows x64 personal test
 
 **Use a disposable offline VM with synthetic data only.** Native component and redistribution review is still open. Keep this build private. Do not use real case files or connect to production systems.
 
@@ -18,7 +18,7 @@ hash differs, if security software blocks installation or if elevation is reques
 2. Disconnect networking. Close previous instances and back up workspaces. Install as a normal user.
    For an upgrade reuse the prior folder. Check the Start menu shortcut.
 3. Launch Siftwarden. Open Settings and use Tab to reach About.
-   Verify Siftwarden 1.0 Beta 5, Python 3.14.11, Qt 6.12.1, SQLite 3.55.0 and OpenSSL
+   Verify Siftwarden 1.0 Beta 6, Python 3.14.11, Qt 6.12.1, SQLite 3.55.0 and OpenSSL
    3.5.10. Stop on any mismatch. Create a training workspace,
    press Ctrl+O and import demo.log.sample with Auto and default rules.
 4. Confirm 40 events. Open AUTH-001 under Threat detection and compare events
