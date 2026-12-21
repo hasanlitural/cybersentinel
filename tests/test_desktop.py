@@ -387,3 +387,32 @@ def test_reduce_motion_after_transition(window, qtbot, theme):
     window.command()
     assert window.rail.width() == 210
     qtbot.waitUntil(window.jump.hasFocus)
+
+
+@pytest.mark.parametrize("theme", ["Dark", "Light", "AMOLED"])
+def test_keyboard_investigation(qtbot, window, theme):
+    w = window
+    w.colors.setCurrentText(theme)
+    w.activateWindow()
+    w.start_import([DEMO], "Keyboard", "Auto")
+    qtbot.waitUntil(
+        lambda: w.busy is None and w.meta.get("events") == 40, timeout=20000
+    )
+    qtbot.keyClick(w, Qt.Key_K, Qt.ControlModifier)
+    qtbot.waitUntil(w.jump.hasFocus)
+    qtbot.keyClicks(w.jump, "Threat detection")
+    qtbot.keyClick(w.jump, Qt.Key_Return)
+    hits = w.views["detections"]
+    qtbot.waitUntil(lambda: len(hits.model.rows) == 2)
+    qtbot.keyClick(w.nav, Qt.Key_L, Qt.ControlModifier)
+    assert hits.grid.hasFocus()
+    qtbot.keyClick(hits.grid, Qt.Key_Return)
+    events = w.views["events"]
+    qtbot.waitUntil(lambda: len(events.model.rows) == 5)
+    assert events.grid.hasFocus()
+    assert [r["id"] for r in events.model.rows] == [33, 34, 35, 36, 37]
+    w.go("rules")
+    qtbot.keyClick(w, Qt.Key_F, Qt.ControlModifier)
+    assert w.rules.search.hasFocus()
+    qtbot.keyClick(w.rules.search, Qt.Key_L, Qt.ControlModifier)
+    assert w.rules.table.hasFocus()

@@ -247,7 +247,9 @@ class Explorer(QWidget):
         }.get(kind, [])
         self.actions = {a: button(a, partial(self.trigger, a)) for a in actions}
         if actions:
-            self.grid.doubleClicked.connect(lambda: self.trigger(actions[0]))
+            primary = self.actions[actions[0]]
+            self.grid.setAccessibleDescription(f"Enter to {actions[0].lower()}")
+            self.grid.activated.connect(lambda _: primary.click())
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.addLayout(

@@ -88,9 +88,9 @@ NAV = {
 ICON = Path(__file__).with_name("icon.png")
 HELP = """INVESTIGATE A LOCAL LOG
 
-1   Import files (Ctrl+O) or drop them on this window. Review the preview and choose a parser. Files run in selection order. Use authorized, chronological input. Raw evidence remains on disk.
+1   Import files (Ctrl+O) or drop them on this window. Review the preview and choose a parser. Files run in selection order by default. Choose UTC ordering to correlate across files. Use authorized, chronological input. Raw evidence remains on disk.
 
-2   Select an activity bar to see events from that UTC day. Use Ctrl+K to find a view, Ctrl+F to search records. Search includes all JSON fields. Click column headers to sort. Right-click a row to copy details.
+2   Select an activity bar to see events from that UTC day. Use Ctrl+K to find a view, Ctrl+F to search records or rules and Ctrl+L to focus results. On a selected row, press Enter for its first action. Search includes all JSON fields. Click column headers to sort. Right-click a row to copy details.
 
 3   In Threat detection, open a finding to inspect its evidence IDs. Confidence describes heuristic strength. ATT&CK mappings are partial hypotheses. Verify with the original source.
 
@@ -268,6 +268,7 @@ class Window(QMainWindow):
             ("Ctrl+B", self.collapse),
             ("Ctrl+K", self.command),
             ("Ctrl+F", self.find),
+            ("Ctrl+L", self.results),
             ("Ctrl+E", self.export_report),
             ("Escape", self.cancel),
         ]:
@@ -450,9 +451,18 @@ class Window(QMainWindow):
         self.jump.setFocus()
         self.jump.selectAll()
 
-    def find(self):
+    def results(self):
         current = self.views[self.key]
         if isinstance(current, Explorer):
+            current.grid.setFocus()
+        elif current is self.rules:
+            self.rules.table.setFocus()
+        elif current is self.overview:
+            self.overview.grid.setFocus()
+
+    def find(self):
+        current = self.views[self.key]
+        if isinstance(current, Explorer) or current is self.rules:
             current.search.setFocus()
         else:
             self.command()
@@ -593,6 +603,7 @@ class Window(QMainWindow):
         view.filters = {k: v for k, v in filters.items() if k != "ids"}
         view.page = 0
         self.go(key)
+        view.grid.setFocus()
 
     def action(self, key, action, item):
         view = self.views[key]

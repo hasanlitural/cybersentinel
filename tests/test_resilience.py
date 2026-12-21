@@ -302,3 +302,30 @@ def test_numbered_rotation_recovers_exact_unread_file(tmp_path):
     assert len(rows) == 502
     assert [r["raw"] for r in rows[-2:]] == ["last", "replacement"]
     assert store.history()[0]["state"] == "Stopped"
+
+
+def test_late_writes_on_both_sources_after_rotation(tmp_path):
+    files = [tmp_path / name for name in ("east.log", "west.log")]
+    for f in files:
+        f.write_bytes(b"initial\n")
+    store = Store(tmp_path)
+
+    def advance(clock):
+        if clock.tick == 2:
+            files[0].rename(tmp_path / "east.log.1")
+        if clock.tick <= 4:
+            for f in files:
+                with f.open("ab") as stream:
+                    stream.write(f"{f.name} {clock.tick}\n".encode())
+        else:
+            clock.set()
+
+    sid = analyze(store, files, "Late arrivals", interval=1, stop=Step(advance))
+    rows = store.report(sid, ["events"])["events"]
+    assert store.history()[0]["state"] == "Stopped"
+    assert len({r["id"] for r in rows}) == len(rows) == 10
+    for f in files:
+        assert [r["raw"] for r in rows if r["source"] == f.name] == [
+            "initial",
+            *(f"{f.name} {i}" for i in range(1, 5)),
+        ]
