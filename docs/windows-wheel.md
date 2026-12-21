@@ -1,4 +1,4 @@
-# Installing the Siftwarden 1.0 Beta 6 Windows wheel without redistributing native runtimes
+# Installing the Siftwarden 1.0 Beta 7 Windows wheel without redistributing native runtimes
 
 For the maintainer's Windows x64 evaluation, the project wheel can be
 shared independently of Python and the native dependencies. This option
@@ -34,7 +34,7 @@ wheels. Disconnect the network before the next step.
 ```powershell
 py -3.14 -m venv review
 .\review\Scripts\python.exe -m pip --isolated install --no-index --find-links=deps --only-binary=:all: --require-hashes -r windows-py314.lock
-.\review\Scripts\python.exe -m pip --isolated install --no-deps --no-index .\siftwarden_desktop-1.0.0b6-py3-none-any.whl
+.\review\Scripts\python.exe -m pip --isolated install --no-deps --no-index .\siftwarden_desktop-1.0.0b7-py3-none-any.whl
 .\review\Scripts\python.exe -m pip check
 .\review\Scripts\siftwarden.exe
 ```
@@ -71,7 +71,7 @@ The installed entry point completed its desktop smoke check outside the
 source directory. The runner had network access and developer tools.
 A physically offline clean Windows installation remains unverified.
 
-## Keyboard check for the refreshed Beta 6 wheel
+## Keyboard check for the refreshed Beta 7 wheel
 
 From a fresh training workspace, import demo.log.sample with Auto.
 Press Ctrl+K, type Threat detection and press Enter. Press Tab until the

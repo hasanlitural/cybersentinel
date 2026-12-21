@@ -1,5 +1,5 @@
 VSVersionInfo(
-  ffi=FixedFileInfo(filevers=(1,0,0,6), prodvers=(1,0,0,6),
+  ffi=FixedFileInfo(filevers=(1,0,0,7), prodvers=(1,0,0,7),
                     mask=0x3f, flags=0x02, OS=0x40004, fileType=1,
                     subtype=0, date=(0,0)),
   kids=[
@@ -7,7 +7,7 @@ VSVersionInfo(
       StringStruct('ProductName', 'Siftwarden'),
       StringStruct('FileDescription', 'Siftwarden desktop log analysis'),
       StringStruct('OriginalFilename', 'Siftwarden.exe'),
-      StringStruct('ProductVersion', '1.0.0b6'),
-      StringStruct('FileVersion', '1.0.0.6')])]),
+      StringStruct('ProductVersion', '1.0.0b7'),
+      StringStruct('FileVersion', '1.0.0.7')])]),
     VarFileInfo([VarStruct('Translation', [1033,1200])])
   ])

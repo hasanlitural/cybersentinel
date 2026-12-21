@@ -19,13 +19,29 @@ try {
     if ($local -ne "C:\Users\$name\AppData\Local") { throw 'Unexpected profile' }
     $step = 13
     $product = 'Siftwarden'
-    $version = '1.0.0.6'
+    $version = '1.0.0.7'
     if ($args -contains '-LegacyBeta3') {
         $product = 'CyberSentinel'
         $version = '1.0.0.3'
     }
     $online = $args -contains '-Online'
-    if ($online) { $product = 'Siftwarden-B6' }
+    if ($online) {
+        $product = 'Siftwarden-B7'
+        $step = 15
+        $ownerRoot = Get-Content 'C:\SentinelReview\owner.txt'
+        foreach ($file in 'case-Default.sqlite','profile.swbackup') {
+            foreach ($access in 'Read','Write') {
+                try {
+                    $stream = [IO.File]::Open("$ownerRoot\$file", 'Open', $access, 'ReadWrite')
+                    $stream.Dispose()
+                    throw 'Unexpected cross-account access'
+                } catch [System.UnauthorizedAccessException] {
+                    # Require access denied, not a sharing violation or missing file.
+                    continue
+                }
+            }
+        }
+    }
     $root = Join-Path $local "Programs\$product"
     if (Test-Path -LiteralPath $root) { throw 'Not fresh' }
     $step = 20
@@ -45,10 +61,10 @@ try {
     $arguments = '--smoke'
     if ($online) {
         $exe = "$root\pythonw.exe"
-        $product = 'Siftwarden Beta 6'
+        $product = 'Siftwarden Beta 7'
         $arguments = '-I -B -m sentinel.desktop --smoke'
         $step = 41
-        if (!(Test-Path "$root\packages\siftwarden_desktop-1.0.0b6.dist-info\METADATA")) { throw 'Missing package' }
+        if (!(Test-Path "$root\packages\siftwarden_desktop-1.0.0b7.dist-info\METADATA")) { throw 'Missing package' }
     } elseif ((Get-Item $exe).VersionInfo.FileVersion -ne $version) { throw 'Wrong version' }
     $step = 42
     $shortcut = Join-Path ([Environment]::GetFolderPath('Programs')) "$product.lnk"

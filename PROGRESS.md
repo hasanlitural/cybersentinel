@@ -751,3 +751,15 @@ gain on the original 56-case benchmark. Next require independent incident
 verdicts, Windows consumer and speech checks, and vendor runtime review.
 Public metadata showed MIT, zero stars and forks and the owner alone
 in the contributors list. No OSS application submitted.
+
+### Beta 7 runtime and ACL checkpoint
+
+Recovered clean main at 548768e. All 53 original row IDs and acceptance
+checks remain in force. The missing runtime guard failed its test before
+implementation. SQLite's public Windows 3.55.0 archive matched its published
+SHA3 in run 50885008620. The installer downloads that archive directly.
+Inspection of locked wheel PE imports found 18 OpenMP consumers in
+scikit-learn and none elsewhere. Exclude both older copies and verify
+the remaining DLL and SQLite by digest. Added installed scale checks
+and a second account read/write denial check. Eight local bootstrap
+and identity checks passed. Windows evidence pending.

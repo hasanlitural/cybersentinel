@@ -9,7 +9,7 @@ A verified status applies only to the stated behavior and environment.
 
 ## Current identity
 
-Target Siftwarden 1.0 Beta 6 (`1.0.0b6`). Keep the original repository
+Target Siftwarden 1.0 Beta 7 (`1.0.0b7`). Keep the original repository
 https://github.com/hasanlitural/cybersentinel, MIT ownership, history
 and earlier binaries. Preserve legacy entry points, upgrade identity
 and [workspace compatibility](docs/storage.md#upgrading-to-siftwarden).

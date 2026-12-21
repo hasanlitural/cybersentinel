@@ -1,4 +1,4 @@
-# Siftwarden 1.0 Beta 6 · internal frozen build checks
+# Siftwarden 1.0 Beta 7 · internal frozen build checks
 
 For the graphical publisher-download installer use the [Beta 6 guide](beta6.md). The instructions below apply only to the separate restricted build.
 
@@ -20,7 +20,7 @@ hash differs, if security software blocks installation or if elevation is reques
 2. Disconnect networking. Close previous instances and back up workspaces. Install as a normal user.
    For an upgrade reuse the prior folder. Check the Start menu shortcut.
 3. Launch Siftwarden. Open Settings and use Tab to reach About.
-   Verify Siftwarden 1.0 Beta 6, Python 3.14.11, Qt 6.12.1, SQLite 3.55.0 and OpenSSL
+   Verify Siftwarden 1.0 Beta 7, Python 3.14.11, Qt 6.12.1, SQLite 3.55.0 and OpenSSL
    3.5.10. Stop on any mismatch. Create a training workspace,
    press Ctrl+O and import demo.log.sample with Auto and default rules.
 4. Confirm 40 events. Open AUTH-001 under Threat detection and compare events

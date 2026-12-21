@@ -1,10 +1,10 @@
 [Setup]
 ; Preserve the original upgrade identity.
 AppId=CyberSentinel.Desktop
-AppVerName=Siftwarden 1.0 Beta 6
+AppVerName=Siftwarden 1.0 Beta 7
 AppName=Siftwarden
-AppVersion=1.0.0b6
-VersionInfoVersion=1.0.0.6
+AppVersion=1.0.0b7
+VersionInfoVersion=1.0.0.7
 VersionInfoProductName=Siftwarden
 DefaultDirName={localappdata}\Programs\Siftwarden
 PrivilegesRequired=lowest

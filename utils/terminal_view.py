@@ -48,7 +48,7 @@ def print_banner():
     term_width = min(shutil.get_terminal_size((80, 20)).columns, 100)
     line = "═" * (term_width - 2)
     print(f"{Colors.CYAN}{Colors.BOLD}╔{line}╗{Colors.RESET}")
-    title = "Siftwarden 1.0 Beta 6 — Local log analysis"
+    title = "Siftwarden 1.0 Beta 7 — Local log analysis"
     sub   = "Autonomous SOC Log Defense & Behavioral Anomaly Engine"
     print(f"{Colors.CYAN}{Colors.BOLD}║ {title.ljust(term_width - 4)} ║{Colors.RESET}")
     print(f"{Colors.CYAN}║ {sub.ljust(term_width - 4)} ║{Colors.RESET}")

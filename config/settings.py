@@ -70,9 +70,9 @@ def _threshold(key: str, default: float) -> int | float:
 APP_TITLE = _setting("APP_TITLE", "Siftwarden")
 if APP_TITLE == "CyberSentinel":
     APP_TITLE = "Siftwarden"
-APP_VERSION = _setting("APP_VERSION", "1.0 Beta 6")
-if APP_VERSION in ("1.0.0", "1.0 Beta 4", "1.0 Beta 5"):
-    APP_VERSION = "1.0 Beta 6"
+APP_VERSION = _setting("APP_VERSION", "1.0 Beta 7")
+if APP_VERSION in ("1.0.0", "1.0 Beta 4", "1.0 Beta 5", "1.0 Beta 6"):
+    APP_VERSION = "1.0 Beta 7"
 APP_SUBTITLE = "Blue Team Log Analysis & Threat Detection"
 APP_ICON = "🛡️"
 

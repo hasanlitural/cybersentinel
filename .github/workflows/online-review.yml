@@ -1,7 +1,7 @@
 name: Refuse incorrect prerequisite digests
 on:
   push:
-    branches: [review-online-gui-b6]
+    branches: [review-online-gui-b7]
   workflow_dispatch:
 permissions:
   contents: read
@@ -29,6 +29,6 @@ jobs:
           if ($LASTEXITCODE) { throw 'Failed to compile negative control' }
           $log = Join-Path $env:RUNNER_TEMP 'bad-hash.log'
           $p = Start-Process online\Siftwarden-Setup.exe -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /LOG=$log" -Wait -PassThru
-          if ($p.ExitCode -eq 0 -or (Test-Path "$env:LOCALAPPDATA\Programs\Siftwarden-B6")) { throw 'Bad digest accepted' }
+          if ($p.ExitCode -eq 0 -or (Test-Path "$env:LOCALAPPDATA\Programs\Siftwarden-B7")) { throw 'Bad digest accepted' }
           Get-Content $log -Tail 14
           if (!(Select-String -Path $log -Pattern 'hash mismatch|hash.*match|digest.*match|checksum.*match|verification failed|incorrect hash|hash is incorrect')) { throw 'Check failure reason' }

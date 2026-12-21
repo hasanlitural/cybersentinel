@@ -294,7 +294,7 @@ jobs:
           if ((Get-Item "$target\CyberSentinel.exe").VersionInfo.FileVersion -ne '1.0.0.3') { throw 'Beta 3 version mismatch' }
           Invoke-Checked "$target\CyberSentinel.exe" "--smoke --upgrade-check `"$fixture`""
           Invoke-Checked 'dist\Siftwarden-Setup.exe' $install
-          if ((Get-Item "$target\Siftwarden.exe").VersionInfo.FileVersion -ne '1.0.0.6') { throw 'Upgrade version mismatch' }
+          if ((Get-Item "$target\Siftwarden.exe").VersionInfo.FileVersion -ne '1.0.0.7') { throw 'Upgrade version mismatch' }
           if (Test-Path "$target\CyberSentinel.exe") { throw 'Legacy executable still present' }
           ./packaging/verify-runtime.ps1 "$target"
           $env:PATH = "$env:SystemRoot\system32;$env:SystemRoot"
@@ -339,7 +339,7 @@ jobs:
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         if: matrix.python == '3.14.11' && (github.event_name == 'workflow_dispatch' || github.ref_type == 'tag' || startsWith(github.ref, 'refs/heads/desktop-beta-'))
         with:
-          name: Siftwarden-Beta6-windows-runtime
+          name: Siftwarden-Beta7-windows-runtime
           path: evidence/
           if-no-files-found: error
           retention-days: 7
@@ -359,7 +359,7 @@ jobs:
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         if: runner.os == 'Linux' && matrix.python == '3.12' && (github.event_name == 'workflow_dispatch' || github.ref_type == 'tag' || startsWith(github.ref, 'refs/heads/desktop-beta-'))
         with:
-          name: Siftwarden-Beta6-python-Linux
+          name: Siftwarden-Beta7-python-Linux
           if-no-files-found: error
           retention-days: 7
           path: project-review/

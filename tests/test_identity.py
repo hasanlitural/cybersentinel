@@ -12,8 +12,8 @@ def test_package_identity():
     assert (
         project["urls"]["Repository"] == "https://github.com/hasanlitural/cybersentinel"
     )
-    assert project["version"] == __version__ == "1.0.0b6"
-    assert DISPLAY_NAME == "Siftwarden 1.0 Beta 6"
+    assert project["version"] == __version__ == "1.0.0b7"
+    assert DISPLAY_NAME == "Siftwarden 1.0 Beta 7"
     for group, suffix in (("scripts", "-cli"), ("gui-scripts", "")):
         commands = project[group]
         assert commands["siftwarden" + suffix] == commands["cybersentinel" + suffix]
