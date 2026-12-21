@@ -47,13 +47,17 @@ try {
         $exe = "$root\pythonw.exe"
         $product = 'Siftwarden Beta 6'
         $arguments = '-I -B -m sentinel.desktop --smoke'
+        $step = 41
         if (!(Test-Path "$root\packages\siftwarden_desktop-1.0.0b6.dist-info\METADATA")) { throw 'Missing package' }
     } elseif ((Get-Item $exe).VersionInfo.FileVersion -ne $version) { throw 'Wrong version' }
+    $step = 42
     $shortcut = Join-Path ([Environment]::GetFolderPath('Programs')) "$product.lnk"
     if (!(Test-Path $shortcut)) { throw 'Missing shortcut' }
     if ($online) {
+        $step = 43
         $link = (New-Object -ComObject WScript.Shell).CreateShortcut($shortcut)
-        if ($link.TargetPath -ne $exe -or $link.Arguments -ne '-I -B -m sentinel.desktop') { throw 'Wrong shortcut' }
+        $step = 44
+        if ($link.TargetPath -ne $exe -or $link.Arguments -ne '-I -B -m sentinel.desktop') { throw "Wrong shortcut $($link.TargetPath) $($link.Arguments)" }
     }
     $step = 50
     foreach ($scale in '1.25','2') {
@@ -66,6 +70,7 @@ try {
     if ($online -and (Test-Path "$root\packages\sentinel\desktop.py")) { throw 'Package retained' }
     if ((Test-Path $exe) -or (Test-Path $shortcut)) { throw 'Uninstall incomplete' }
 } catch {
+    if ($online) { $_.Exception.Message | Set-Content "$local\review-error.txt" }
     exit $step
 }
 exit 0

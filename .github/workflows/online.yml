@@ -62,7 +62,11 @@ jobs:
             if (Get-NetFirewallProfile | Where-Object Enabled -ne True) { throw 'Firewall profile is inactive' }
             $credential = [PSCredential]::new("$env:COMPUTERNAME\$name", $secret)
             $p = Start-Process powershell.exe -Credential $credential -LoadUserProfile -UseNewEnvironment -WorkingDirectory $stage.FullName -ArgumentList '-NoProfile -NonInteractive -File C:\SentinelReview\profile-test.ps1 -Online' -PassThru -Wait
-            if ($p.ExitCode) { throw "Review step failed with code $($p.ExitCode)" }
+            if ($p.ExitCode) {
+              Get-Content "C:\Users\$name\AppData\Local\review-error.txt" -ErrorAction Continue
+              Get-ChildItem $app -ErrorAction Continue | Select-Object Name
+              Get-ChildItem "$app\packages" -Filter 'siftwarden*' -ErrorAction Continue | Select-Object Name
+              throw "Review step failed with code $($p.ExitCode)" }
           } finally {
             Remove-LocalUser -SID $account.SID
           }
