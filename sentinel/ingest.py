@@ -293,6 +293,41 @@ def _disconnect(message: str) -> Event | None:
     return {"category": "network", "action": "disconnect", "ip": peer}
 
 
+def _mail_failure(message: str) -> Event | None:
+    """Recognize Dovecot connection and authentication backend records."""
+    login = re.match(
+        r"^(?:imap|pop3|managesieve)-login: (?:Info: )?"
+        r"(?:Aborted login|Disconnected(?:: Inactivity)?) \(auth failed(?:, [^)]{1,120})?\): ",
+        message,
+    )
+    if login:
+        details = message[login.end() :]
+        peers = re.findall(r"(?:^|, *)rip=([^, ]+)", details)
+        if len(peers) != 1:
+            return {"category": "auth", "error": "Missing or ambiguous mail peer"}
+        peer = peers[0]
+        principal = re.match(r"user=<([^<>]{1,254})>,", details)
+        user = principal[1] if principal else None
+    else:
+        backend = re.match(
+            r"^(?:dovecot: )?auth(?:-worker)?(?:\([\w-]{1,32}\))?: (?:Info: )?"
+            r"(?:conn unix:auth-worker \([\w=, ]{1,80}\): auth-worker<\d{1,12}>: )?"
+            r"(?:pam|passwd-file|sql|ldap)\(([^,()]{1,254}),([0-9a-fA-F.:]{2,45})"
+            r"(?:,<[^<>]{1,128}>)?\): (?:unknown user|Password mismatch|pam_authenticate\(\) failed: Authentication failure)(?:$| )",
+            message,
+        )
+        if not backend:
+            return None
+        user, peer = backend.groups()
+    return {
+        "category": "auth",
+        "action": "authentication",
+        "outcome": "failure",
+        "user": user,
+        "ip": peer,
+    }
+
+
 def _auth(message: str) -> Event | None:
     # OpenSSH may append free text after the protocol. If both portions
     # contain a complete peer, leave the address unresolved.
@@ -391,6 +426,10 @@ def _text(line: str, mode: str) -> Event:
         context = prefix.groupdict()
         context["original_time"] = context.pop("stamp")
     message = context.get("message", line)
+    if mode in ("Auto", "Auth") and context.get("process") == "dovecot":
+        failure = _mail_failure(message)
+        if failure:
+            return _event(line, "auth", **context, **failure)
     if (
         mode in ("Auto", "Auth")
         and context.get("process") in _SSHD

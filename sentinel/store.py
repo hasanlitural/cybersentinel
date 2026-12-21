@@ -26,8 +26,12 @@ def encode(row: object) -> str:
 
 
 def add(db: sqlite3.Connection, sid: int, kind: str, row: dict) -> None:
+    add_encoded(db, sid, kind, encode(row))
+
+
+def add_encoded(db: sqlite3.Connection, sid: int, kind: str, data: str) -> None:
     db.execute(
-        "INSERT INTO records(session,kind,data) VALUES(?,?,?)", (sid, kind, encode(row))
+        "INSERT INTO records(session,kind,data) VALUES(?,?,?)", (sid, kind, data)
     )
 
 

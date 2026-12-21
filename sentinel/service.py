@@ -11,7 +11,7 @@ from sqlite3 import Connection
 from threading import Event
 
 from . import detect, ingest, models
-from .store import Store, add, encode, now
+from .store import Store, add, add_encoded, encode, now
 
 ROTATION_RETRIES = 3
 MAX_EVENTS = 250_000
@@ -382,10 +382,11 @@ def analyze(
                 row["duplicate_of"] = original[0]
             else:
                 db.execute("INSERT INTO seen VALUES(?,?)", (digest, i))
-            budget += len(encode(row).encode())
+            serialized = encode(row)
+            budget += len(serialized.encode())
             if budget > MAX_BYTES * 3:
                 raise ValueError("Normalized evidence exceeds 768 MiB")
-            add(db, sid, "events", row)
+            add_encoded(db, sid, "events", serialized)
             if row["error"]:
                 meta["errors"] += 1
                 return

@@ -196,3 +196,22 @@ def test_overview_no_dates(tmp_path):
     charts = store.overview(sid)
     assert charts["days"] == charts["hours"] == charts["outcomes"] == {}
     assert charts["sources"] == {"sample": 1}
+
+
+def test_normalized_record_encoded_once(tmp_path, monkeypatch):
+    from sentinel import service, store
+
+    encode = store.encode
+    calls = []
+
+    def track(value):
+        if isinstance(value, dict) and "raw" in value:
+            calls.append(value["id"])
+        return encode(value)
+
+    monkeypatch.setattr(service, "encode", track)
+    monkeypatch.setattr(store, "encode", track)
+    path = tmp_path / "batch.log"
+    path.write_text("record one\nrecord two\n")
+    analyze(Store(tmp_path), [path], "Batch", contamination=0)
+    assert calls == [1, 2]
