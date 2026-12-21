@@ -1,3 +1,10 @@
+# Siftwarden 1.0 Beta 7 · evaluation
+
+- [Install on Windows x64](docs/beta7.md) with verified SQLite 3.55.0 and a single OpenMP runtime.
+- Import saved binary journals with Linux journalctl and inspect Dovecot authentication evidence.
+- Reach results with Ctrl+L. Clear the previous record while linked evidence loads.
+- Avoid serializing every stored event twice. Review [performance and detection results](docs/beta7-comparison.md).
+
 # Siftwarden 1.0 Beta 6 · in review
 
 - [Install graphically on Windows](docs/beta6.md) using verified publisher downloads.

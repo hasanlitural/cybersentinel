@@ -4,11 +4,13 @@
 
 Siftwarden is an offline desktop application for investigating security logs. Import authorized records, follow a detection to its supporting events and keep an investigation timeline in a local SQLite workspace. The optional batch CLI remains available.
 
-[Previous Beta 6 graphical installer](docs/beta6.md#graphical-installation). Setup obtains verified prerequisites online. No separate Python installation or terminal is needed. Use a disposable account and synthetic data. The application works offline after setup.
+[Install Beta 7 on Windows x64](docs/beta7.md#graphical-installation). Setup obtains verified prerequisites online. No separate Python installation or terminal is needed. Use a disposable account and synthetic data. The application works offline after setup.
+
+[Try a six-record mail investigation](docs/exercises.md#how-many-mail-connections-failed) · [Benchmark comparison](docs/beta7-comparison.md)
 
 Combined native distribution is on hold pending [native security and license checks](docs/licensing.md#beta-3-review-boundaries--december-20-2026). For evaluation, use the source instructions below and synthetic data. No account, server or API key is required.
 
-[Eight investigation exercises](docs/exercises.md) · [Candidate changes](CHANGELOG.md) · [Verification record](PROGRESS.md) · [Remaining gates](REQUIREMENTS.md)
+[Nine investigation exercises](docs/exercises.md) · [Candidate changes](CHANGELOG.md) · [Verification record](PROGRESS.md) · [Remaining gates](REQUIREMENTS.md)
 
 ![Dark overview showing the four included log samples](docs/screens/overview.png)
 

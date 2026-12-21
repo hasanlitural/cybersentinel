@@ -6,7 +6,7 @@ Choose **Auto** for mixed text lines. The reader looks at the first 4,096 charac
 |---|---|
 | Text | Literal TXT or LOG lines, even when a line resembles JSON. |
 | Syslog | Traditional month/day or ISO timestamp followed by host, process and message. Auto also inspects the payload. |
-| Auth | OpenSSH Accepted and Failed messages, some PAM and sudo messages, or ISO timestamp followed by IP, SUCCESS or FAILED, and user. The IP and result can be reversed. |
+| Auth | OpenSSH Accepted and Failed messages, scoped Dovecot failures, some PAM and sudo messages, or ISO timestamp followed by IP, SUCCESS or FAILED, and user. The IP and result can be reversed. |
 | Web | Apache and Nginx common or combined access lines and selected error prefixes with client addresses. The 5fc36bf build also recognizes HTTP 400 access records with a quoted incomplete request and complete status and size fields. |
 | Firewall | Kernel or iptables records with SRC and DST, optional SPT, DPT and PROTO. |
 | DNS | dnsmasq query[type] and BIND client query lines. |
@@ -31,10 +31,15 @@ For another syslog payload, write a pure matcher in `sentinel/ingest.py` returni
 ## Linux journal exports · source after Beta 2
 
 For authorized records, use journalctl's JSON output, one object per line.
-Import the saved UTF-8 file as Auto or JSON Lines. The reader runs no
+Import the saved UTF-8 file as Auto or JSON Lines. The JSON reader runs no
 commands and requests no elevated access. The [exercise](exercises.md)
-needs no host logs. Binary journals and direct journal subscriptions remain
-unsupported. Protect exports as sensitive evidence.
+needs no host logs. For saved binary .journal files use Auto on Linux with
+/usr/bin/journalctl. Siftwarden passes only the selected file descriptor.
+The input and rendered stream are each limited to 256 MiB with a 120-second
+decoder timeout and the regular record size limit. Raw evidence in this
+mode is rendered JSON. Preserve the original separately. See the
+[archive exercise](beta7-comparison.md#journal-archives). Continuous journal
+subscriptions remain unsupported. Protect exports as sensitive evidence.
 
 A journal row requires a string __REALTIME_TIMESTAMP in microseconds since
 the Unix epoch and a text MESSAGE. UTC normalization uses integer arithmetic.

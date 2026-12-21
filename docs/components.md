@@ -14,3 +14,15 @@ No head-to-head performance advantage is claimed.
 | Timeline and correlation | [Timesketch](https://github.com/google/timesketch) · Apache-2.0 and [DuckDB](https://github.com/duckdb/duckdb) · MIT | Collaborative timelines and columnar analytics can help larger investigations. Neither alone replaces workspace transactions, revisioned thresholds or evidence IDs. Reuse SQLite ordering and transactional replay for [late arrivals](../tests/test_resilience.py). No server or second native database. |
 | Intelligence | [STIX 2 Python API](https://github.com/oasis-open/cti-python-stix2) · BSD-3-Clause | Appropriate for object relationships and STIX patterns. Current feeds contain literal IPs and networks. Keep Python's ipaddress longest-prefix lookup and [bounded local import](../tests/test_indicators.py). The [ATT&CK check](../benchmarks/attack.py) validates published IDs without interpreting external patterns. |
 | Statistical triage | [scikit-learn](https://github.com/scikit-learn/scikit-learn) and [SciPy](https://github.com/scipy/scipy) · BSD-3-Clause with separate third-party notices | Keep the established estimators. Installed smoke now requires both methods to flag the same isolated point, and checks a known binomial probability. See [model limitations](models.md). |
+
+## Beta 7 decisions
+
+Use the host's systemd reader for saved journals on Linux. It decodes
+a previously unavailable binary format through a local process with
+an explicit input descriptor. No systemd library or executable is
+distributed. The [measured comparisons](beta7-comparison.md) use
+pySigma and netaddr as isolated references and Fail2ban's independently
+annotated records under upstream terms. They do not expand the desktop
+dependency set. Retain the current correlation and anomaly engines until
+an alternative preserves evidence and rollback and improves investigation
+outcomes on adjudicated cases. [Sampling limitations](models.md) still apply.

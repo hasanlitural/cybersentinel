@@ -1,4 +1,4 @@
-# Six offline log investigation exercises
+# Nine offline log investigation exercises
 
 Use an empty training workspace. The included training inputs are fictional and can be shared
 with a bug report. Keep real evidence private.
@@ -156,3 +156,24 @@ Input order misses the sequence. UTC replay produces AUTH-004 with evidence
 2, 3, 4, 1. Record 1 is still the first imported event. Verify the address,
 account and host across both sources. Check for clock skew before treating
 the order as reliable. Ties retain input order and undated rows sort last.
+
+## How many mail connections failed?
+
+Save the fictional [mail log](mail.log.sample) and import it with Auto
+in a fresh workspace using default rules. Press Ctrl+K, type Threat
+detection and press Enter. Press Ctrl+L and Enter to follow the first
+finding. Which evidence IDs belong to it? Would a password reset be
+justified on those records alone?
+
+The six rows produce one AUTH-001 finding with IDs 1–5. Each line
+summarizes one failed connection reporting two attempts. The sixth
+connection never attempted authentication. Check the raw summary
+before quoting a count. A client retry loop and an unauthorized
+attempt are both plausible. Create an incident, note the uncertainty
+and request the client's sign-in history before escalating. Export
+a redacted summary and verify that it omits the IPv6 address.
+
+A useful contribution is an original, anonymized counterexample with
+the expected peer, time and authentication outcome. Include a negative
+case. Keep production usernames, addresses and raw logs private. See
+the [independent comparison](beta7-comparison.md#mail-server-authentication).

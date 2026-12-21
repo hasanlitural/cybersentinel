@@ -1,0 +1,6 @@
+2026-01-01T09:00:00Z classroom dovecot: imap-login: Disconnected (auth failed, 2 attempts): user=<training>, method=PLAIN, rip=2001:db8::4, lip=::1
+2026-01-01T09:00:01Z classroom dovecot: imap-login: Disconnected (auth failed, 2 attempts): user=<training>, method=PLAIN, rip=2001:db8::4, lip=::1
+2026-01-01T09:00:02Z classroom dovecot: imap-login: Disconnected (auth failed, 2 attempts): user=<training>, method=PLAIN, rip=2001:db8::4, lip=::1
+2026-01-01T09:00:03Z classroom dovecot: imap-login: Disconnected (auth failed, 2 attempts): user=<training>, method=PLAIN, rip=2001:db8::4, lip=::1
+2026-01-01T09:00:04Z classroom dovecot: imap-login: Disconnected (auth failed, 2 attempts): user=<training>, method=PLAIN, rip=2001:db8::4, lip=::1
+2026-01-01T09:00:05Z classroom dovecot: imap-login: Disconnected (no auth attempts): rip=2001:db8::4, lip=::1

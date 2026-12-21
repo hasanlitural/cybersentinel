@@ -175,3 +175,33 @@ keyboard focus after expanding. Early reversal settled at full width.
 The title and icon were present in all three themes. Original subjective
 design requirements are unavailable. These tests do not simulate speech,
 physical display movement or interactive keyboard navigation by a user.
+
+## Beta 7 · December 21, 2026
+
+Replayed [the desktop review](../benchmarks/desktop_review.py) on
+Debian 13 using the real Qt event loop with the offscreen platform.
+Each of Dark, Light and AMOLED reached all 15 navigation entries
+with empty and populated workspaces at 1024×720 and 1366×768.
+Minimum measured body text contrast was 8.02, 5.87 and 11.57 respectively.
+Checked rendered empty, evidence and invalid-export images. The five
+linked records and the selected JSON detail were distinct. At 1024
+pixels some columns require horizontal scrolling. The error dialog
+shows the supported extensions and retains the technical error class.
+A subsequent aggregate export succeeded. Cancelled import created
+no session. These images are available in the private review evidence.
+
+A drill from findings to anomalies exposed stale event selection before
+the next query completed. The regression stopped the query, confirmed
+the previous record could still be selected and then verified the fix
+clears both selection and details and disables incident creation until
+the requested row arrives. Keyboard checks used Ctrl+K, Ctrl+L, Enter
+and Ctrl+F in every theme. Navigation now describes the primary action
+on result grids. The momentary loading state has a visible label.
+
+The six runs exercised anomaly evidence, local IP relationships,
+incident evidence, technique filtering, stored session reopening,
+rule search, help, settings and blank-workspace isolation. Additional
+[Qt tests](../tests/test_desktop.py) exercise live start and stop,
+incident editing, overview filters and export. The original subjective
+identity and motion criteria are unavailable. Narrator, physical mixed-DPI
+transfers and the clean consumer installer walkthrough remain open.

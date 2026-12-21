@@ -1,4 +1,4 @@
-# Siftwarden 1.0 Beta 6 · Codex for Open Source evidence
+# Siftwarden 1.0 Beta 7 · Codex for Open Source evidence
 
 **Unsubmitted.** Reviewed December 21, 2026 against the program criteria
 supplied by the maintainer on December 19. The form was inaccessible from
@@ -9,6 +9,16 @@ references are the [maintainer profile](https://github.com/hasanlitural),
 self-attested role of **Primary maintainer**.
 
 ## What reviewers can verify
+
+[Beta 7](docs/beta7.md) checks the graphical installation path and
+[compares stored findings](docs/beta7-comparison.md) with upstream
+pySigma queries. A [six-record tutorial](docs/exercises.md#how-many-mail-connections-failed)
+teaches analysts to distinguish connection counts from retry counts.
+The public repo, profile, private reporting setting and open issues
+6 and 7 were rechecked December 21. GitHub returned zero stars, zero
+forks and only the owner on its contributor endpoint. CI and fixture
+counts document maintenance. External adoption remains unverified.
+
 
 [Beta 6](docs/beta6.md) adds a Windows graphical installation route
 with publisher downloads, [complete exports](docs/reports.md) and

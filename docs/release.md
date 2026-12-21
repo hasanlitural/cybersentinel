@@ -1,6 +1,6 @@
-# Building and reviewing Siftwarden 1.0 Beta 6
+# Building and reviewing Siftwarden 1.0 Beta 7
 
-For the graphical edition see [Beta 6](beta6.md) and its [build workflow](../.github/workflows/online.yml).
+For the graphical edition see [Beta 7](beta7.md) and its [build workflow](../.github/workflows/online.yml).
 Keep combined native artifacts private until rights, third-party notices, security
 findings and platform tests are resolved. All builds here are unsigned.
 A digest detects changed bytes only if the expected digest comes from a
@@ -106,7 +106,7 @@ upgrade for stale libraries. Remove via Windows Installed apps.
 
 The Windows CI job installs the pinned Beta 1 baseline and launches it in a
 Unicode path with spaces. It creates a synthetic investigation with the prior
-source, installs Beta 2 over Beta 1 and upgrades through Beta 3 to Siftwarden 1.0 Beta 6. A separate check opens a workspace from Beta 4 source and compares its database digest. The Beta 4 installer was not retained. CI checks
+source, installs Beta 2 over Beta 1 and upgrades through Beta 3 to Siftwarden 1.0 Beta 7. A separate check opens a workspace from Beta 4 source and compares its database digest. The Beta 4 installer was not retained. CI checks
 the executable versions and opens
 a copy of the investigation at two scales with a restricted PATH. It removes
 the app and compares the original database digest. Separately
