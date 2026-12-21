@@ -1,4 +1,4 @@
-# Siftwarden 1.0 Beta 5 · Codex for Open Source evidence
+# Siftwarden 1.0 Beta 6 · Codex for Open Source evidence
 
 **Unsubmitted.** Reviewed December 21, 2026 against the program criteria
 supplied by the maintainer on December 19. The form was inaccessible from
@@ -10,10 +10,20 @@ self-attested role of **Primary maintainer**.
 
 ## What reviewers can verify
 
+[Beta 6](docs/beta6.md) adds a Windows graphical installation route
+with publisher downloads, [complete exports](docs/reports.md) and
+[live correlation and recovery checks](docs/reliability.md#beta-6-live-correlation).
+The [task exercise comparison](docs/scenarios.md#beta-6-task-telemetry)
+shows how evidence changes across log sources. Of nine task-related
+archives, four had qualifying Security events and three additional
+archives contained Sysmon process evidence. A separate six-exercise
+holdout contains just one target. No incident accuracy claim follows.
+See [component decisions](docs/components.md) for reuse and attribution.
+
 [Beta 5 verification](docs/beta5.md) links the installable project wheel.
 The [Windows comparison](docs/scenarios.md#external-windows-event-archives)
 shows why the absence of a scoped finding is weak evidence. Five task
-exercises lacked qualifying telemetry. Contributors can reproduce this
+exercises lacked qualifying Security change events. Contributors can reproduce this
 comparison without uploading private logs. The [sampling exercise](docs/models.md#sampling-in-the-beta-5-desktop)
 demonstrates why investigators should review events outside an anomaly queue.
 [Screen reader testing](https://github.com/hasanlitural/cybersentinel/issues/6)

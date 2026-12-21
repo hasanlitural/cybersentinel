@@ -4,7 +4,9 @@
 
 Siftwarden is an offline desktop application for investigating security logs. Import authorized records, follow a detection to its supporting events and keep an investigation timeline in a local SQLite workspace. The optional batch CLI remains available.
 
-[Get the previous Beta 5 Windows test kit and check its SHA-256](docs/beta5.md#personal-windows-test). Public standalone binary distribution is on hold pending [native security and license checks](docs/licensing.md#beta-3-review-boundaries--december-20-2026). For evaluation, use the source instructions below and synthetic data. No account, server or API key is required.
+[Download the graphical Windows installer](docs/beta6.md#graphical-installation). Setup obtains verified prerequisites online. No separate Python installation or terminal is needed. Use a disposable account and synthetic data. The application works offline after setup.
+
+Combined native distribution is on hold pending [native security and license checks](docs/licensing.md#beta-3-review-boundaries--december-20-2026). For evaluation, use the source instructions below and synthetic data. No account, server or API key is required.
 
 [Eight investigation exercises](docs/exercises.md) · [Candidate changes](CHANGELOG.md) · [Verification record](PROGRESS.md) · [Remaining gates](REQUIREMENTS.md)
 
@@ -74,8 +76,8 @@ Try two short [investigation exercises](docs/exercises.md) on time zones and fal
 ## Analysis boundaries
 
 - [Import formats](docs/formats.md) include OpenSSH, PAM, traditional syslog, Apache/Nginx, selected firewall and DNS records, CSV, JSON, JSON Lines, Windows JSON exports and plain text. The current Windows source reads saved EVTX files in Auto mode. Beta 2 and Linux require JSON exports. Yearless records assume the current UTC year. Review time assumptions before combining sources.
-- Each session accepts up to 32 files and 256 MiB. The desktop limits event and finding counts to approximately 250,000 each. Supply files in time order. Repeats remain visible and can contribute to thresholds.
-- The desktop has [22 built-in indicators](docs/detection.md), constrained literal custom rules and 13 offline Enterprise ATT&CK v17.1 references. IP scores reflect local observations. [Model limits](docs/models.md) include a bounded sample and a 20-row minimum. Disable models in Settings by setting the tail to zero.
+- Each session accepts up to 32 files and 256 MiB. The desktop limits event and finding counts to approximately 250,000 each. Choose UTC ordering for cross-file chronology. Repeats remain visible and can contribute to thresholds.
+- The desktop has [22 built-in indicators](docs/detection.md), constrained literal and [scoped Sigma rules](docs/detection.md#sysmon-task-process-exercise) and 14 offline Enterprise ATT&CK v17.1 references. IP scores reflect local observations. [Model limits](docs/models.md) include a bounded sample and a 20-row minimum. Disable models in Settings by setting the tail to zero.
 - **Live monitoring** reads authorized UTF-8 files from the beginning, then polls for complete appended lines. Current source supports [multiple files or a folder](docs/reliability.md#folder-monitoring-in-current-source). Beta 2 reads one file. Stop to finalize address scores. Rotation can lose or repeat records. There is no background daemon.
 - [Workspaces](docs/storage.md), notes, original records and backups are unencrypted. Use a private account and trusted storage. Review [security assumptions](docs/security.md) before importing sensitive data. [Compare a local indicator list](docs/exercises.md#compare-an-address-with-a-local-indicator-list) without sending queried IPs or changing scores. No telemetry or automatic remote lookup runs during analysis.
 

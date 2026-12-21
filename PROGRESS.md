@@ -724,3 +724,30 @@ missed Inno's wording, then the corrected check passed. At d8a1cc3
 the setup validates path components before extraction and verifies the
 normal shortcut on the runner before exercising the second profile.
 The standalone negative workflow now excludes the withdrawn build.
+
+### Beta 6 verified checkpoint · December 21, 2026
+
+Use [the setup guide](docs/beta6.md) for the final EXE digest and links.
+The d8a1cc3 online installer passed short TEMP extraction, normal GUI
+launch, removal with database preservation and a separate Unicode
+standard-user check in run 50811334421. Run 50811886160 confirmed
+rejection of an invalid prerequisite digest. The downloaded ZIP and EXE
+matched GitHub and the packaged manifest. Inno 6.7.1 warned that the
+x64 architecture keyword is a deprecated alias for x64os.
+
+The [application matrix](https://github.com/hasanlitural/cybersentinel/actions/runs/50810214375)
+at 5e0a741 passed 325 tests per Ubuntu interpreter and 322 per Windows
+interpreter with four documented skips. Local coverage 90%. The source
+under sentinel is unchanged since those tests. Additional local regression
+checks verified every mapped technique drilldown and Sysmon backup
+re-analysis. Beta 5 to 6 direct workspace and backup checks passed.
+A read-only pip-audit cache interrupted post-build review. A writable
+workspace cache resolved it. No known advisories across 31 Python pins.
+Keep the frozen candidates private. The online installer has a different
+runtime inventory with outstanding vendor security review.
+
+All 53 rows have new measurable checks. 23 V, 25 P, 2 U, 3 B. No verified
+gain on the original 56-case benchmark. Next require independent incident
+verdicts, Windows consumer and speech checks, and vendor runtime review.
+Public metadata showed MIT, zero stars and forks and the owner alone
+in the contributors list. No OSS application submitted.

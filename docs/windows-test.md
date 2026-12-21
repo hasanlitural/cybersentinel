@@ -1,4 +1,6 @@
-# Siftwarden 1.0 Beta 6 · Windows x64 personal test
+# Siftwarden 1.0 Beta 6 · internal frozen build checks
+
+For the graphical publisher-download installer use the [Beta 6 guide](beta6.md). The instructions below apply only to the separate restricted build.
 
 **Use a disposable offline VM with synthetic data only.** Native component and redistribution review is still open. Keep this build private. Do not use real case files or connect to production systems.
 

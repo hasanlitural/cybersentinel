@@ -1,3 +1,11 @@
+# Siftwarden 1.0 Beta 6 · in review
+
+- [Install graphically on Windows](docs/beta6.md) using verified publisher downloads.
+- Compare scoped Sysmon and Security records. Replay late events in UTC during monitoring.
+- Recover numbered rotations with unread input and reject substituted backup files.
+- Stream complete JSON, HTML and CSV reports. Block incomplete PDF exports.
+- Fix repeat sidebar toggles after Reduce motion is enabled.
+
 # Siftwarden 1.0 Beta 5 · in review
 
 - [Test the Windows wheel](docs/beta5.md) in a separate workspace.
