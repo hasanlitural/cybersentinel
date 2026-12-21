@@ -63,14 +63,14 @@ begin
       ExtractTemporaryFile('Unpack.exe');
       ExtractTemporaryFile('project.whl');
       DownloadPage.SetText('Preparing the private runtime', 'Extracting verified packages');
-      if not Exec(ExpandConstant('{tmp}\Unpack.exe'), '', ExpandConstant('{tmp}'),
-        SW_HIDE, ewWaitUntilTerminated, Status) or (Status <> 0) then begin
+      if not ExecAndLogOutput(ExpandConstant('{tmp}\Unpack.exe'), '', ExpandConstant('{tmp}'),
+        SW_HIDE, ewWaitUntilTerminated, Status, nil) or (Status <> 0) then begin
         Result := 'Could not extract prerequisites. Check available disk space and restart setup.';
         Exit;
       end;
       DownloadPage.SetText('Checking Siftwarden', 'Testing analysis and report generation');
-      if not Exec(ExpandConstant('{tmp}\stage\python.exe'), '-I -B -m sentinel.desktop --smoke',
-        ExpandConstant('{tmp}\stage'), SW_HIDE, ewWaitUntilTerminated, Status) or (Status <> 0) then begin
+      if not ExecAndLogOutput(ExpandConstant('{tmp}\stage\python.exe'), '-I -B -m sentinel.desktop --smoke',
+        ExpandConstant('{tmp}\stage'), SW_HIDE, ewWaitUntilTerminated, Status, nil) or (Status <> 0) then begin
         Result := 'Application check failed. No installation was made.';
         Exit;
       end;
