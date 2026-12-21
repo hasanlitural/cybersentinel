@@ -323,3 +323,48 @@ def test_history_retains_warning_after_reopen(qtbot, tmp_path):
         assert view.grid.currentIndex().data(Qt.AccessibleTextRole) == state
         assert "unread" not in view.details.toPlainText()
         assert "unread" not in view.details.accessibleDescription()
+
+
+def test_keyboard_reaches_evidence_without_changing_selection(qtbot, window):
+    w = window
+    w.ml.setValue(0)
+    w.start_import([DEMO], "Training")
+    qtbot.waitUntil(lambda: w.key == "overview" and w.busy is None, timeout=20000)
+    w.go("detections")
+    view = w.views["detections"]
+    qtbot.waitUntil(lambda: len(view.model.rows) == 2)
+    w.activateWindow()
+    view.grid.setFocus()
+    qtbot.waitUntil(view.grid.hasFocus)
+    qtbot.keyClick(view.grid, Qt.Key_Down)
+    assert view.grid.currentIndex().row() == 1
+    expected = view.selected()["evidence"]
+    qtbot.keyClick(view.grid, Qt.Key_Tab)
+    assert view.details.hasFocus()
+    qtbot.keyClick(view.details, Qt.Key_Backtab)
+    assert view.grid.hasFocus()
+    assert view.grid.currentIndex().row() == 1
+    qtbot.keyClick(view.grid, Qt.Key_Tab)
+    qtbot.keyClick(view.details, Qt.Key_Tab)
+    target = view.actions["View evidence"]
+    assert target.hasFocus()
+    qtbot.keyClick(target, Qt.Key_Space)
+    events = w.views["events"]
+    qtbot.waitUntil(lambda: w.key == "events" and bool(events.model.rows))
+    assert [row["id"] for row in events.model.rows] == expected
+
+
+def test_keyboard_leaves_multiline_note_and_rule_table(qtbot, window):
+    window.go("rules")
+    assert not window.rules.table.tabKeyNavigation()
+    assert window.rules.description.tabChangesFocus()
+    dialog = Incident(window, {})
+    qtbot.addWidget(dialog)
+    dialog.show()
+    dialog.activateWindow()
+    dialog.note.setFocus()
+    qtbot.waitUntil(dialog.note.hasFocus)
+    qtbot.keyClicks(dialog.note, "Keep evidence")
+    qtbot.keyClick(dialog.note, Qt.Key_Tab)
+    assert not dialog.note.hasFocus()
+    assert dialog.note.toPlainText() == "Keep evidence"

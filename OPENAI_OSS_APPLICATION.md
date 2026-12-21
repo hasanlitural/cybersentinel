@@ -24,7 +24,7 @@ The rename does not establish new adoption or an additional project.
 
 | Consideration | Evidence and limitations |
 |---|---|
-| Public open source | GitHub reports public visibility and MIT on main. The [license](LICENSE) names Tural Hasanli. Third-party terms remain separate. |
+| Public open source | GitHub reports public visibility and MIT on main. The [license](LICENSE) names Tural Hasanli. Third-party terms remain separate. GitHub [private vulnerability reporting](SECURITY.md) was confirmed enabled on December 21. |
 | Active maintenance | [Beta 2 checks](https://github.com/hasanlitural/cybersentinel/actions/runs/50597750806) passed at c1623fe. Ubuntu passed 182 tests per Python version. Windows passed 178 with four filesystem skips. [Upgrade regression](https://github.com/hasanlitural/cybersentinel/commit/c1623fe) and [concurrent monitoring](https://github.com/hasanlitural/cybersentinel/commit/36e0011) document recent work. |
 | Responsibilities | The original creator and owner reports responsibility for direction, development oversight, architecture, security review, testing, documentation, releases and repository administration. GitHub confirms the public profile and repository owner. |
 | Educational value | [Six exercises](docs/exercises.md) cover time normalization, corroboration, journal provenance, offline address lists, PAM attribution and conflicting web log fields. The [56-case benchmark](docs/scenarios.md) exposes six false alarms and six misses. It measures synthetic cases only. |

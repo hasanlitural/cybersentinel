@@ -36,6 +36,23 @@ The wheel SHA-256 is
 `88795cf20a4b43b1ea4cca07c38cafc39eac39d2403cbeee7e6ebb9c6e8f4281`.
 All packaged Python files matched the checkout after normalizing line endings.
 
+## Direct workspace and backup compatibility
+
+On December 21, verified the three preserved CyberSentinel wheel hashes
+against their original manifests. In separate Python processes on Debian
+13, each earlier wheel created a Unicode-named workspace with the sample,
+a note, a saved search, a Light theme preference and a legacy backup.
+The extracted Siftwarden Windows wheel ran under Python 3.12 with Qt
+6.12.1 offscreen. For each version the window selected the existing case
+and Light theme without creating a parallel Siftwarden directory.
+
+Restoring each backup to a fresh name passed the SQLite integrity and
+reference checks. The session, incident, detection and event reports from
+the original and restored cases matched the corresponding older wheel's
+report. The original database and backup bytes remained identical.
+These were synthetic data checks using the Python modules. Windows setup
+and application launch were tested separately below.
+
 ## Standalone installer and upgrade scope
 
 The [Windows build](https://github.com/hasanlitural/cybersentinel/actions/runs/50663150658/job/156330325192)

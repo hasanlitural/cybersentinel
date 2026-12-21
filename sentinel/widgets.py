@@ -89,6 +89,7 @@ def row(*widgets):
 
 def viewer(name):
     w = QPlainTextEdit()
+    w.setTabChangesFocus(True)
     w.setReadOnly(True)
     w.setAccessibleName(name)
     w.setFont(QFontDatabase.systemFont(QFontDatabase.FixedFont))
@@ -165,6 +166,7 @@ class Records(QAbstractTableModel):
 
 def table(model, name):
     w = QTableView()
+    w.setTabKeyNavigation(False)
     w.setAccessibleName(name)
     w.setModel(model)
     w.setSelectionBehavior(QAbstractItemView.SelectRows)

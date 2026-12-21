@@ -129,3 +129,17 @@ the plain-text details. Rechecked the three themes at both sizes
 above with the same input. The stored reason is available through
 the cell's accessible text and tooltip. After moving down with the
 keyboard to a drained or older session, the old reason clears.
+
+## Keyboard evidence navigation after 0c76cc2
+
+On the extracted 7a879fb Windows wheel under Debian Qt offscreen, Tab
+cycled inside a populated table for 50 presses. The targeted source test
+failed at the transition to details. Row selection now uses arrows. Tab
+moves between controls. In a two-finding exercise with reduced motion,
+Ctrl+K and the Threat detection search placed focus on navigation.
+The thirteenth Tab reached View evidence and Space showed records 33–37.
+The accessible name and full button bounds were checked in Light and
+AMOLED at 1024 × 720 and Dark at 1366 × 720 at each of 100%, 150% and
+200% simulated scale. Separate tests cover reverse traversal, keeping
+the second selection and leaving incident notes. Physical Windows
+screen reader output remains untested.

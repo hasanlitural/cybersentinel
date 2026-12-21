@@ -31,13 +31,13 @@ B = Externally blocked. Evidence for the release baseline is in
 |21|Incident Center|V|Timeline, evidence, notes and restored investigation checked|
 |22|Live Monitoring|P|120k backlog drain, 129,600 records across 17 drained rotations. Known unread input now stays Partial. Unseen writes can be lost|
 |23|Reporting and Export|P|Four formats and redaction tested. Large reports can truncate|
-|24|Workspace and Analysis History|V|Persistence, legacy backup digest and coexistence tests|
+|24|Workspace and Analysis History|V|Betas 1–3 direct workspace and backup checks on Debian. Coexistence tested|
 |25|Database and Local Storage|P|SQLite recovery tested. Unencrypted files require OS protection|
 |26|Security Hardening|P|Runtime pins, SBOM, project-only upload checks. Native advisory and licensing review open|
 |27|Offline-First and Privacy|V|Local analysis and non-networked container check|
 |28|Performance Engineering|P|50k overview measured before and after shared query. High cardinality pending|
 |29|Reliability and Error Recovery|P|Disk full, interrupted batches, unread stop and rotation checked. Long soak pending|
-|30|Accessibility and Desktop Usability|B|Keyboard, Qt announcement and restored warning verified. Narrator and physical mixed DPI require Windows|
+|30|Accessibility and Desktop Usability|B|Tab loop fixed. Nine theme and scale combinations reached evidence. Narrator and physical mixed DPI require Windows|
 |31|Automated Testing|V|Extended Python CI matrix, legacy scripts and security scans|
 |32|Real Application GUI Testing|P|Qt event loop and three themes. Interactive clean OS checks pending|
 |33|Realistic Security Benchmarks|P|Loghub templates and 129 eligible web records across 15 fixtures. Incident-level labels missing|
@@ -46,7 +46,7 @@ B = Externally blocked. Evidence for the release baseline is in
 |36|PyPI Packaging|P|Source inputs and pure wheel verified. Registry rights and publishing pending|
 |37|Optional Docker Support|V|Non-root offline CLI workflow passed|
 |38|GitHub Actions and CI/CD|V|Pinned workflow builds, hashes and checks artifacts|
-|39|Open-Source Repository Standards|P|MIT and contribution templates. Private reporting disabled|
+|39|Open-Source Repository Standards|V|MIT, contribution templates and GitHub private reporting verified December 21|
 |40|Professional README and Documentation|V|Installation, walkthrough, screenshots and contributor entry points|
 |41|Professional Demonstration|P|Synthetic walkthrough and example report. Original media scope unknown|
 |42|Community and Genuine Public Adoption|B|Issues 6 and 7 open. Issue 8 fixed. No verified external adoption|

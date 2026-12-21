@@ -70,3 +70,17 @@ locked dependencies into a new environment with the package index disabled.
 The installed entry point completed its desktop smoke check outside the
 source directory. The runner had network access and developer tools.
 A physically offline clean Windows installation remains unverified.
+
+## Keyboard check for the refreshed Beta 4 wheel
+
+From a fresh training workspace, import demo.log.sample with Auto.
+Press Ctrl+K, type Threat detection and press Enter. Press Tab until the
+table has focus. Use Up or Down to select AUTH-001. Tab should move to
+record details and Shift+Tab should return to the same row. Continue to
+View evidence and press Space. Expect IDs 33 through 37. Repeat for
+AUTH-004 and expect IDs 35 through 38.
+
+Open an incident on a synthetic finding. Tab out of the timeline note.
+Confirm that focus leaves the field and the note text is unchanged.
+If using Narrator, record the announced label and selected row at each
+step. Use only synthetic data in accessibility reports.

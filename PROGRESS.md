@@ -557,3 +557,13 @@ annotation misalignment and incomplete input. Ruff passed. No application
 or package dependency changed. Replayed the personal wheel's Python files
 on Debian with the included sample. Confirmed 40 events, three anomaly
 flags, AUTH-001 evidence 33–37 and AUTH-004 evidence 35–38.
+
+### Keyboard navigation, private reporting and compatibility
+
+Verified GitHub private vulnerability reporting is enabled. See SECURITY.md.
+Reopened real Betas 1–3 synthetic workspaces and restored backups through
+the extracted 7a879fb wheel on Debian. Full reports and source bytes matched.
+The keyboard check exposed a Tab loop. Both new regressions now pass, and
+all nine scale/theme combinations reached evidence. See the audit and
+docs/windows-wheel.md. Next check the rebuilt wheel separately from the
+earlier installer rehearsal.

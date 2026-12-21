@@ -92,6 +92,7 @@ class Incident(Form):
         self.level = combo(LEVELS, "Severity")
         self.level.setCurrentText(item.get("severity") or "MEDIUM")
         self.note = QPlainTextEdit()
+        self.note.setTabChangesFocus(True)
         self.note.setAccessibleName("New timeline note")
         self.form.addRow("Title", self.title)
         self.form.addRow("Status", self.state)

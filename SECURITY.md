@@ -7,13 +7,14 @@ authorized data.
 
 ## Reporting a vulnerability
 
-On December 20, 2026 GitHub reported private vulnerability reporting disabled. Until a private channel is confirmed, use step 2 below and keep all technical details off public channels.
+GitHub reported private vulnerability reporting enabled on December 21,
+2026. Keep technical details out of public issues and pull requests.
 
-1. Check the [repository security page](https://github.com/hasanlitural/cybersentinel/security)
-   for **Report a vulnerability**. Use that private channel if available.
-2. If the option is missing, ask the repository owner to enable private
-   reporting or provide a verified private channel. A public request should
-   contain only that administrative question. Keep details private.
+1. Sign in to GitHub and [report a vulnerability privately](https://github.com/hasanlitural/cybersentinel/security/advisories/new).
+   Check the repository name and owner before entering details.
+2. If the form is unavailable, check the [security page](https://github.com/hasanlitural/cybersentinel/security).
+   Ask the owner for a verified private channel if necessary. A public
+   request should contain only that administrative question.
 3. Include the affected version, OS, Python or installer version, affected
    workflow, expected and actual result, impact and a minimal **synthetic**
    reproducer. Mention whether a workaround exists. Omit secrets,
