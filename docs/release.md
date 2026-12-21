@@ -105,7 +105,7 @@ upgrade for stale libraries. Remove via Windows Installed apps.
 
 The Windows CI job installs the pinned Beta 1 baseline and launches it in a
 Unicode path with spaces. It creates a synthetic investigation with the prior
-source, installs Beta 2 over Beta 1 and upgrades through Beta 3 to Siftwarden 1.0 Beta 5. It checks
+source, installs Beta 2 over Beta 1 and upgrades through Beta 3 to Siftwarden 1.0 Beta 5. A separate check opens a workspace from Beta 4 source and compares its database digest. The Beta 4 installer was not retained. CI checks
 the executable versions and opens
 a copy of the investigation at two scales with a restricted PATH. It removes
 the app and compares the original database digest. Separately

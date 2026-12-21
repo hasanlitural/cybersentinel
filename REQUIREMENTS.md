@@ -29,19 +29,19 @@ B = Externally blocked. Evidence for the release baseline is in
 |19|IP Intelligence and Risk Scoring|P|Offline third-party IP and CIDR comparison. No network provider|
 |20|MITRE ATT&CK Integration|P|14 names, IDs and tactics checked against Enterprise v17.1. Limited technique coverage|
 |21|Incident Center|V|Timeline, evidence, notes and restored investigation checked|
-|22|Live Monitoring|P|156k two-file backlog drain, 129,600 records across 17 drained rotations. Known unread input now stays Partial. Unseen writes can be lost|
+|22|Live Monitoring|P|156k two-file backlog drain, 201,600 records across 27 drained rotations. Known unread input now stays Partial. Unseen writes can be lost|
 |23|Reporting and Export|P|Four formats and redaction tested. Large reports can truncate|
 |24|Workspace and Analysis History|V|Legacy checks retained. Beta 4 to 5 direct reopen and restore with identical original bytes|
 |25|Database and Local Storage|P|250k restore and overflow rollback verified. Unencrypted files require OS protection|
-|26|Security Hardening|P|Runtime pins, SBOM, project-only upload checks. Native advisory and licensing review open|
+|26|Security Hardening|P|311 native hashes compared and 31 Python pins audited. Native advisory and licensing review open|
 |27|Offline-First and Privacy|V|Local analysis and non-networked container check|
 |28|Performance Engineering|P|50k distinct address overview and 250k import measured on Debian. Other hosts pending|
-|29|Reliability and Error Recovery|P|Disk full, interrupted batches, unread stop and rotation checked. Long soak pending|
+|29|Reliability and Error Recovery|P|Disk full, interrupted batches, late stop changes and 561 s rotation test verified. Undetected rewrites remain possible|
 |30|Accessibility and Desktop Usability|B|Tab loop fixed. Nine theme and scale combinations reached evidence. Narrator and physical mixed DPI require Windows|
 |31|Automated Testing|V|Extended Python CI matrix, legacy scripts and security scans|
 |32|Real Application GUI Testing|P|Qt event loop, scoped task findings and batch controls in three themes. Interactive clean OS pending|
 |33|Realistic Security Benchmarks|P|OTRF development panel plus 15 held-out EVTX archives. No independent incident dispositions|
-|34|Windows Standalone Application|P|Beta 4 passed sequential upgrades, fresh Unicode standard-user install, shortcut, smoke and removal. Clean disconnected VM pending|
+|34|Windows Standalone Application|P|Beta 1→2→3→5 and Beta 4 workspace passed. Unicode non-admin install and removal passed. Direct Beta 4 installer and disconnected VM pending|
 |35|Linux Desktop Distribution|P|91 Ubuntu hashes matched. Linux Qt metadata replacement tested. Native rights and portability pending|
 |36|PyPI Packaging|P|Source inputs and pure wheel verified. Registry rights and publishing pending|
 |37|Optional Docker Support|V|Non-root offline CLI workflow passed|
@@ -57,7 +57,7 @@ B = Externally blocked. Evidence for the release baseline is in
 |47|Continuous Verification Loop|V|Tests, CI and recorded failures retained|
 |48|Final Anti-AI-Slop Audit|P|Review in reports/ANTI_AI_SLOP_AUDIT.md. Final interactive checks pending|
 |49|Final Release Quality Gates|B|Requires platform, legal and signing review before stable claims|
-|50|Release Engineering|P|Public CI omits combined packages. Windows wheel verified. Setup retained only as CI hash. Rights gate remains|
-|51|Final Required Deliverables|P|Earlier kits preserved. Beta 5 Windows wheel and source verified. Standalone distribution on hold|
+|50|Release Engineering|P|Public CI omits combined packages. Beta 5 wheel verified. Setup retained only as CI hash. Rights gate remains|
+|51|Final Required Deliverables|P|Earlier kits preserved. Beta 5 Windows wheel, SBOM and source verified. Standalone distribution on hold|
 |52|Final Completion Report|P|Evidence checkpoint available. No final acceptance claim|
 |53|Final Execution Directive|P|Continue verified milestones under current maintainer instructions|

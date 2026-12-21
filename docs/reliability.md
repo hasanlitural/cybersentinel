@@ -162,3 +162,17 @@ drained in 60.70 seconds, with 320.99 seconds elapsed overall. After
 reopening, both files had 78,000 exact records in order, SQLite integrity
 passed and the session was Stopped. Inputs stayed available until drained.
 This does not establish recovery of unread records after rotation.
+
+## Beta 5 stop and rotation checks
+
+At e1304cf on Debian 13, run
+`python -c "from benchmarks.monitor import monitor; monitor(rounds=28, batch=400)"`.
+The 561.02-second run matched all 201,600 synthetic lines in order across
+27 rotations. Each cycle wrote 18 batches with a one-second pause after
+each and another two seconds to drain before replacement.
+
+Before reporting a clean stop the watcher rechecks file identity, size and
+monitored directory membership. The late-write regression covers a change
+after polling and before that check. Preserve the originals when a session
+is Partial. Same-size rewrites and changes after the check can still escape
+detection. A continuously busy producer may rotate before the reader drains.

@@ -643,3 +643,16 @@ two-file exercise, the seeded sampling comparison and the Beta 4
 workspace restore. Reviewed the three Qt themes. Confirmed public MIT
 metadata, profile, private reporting and the owner-only contributor list.
 All 53 sections reviewed. Preserve the unverified details in 8 and 10.
+
+### Beta 5 platform checkpoint · December 21, 2026
+
+Tested build e1304cf. See [Beta 5 verification](docs/beta5.md) for
+run links and digests. Ubuntu 3.11 and 3.12 passed 313 each. Windows
+3.12 and 3.14.11 passed 310 each with four documented skips. Debian
+coverage 90%. The container, installer chain, standard-user smoke,
+runtime policy, SBOM schema, archive hashes and 31-pin audit passed.
+The monitoring run preserved 201,600 lines through 27 drained rotations.
+The 53-section review retains 17 V, 31 P, 2 U and 3 B. New scoped
+checks do not close broader requirements. Next pursue independently
+adjudicated incident labels and physical Windows testing. Keep combined
+binaries withheld for rights and security review. Application unsubmitted.

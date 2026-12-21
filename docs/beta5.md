@@ -47,3 +47,43 @@ incident, evidence and backup. The Beta 5 wheel opened the workspace in
 Qt and restored a separate copy. Both reports retained the events,
 detections and incident. The original database and backup bytes matched.
 See [earlier upgrade checks](beta4.md) for legacy workspace behavior.
+
+## Windows installer and runtime review
+
+The [Windows 2025 job](https://github.com/hasanlitural/cybersentinel/actions/runs/50757839115/job/156629784646)
+built and removed an unsigned installer. It passed a fresh install and
+the Beta 1 → 2 → 3 → 5 upgrade path. Beta 1 and Beta 4 source-generated
+workspaces retained their original database digests. A direct installer
+upgrade from Beta 4 remains unverified because its setup was never retained.
+A separate standard-user check used a Unicode account, German culture
+requested, 125% and 200% Qt scaling, a Start menu shortcut and outbound
+firewall rules for setup, app and uninstaller. The runner has development
+tools and network access. A disconnected consumer machine, Narrator and
+mixed physical displays remain open.
+
+The setup digest recorded before runner disposal was
+`8cc7820c8ec86b3542698830d64d3338efe7a48493518eb5162eaa5b7c481b56`.
+Only [inventory metadata](https://github.com/hasanlitural/cybersentinel/actions/runs/50757839115/artifacts/17419647076)
+was uploaded for the frozen build. The CycloneDX 1.5 schema and runtime
+checks passed. Of 311 files, 282 had distribution or notice attribution
+and 27 matched CPython reference hashes. Only Siftwarden.exe and the
+rebuilt sqlite3.dll changed digest from Beta 4. A fresh pip-audit check
+of 31 Python pins returned no known advisories on December 21, 2026.
+Native advisory coverage, [runtime permissions](windows-wheel.md#deployment-decisions)
+and corresponding source obligations remain separate gates. Keep combined
+Windows and Linux builds out of public distribution.
+
+## Regression results
+
+The [test matrix](https://github.com/hasanlitural/cybersentinel/actions/runs/50757839115)
+passed 313 tests each on Ubuntu 3.11 and 3.12. Windows 3.12 and 3.14.11
+each passed 310 with four symlink or POSIX skips. Local Debian coverage
+was 90%. The Windows logs include deprecation warnings for Qt drag events
+and legacy date parsing. Packaging warned about optional OpenGL collection
+and missing scikit-learn and SciPy hidden imports. Smoke coverage cannot
+establish that every optional packaged path works.
+
+The [offline container](https://github.com/hasanlitural/cybersentinel/actions/runs/50757839186)
+passed. The [Python archives](https://github.com/hasanlitural/cybersentinel/actions/runs/50757839115/artifacts/17419780808)
+contain the source distribution and a separately built pure wheel. Use
+the matching archive manifest for each build.
