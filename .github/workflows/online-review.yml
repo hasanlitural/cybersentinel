@@ -39,7 +39,7 @@ jobs:
           $p = Start-Process online\Siftwarden-Setup.exe -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /LOG=$log" -Wait -PassThru
           if ($p.ExitCode -eq 0 -or (Test-Path "$env:LOCALAPPDATA\Programs\Siftwarden-B6")) { throw 'Bad digest accepted' }
           Get-Content $log -Tail 14
-          if (!(Select-String -Path $log -Pattern 'hash mismatch|hash.*match|digest.*match|checksum.*match|verification failed|incorrect hash')) { throw 'Check failure reason' }
+          if (!(Select-String -Path $log -Pattern 'hash mismatch|hash.*match|digest.*match|checksum.*match|verification failed|incorrect hash|hash is incorrect')) { throw 'Check failure reason' }
       - name: Install retrieved setup and open Start menu shortcut offline
         if: success() || failure()
         run: |
@@ -53,8 +53,8 @@ jobs:
             New-NetFirewallRule -DisplayName 'Offline review' -Direction Outbound -Action Block -Program "$app\$exe" | Out-Null
           }
           if (Get-NetFirewallProfile | Where-Object Enabled -ne True) { throw 'Firewall disabled' }
-          $p = Start-Process $setup -ArgumentList '/SILENT /SUPPRESSMSGBOXES /NORESTART' -Wait -PassThru
-          if ($p.ExitCode) { throw 'Installation failed' }
+          $p = Start-Process $setup -ArgumentList "/SILENT /SUPPRESSMSGBOXES /NORESTART /LOG=$env:RUNNER_TEMP\setup.log" -Wait -PassThru
+          if ($p.ExitCode) { Get-Content "$env:RUNNER_TEMP\setup.log" -Tail 22; throw 'Installation failed' }
           $link = Join-Path ([Environment]::GetFolderPath('Programs')) 'Siftwarden Beta 6.lnk'
           & "$app\python.exe" -I -B -c "import ssl,sqlite3; print(ssl.OPENSSL_VERSION,sqlite3.sqlite_version)"
           if ($LASTEXITCODE) { throw 'Private interpreter failed' }
