@@ -58,3 +58,10 @@ permissions can still modify an existing file. The format is unchanged.
 Adding database encryption would also need key recovery, protected temporary
 files, an authenticated backup format and rollback-tested migration. No
 encryption claim is made. Use OS account isolation and disk encryption.
+
+Beta 6 compares the opened backup's identity, byte size and modification
+time with the selected file before reading it. Substituting a different
+valid file during open aborts restore. This protects against accidental
+replacement and some local races. It cannot authenticate a backup or
+protect a compromised account. Keep snapshots on encrypted private
+storage. No encryption key or automatic database migration was introduced.

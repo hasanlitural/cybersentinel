@@ -191,3 +191,13 @@ draining it. The replacement may wait until the next poll. Keep archives
 until the watcher catches up. An incomplete line, rapid second rotation,
 deleted input or copy-truncate can still cost data. The watcher cannot
 recover records it never observed. Review Partial sessions before use.
+
+Run `python -m benchmarks.recovery` in a source checkout. The child exits
+without closing SQLite after the first poll. The parent verified all 500
+committed rows and a Partial state with one record still on disk, then
+restored the case under a new name. A separate accelerated two-source
+exercise rotated a file while the backlog was still large. All 200,001
+records survived in order per source and were exported to JSON
+(93,145,584 bytes in this run). The second exercise took 12.52 seconds
+on Debian 13. It advances the poll clock directly and measures neither
+real-time latency nor power failure resistance.

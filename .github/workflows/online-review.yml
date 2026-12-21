@@ -1,10 +1,9 @@
-name: Review graphical installer and normal shortcut
+name: Refuse incorrect prerequisite digests
 on:
   push:
     branches: [review-online-gui-b6]
   workflow_dispatch:
 permissions:
-  actions: read
   contents: read
 jobs:
   desktop:
@@ -14,13 +13,6 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
-          ref: 5e0a741f07c8f73ff427c565105722cc3d0cc30b
-      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
-        with:
-          run-id: 50810214262
-          github-token: ${{ github.token }}
-          name: Siftwarden-Beta6-Online
-          path: tested
       - name: Refuse an incorrect Python digest before unpacking
         run: |
           New-Item -Type Directory build
@@ -40,34 +32,3 @@ jobs:
           if ($p.ExitCode -eq 0 -or (Test-Path "$env:LOCALAPPDATA\Programs\Siftwarden-B6")) { throw 'Bad digest accepted' }
           Get-Content $log -Tail 14
           if (!(Select-String -Path $log -Pattern 'hash mismatch|hash.*match|digest.*match|checksum.*match|verification failed|incorrect hash|hash is incorrect')) { throw 'Check failure reason' }
-      - name: Install retrieved setup and open Start menu shortcut offline
-        if: success() || failure()
-        run: |
-          $setup = (Resolve-Path tested/Siftwarden-Setup.exe).Path
-          if ((Get-FileHash $setup).Hash -ne '9265c14a91f22c8a0850d3a44707e1f3d9505c23ec9da585711fe79481294a7a') { throw 'Wrong build' }
-          $app = "$env:LOCALAPPDATA\Programs\Siftwarden-B6"
-          $db = "$env:LOCALAPPDATA\Siftwarden\case-Default.sqlite"
-          if ((Test-Path $app) -or (Test-Path $db)) { throw 'Dirty profile' }
-          $env:PATH = "$env:SystemRoot\system32;$env:SystemRoot"
-          foreach ($exe in 'pythonw.exe','python.exe','unins000.exe') {
-            New-NetFirewallRule -DisplayName 'Offline review' -Direction Outbound -Action Block -Program "$app\$exe" | Out-Null
-          }
-          if (Get-NetFirewallProfile | Where-Object Enabled -ne True) { throw 'Firewall disabled' }
-          $p = Start-Process $setup -ArgumentList "/SILENT /SUPPRESSMSGBOXES /NORESTART /LOG=$env:RUNNER_TEMP\setup.log" -Wait -PassThru
-          if ($p.ExitCode) { Get-Content "$env:RUNNER_TEMP\setup.log" -Tail 22; throw 'Installation failed' }
-          $link = Join-Path ([Environment]::GetFolderPath('Programs')) 'Siftwarden Beta 6.lnk'
-          & "$app\python.exe" -I -B -c "import ssl,sqlite3; print(ssl.OPENSSL_VERSION,sqlite3.sqlite_version)"
-          if ($LASTEXITCODE) { throw 'Private interpreter failed' }
-          Get-ChildItem -Path $app -Filter vcomp140.dll -Recurse | ForEach-Object { Write-Output "$($_.FullName) $($_.VersionInfo.FileVersion)" }
-          Start-Process -FilePath $link
-          for ($i=0; $i -lt 90; $i++) {
-            Start-Sleep 1
-            $gui = Get-Process pythonw -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq "$app\pythonw.exe" -and $_.MainWindowTitle -match 'Siftwarden' }
-            if ($gui) { break }
-          }
-          if (!$gui -or !$gui.Responding) { throw 'No responsive application window' }
-          Write-Output $gui.MainWindowTitle
-          if (!$gui.CloseMainWindow() -or !$gui.WaitForExit(30000) -or $gui.ExitCode) { throw 'Abnormal exit' }
-          $before = (Get-FileHash $db).Hash
-          $p = Start-Process "$app\unins000.exe" -ArgumentList '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -Wait -PassThru
-          if ($p.ExitCode -or (Test-Path $link) -or (Test-Path "$app\pythonw.exe") -or (Get-FileHash $db).Hash -ne $before) { throw 'Removal failed or data changed' }

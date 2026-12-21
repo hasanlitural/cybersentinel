@@ -112,7 +112,7 @@ models and GUI. Traced allocations are only a subset of process memory.
 
 ## ATT&CK references
 
-The offline lookup contains 13 selected techniques with original short summaries
+The offline lookup contains 14 selected techniques with original short summaries
 and one relevant tactic each. IDs, names and tactics checked against
 [Enterprise ATT&CK v17.1](https://raw.githubusercontent.com/mitre-attack/attack-stix-data/master/enterprise-attack/enterprise-attack-17.1.json)
 (SHA-256 `0d1c347a4d584cf7e11ef46556c33b7689341443bf86299188d46c307274323b`).
@@ -202,3 +202,22 @@ Run `python -m benchmarks.attack /path/to/enterprise-attack-17.1.json`
 against the [MITRE STIX bundle](https://github.com/mitre-attack/attack-stix-data/blob/master/enterprise-attack/enterprise-attack-17.1.json).
 All 14 local IDs, names and selected tactics matched non-retired entries.
 Each row shows one relevant tactic. Descriptions are local summaries.
+
+## Sysmon task process exercise
+
+Import [the process launch rule](task-process.yml) alongside
+[the Security event rule](scheduled-task.yml) in a disposable training
+workspace. The first requires the Microsoft-Windows-Sysmon provider,
+Microsoft-Windows-Sysmon/Operational channel and process creation ID 1.
+It uses Image with a case-insensitive path suffix beginning with a
+backslash. An executable whose name merely ends with the same letters
+fails the check. The Sysmon selection supports EventID, Image, ParentImage
+and User. A single leading backslash is allowed for image suffixes.
+The Windows Security grammar remains separate. Backup before saving
+a new revision because older clients can reject newer scoped rules.
+
+A process event indicates a launch. It cannot establish a successful
+change, unauthorized activity or file authenticity. A Security event
+records a change without proving intent. Always check who requested the
+change and compare host, time and original source. See the
+[external comparison](scenarios.md#beta-6-task-telemetry).

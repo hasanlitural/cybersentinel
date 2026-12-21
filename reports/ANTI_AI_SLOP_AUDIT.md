@@ -154,3 +154,24 @@ and evidence reference. Space and Tab operated the new import choices.
 [Populated screens and exercises](../docs/exercises.md) show what the
 analyst can check. Physical display transitions, focus announcements
 and motion comfort still need interactive review.
+
+## Beta 6 review · December 21, 2026
+
+Run `QT_QPA_PLATFORM=offscreen python -m benchmarks.desktop_review /tmp/siftwarden-review`
+on Linux. The test uses a fresh temporary profile for each run. All 15
+navigation headings opened in empty and populated cases at 1024×720 and
+1366×768 across all three themes. The [evidence view](../docs/screens/beta6-evidence.png)
+followed AUTH-001 to records 33–37. The small window requires horizontal
+scrolling for later fields. The invalid extension dialog gives supported
+formats and leaves the destination absent. A subsequent redacted export
+succeeded. Cancelling the monitor dialog created no session.
+
+The lowest calculated contrast for normal and secondary text against
+canvas, rail and inset was 8.02:1 in Dark, 5.87:1 in Light and 11.57:1
+in AMOLED. These palette checks exclude icons and transient states.
+The original rail could access a deleted animation after enabling reduced
+motion. The regression checks repeated toggles, accessible labels and
+keyboard focus after expanding. Early reversal settled at full width.
+The title and icon were present in all three themes. Original subjective
+design requirements are unavailable. These tests do not simulate speech,
+physical display movement or interactive keyboard navigation by a user.

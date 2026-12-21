@@ -265,3 +265,44 @@ exercise can include other telemetry. Removing the provider check would
 misattribute unrelated events. The denominator is archived exercises,
 not independently adjudicated incidents. Contrast archives can also
 contain malicious activity. Do not infer incident precision or recall.
+
+## Beta 6 task telemetry
+
+Compare **task-related activity** using the same nine target and six
+contrast titles. Keep task changes separate from launches in the case
+record. The panel now informed development and is no longer blind.
+
+| Signals on the same 15 archives | TP | TN | FP | FN | Exercise F1 |
+|---|---:|---:|---:|---:|---:|
+| Security change | 4 | 6 | 0 | 5 | 0.615 |
+| Security change or Sysmon launch | 7 | 6 | 0 | 2 | 0.875 |
+
+[Get-WinEvent and the desktop service](https://github.com/hasanlitural/cybersentinel/actions/runs/50809905634)
+agreed per archive on both channels. Cases 01, 04 and 14 add process
+evidence. Cases 07 and 15 still lack both qualifying signals. An offline
+cross-check with python-evtx 0.8.1 also yielded 7/9 and 0/6. The wider
+question includes ordinary administrative launches. The six contrasts
+cannot estimate false alarms in an enterprise.
+
+### Additional OTRF holdout
+
+After freezing the importer at f5ea2e1 we selected the previously unused
+elevated task exercise and every previously unused discovery host ZIP
+under 250,000 bytes from the same [OTRF revision](https://github.com/OTRF/Security-Datasets/tree/d9d40ef123d2c87d5d3df28c96bcab4f0faccc87).
+Save the six files in [this manifest](../benchmarks/otrf_holdout.txt)
+by basename alongside their upstream MIT license. Run
+`python -m benchmarks.otrf_holdout /path/to/folder`. The output shows
+name, title label, total records, errors, Security hits and Sysmon hits.
+
+The five comparison exercises had 4,976 records and no hits. The target
+had 59,399 records, no matching Security event and one matching Sysmon
+event. All 64,375 records parsed without error. There was one positive
+exercise, so a general accuracy estimate would be misleading. Neither
+panel provides adjudicated incident verdicts. The original 56 synthetic
+case results remain 22/22/6/6 with F1 0.786.
+
+To reproduce the decoder cross-check, install python-evtx 0.8.1 in a
+separate analysis environment with the project dependencies. Run
+`python -m benchmarks.evtx_crosscheck /path/to/cases` against only the
+hash-pinned files from the Windows workflow. See [component decisions](components.md).
+The application does not require this research dependency.

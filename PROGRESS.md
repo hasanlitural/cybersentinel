@@ -707,3 +707,20 @@ The Windows setup at 7ea9165 passed the standard-user installation,
 shortcut, offline application and removal gates after Unicode shell
 inspection. Windows EVTX comparison at f5ea2e1 confirmed 7/9 task-related
 titles and 0/6 contrasts. Next verify the integrated Windows payload.
+
+### Beta 6 recovery, evaluation and release checks
+
+Added 53 measurable acceptance checks in MASTER_SPECIFICATION.md, explicitly
+separate from the unrecovered original details. Debian local run at
+5e0a741 passed 325 tests with 90% statement coverage. Additional OTRF
+holdout, desktop and abrupt-process recovery results are in docs/scenarios.md,
+reports/ANTI_AI_SLOP_AUDIT.md and docs/reliability.md. Six new OTRF
+exercises contain one target. No incident-level gain inferred.
+
+The first setup passed the Unicode test but failed extraction in the
+runner's short TEMP path. Withdraw the earlier EXEs from personal testing.
+A bad Python digest failed as required. The first diagnostic pattern
+missed Inno's wording, then the corrected check passed. At d8a1cc3
+the setup validates path components before extraction and verifies the
+normal shortcut on the runner before exercising the second profile.
+The standalone negative workflow now excludes the withdrawn build.
