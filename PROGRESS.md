@@ -525,3 +525,15 @@ without altering database bytes, and left the new folder absent. Reject
 linked settings before Qt writes. The Windows wheel workflow now stages
 the exact tested wheel with its lock, sample and instructions. Check the
 artifact digest and workflow result before sharing.
+
+## December 21, 2026 · recovered 7a879fb
+
+[Beta 4 evidence](docs/beta4.md) records all platform counts, Windows
+upgrade and profile checks, runtime audit, hashes and remaining limits.
+Recovered the successful 50663150658, 50663150660 and 50663150569 runs.
+Validated GitHub archive SHA-256 values and internal manifests. Saved
+the exact wheel kit outside Git in /workspace/siftwarden. Local results
+were 277 passed with 90% sentinel coverage and one Qt deprecation warning.
+The 129,600-line rotation check passed. Public profile and MIT repository
+confirmed, zero stars and forks, only the owner listed as contributor.
+No application submitted. Next investigate six unresolved web records.

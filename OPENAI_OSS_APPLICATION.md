@@ -1,6 +1,6 @@
 # Siftwarden 1.0 Beta 4 · Codex for Open Source evidence
 
-**Unsubmitted.** Reviewed December 20, 2026 against the program criteria
+**Unsubmitted.** Reviewed December 21, 2026 against the program criteria
 supplied by the maintainer on December 19. The form was inaccessible from
 the build network. The applicant confirmed six visible fields. Name and
 account email belong in the private application. The remaining public
@@ -9,6 +9,12 @@ references are the [maintainer profile](https://github.com/hasanlitural),
 self-attested role of **Primary maintainer**.
 
 ## What reviewers can verify
+
+[Beta 4 verification](docs/beta4.md) links the exact Windows wheel, upgrade
+checks and platform results. The [overview comparison](docs/performance.md#siftwarden-10-beta-4-overview)
+and [rotation check](docs/reliability.md#beta-4-rotation-check) document
+measured maintenance work. Reviewers can reproduce the [investigation](docs/community.md#soc-exercise-for-reviewers)
+with the bundled log. External usage and ecosystem impact remain unverified.
 
 Siftwarden continues CyberSentinel in the original repository. Historical
 actions, commits and issued files retain their original names. The
@@ -22,7 +28,7 @@ The rename does not establish new adoption or an additional project.
 | Active maintenance | [Beta 2 checks](https://github.com/hasanlitural/cybersentinel/actions/runs/50597750806) passed at c1623fe. Ubuntu passed 182 tests per Python version. Windows passed 178 with four filesystem skips. [Upgrade regression](https://github.com/hasanlitural/cybersentinel/commit/c1623fe) and [concurrent monitoring](https://github.com/hasanlitural/cybersentinel/commit/36e0011) document recent work. |
 | Responsibilities | The original creator and owner reports responsibility for direction, development oversight, architecture, security review, testing, documentation, releases and repository administration. GitHub confirms the public profile and repository owner. |
 | Educational value | [Six exercises](docs/exercises.md) cover time normalization, corroboration, journal provenance, offline address lists, PAM attribution and conflicting web log fields. The [56-case benchmark](docs/scenarios.md) exposes six false alarms and six misses. It measures synthetic cases only. |
-| Usage and impact | The [repository API](https://api.github.com/repos/hasanlitural/cybersentinel) showed zero stars and zero forks on December 20. The [contributors endpoint](https://api.github.com/repos/hasanlitural/cybersentinel/contributors) returned only the owner. Traffic data was unavailable. No verified downloads, deployments or downstream adoption are claimed. |
+| Usage and impact | The [repository API](https://api.github.com/repos/hasanlitural/cybersentinel) showed zero stars and zero forks on December 21. The [contributors endpoint](https://api.github.com/repos/hasanlitural/cybersentinel/contributors) returned only the owner. Traffic data was unavailable. No verified downloads, deployments or downstream adoption are claimed. |
 
 ## Source milestones after Beta 2
 

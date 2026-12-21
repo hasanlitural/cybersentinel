@@ -142,3 +142,12 @@ Partial even if the replacement drains. Preserve the rotated file for
 separate investigation. The watcher does not reopen archives or guess the
 number of missing events. Writes after the last observation and undetected
 replacements can still be missed.
+
+## Beta 4 rotation check
+
+At 7a879fb on Debian 13, running
+`python -c "from benchmarks.monitor import monitor; monitor(rounds=18, batch=400)"`
+verified all 129,600 synthetic lines in insertion order over 17 rotations
+in 360.8 seconds. The producer paused two seconds before rotating.
+This run covers six minutes of drained rotations. A multi-hour soak and
+rotation while the reader is behind remain separate checks.

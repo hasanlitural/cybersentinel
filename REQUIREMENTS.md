@@ -1,6 +1,6 @@
 # Recovered requirements and completion matrix
 
-See [scope and recovery rules](MASTER_SPECIFICATION.md). Original details
+See [Beta 4 verification](docs/beta4.md) and [scope and recovery rules](MASTER_SPECIFICATION.md). Original details
 beyond these checks remain unverified. V = Implemented and verified.
 U = Implemented but unverified. P = Partially implemented. M = Missing.
 B = Externally blocked. Evidence for the release baseline is in
@@ -9,7 +9,7 @@ B = Externally blocked. Evidence for the release baseline is in
 | # | Original section | State | Recovered behavior, evidence or next check |
 |---|---|---|---|
 |1|Project Mission|V|Offline investigation from SSH sample to report in README|
-|2|Existing Project Preservation|V|Beta 1 ref, Beta 2 hashes and legacy CLI checks preserved|
+|2|Existing Project Preservation|V|Betas 1–4 upgrade chain, original database digest and legacy CLI verified|
 |3|Mandatory Engineering Principles|P|AGENTS.md and targeted regressions. Original full rubric unavailable|
 |4|Technology Stack|V|Python 3.11/3.12 and Windows 3.14.11, Qt, SQLite and sklearn in CI|
 |5|Unlimited Extensible Engineering Skill System|V|Registry and eight SKILL.md files support added entries|
@@ -29,7 +29,7 @@ B = Externally blocked. Evidence for the release baseline is in
 |19|IP Intelligence and Risk Scoring|P|Offline third-party IP and CIDR comparison. No network provider|
 |20|MITRE ATT&CK Integration|P|Partial mappings and attribution in docs/detection.md|
 |21|Incident Center|V|Timeline, evidence, notes and restored investigation checked|
-|22|Live Monitoring|P|120k backlog drain, 93,600 rotated records. Known unread input now stays Partial. Unseen writes can be lost|
+|22|Live Monitoring|P|120k backlog drain, 129,600 records across 17 drained rotations. Known unread input now stays Partial. Unseen writes can be lost|
 |23|Reporting and Export|P|Four formats and redaction tested. Large reports can truncate|
 |24|Workspace and Analysis History|V|Persistence, legacy backup digest and coexistence tests|
 |25|Database and Local Storage|P|SQLite recovery tested. Unencrypted files require OS protection|
@@ -41,7 +41,7 @@ B = Externally blocked. Evidence for the release baseline is in
 |31|Automated Testing|V|Extended Python CI matrix, legacy scripts and security scans|
 |32|Real Application GUI Testing|P|Qt event loop and three themes. Interactive clean OS checks pending|
 |33|Realistic Security Benchmarks|P|Independent Loghub templates and 57 web peers. Incident-level labels missing|
-|34|Windows Standalone Application|P|Pinned installer passed fresh Unicode standard-user install, shortcut, smoke and removal. Clean disconnected VM pending|
+|34|Windows Standalone Application|P|Beta 4 passed sequential upgrades, fresh Unicode standard-user install, shortcut, smoke and removal. Clean disconnected VM pending|
 |35|Linux Desktop Distribution|P|91 Ubuntu hashes matched. Linux Qt metadata replacement tested. Native rights and portability pending|
 |36|PyPI Packaging|P|Source inputs and pure wheel verified. Registry rights and publishing pending|
 |37|Optional Docker Support|V|Non-root offline CLI workflow passed|
@@ -53,11 +53,11 @@ B = Externally blocked. Evidence for the release baseline is in
 |43|OpenAI Codex for Open Source Preparation|P|Six fields mapped privately. Account verification is personal|
 |44|Context and Token Optimization|P|Checkpoint reuse. Original budget rules unknown|
 |45|Persistent Checkpoint and Recovery System|V|Git history, PROGRESS.md, master specification and this matrix|
-|46|Development Phases|P|Baseline and three beta checkpoints recorded. Stable gates open|
+|46|Development Phases|P|Baseline and four beta checkpoints recorded. Stable gates open|
 |47|Continuous Verification Loop|V|Tests, CI and recorded failures retained|
 |48|Final Anti-AI-Slop Audit|P|Review in reports/ANTI_AI_SLOP_AUDIT.md. Final interactive checks pending|
 |49|Final Release Quality Gates|B|Requires platform, legal and signing review before stable claims|
-|50|Release Engineering|P|Public CI omits combined packages. Windows review copy preserved. Rights gate remains|
-|51|Final Required Deliverables|P|Beta 3 kits preserved. Siftwarden 1.0 Beta 4 in review. Public standalone release pending|
+|50|Release Engineering|P|Public CI omits combined packages. Windows wheel verified. Setup retained only as CI hash. Rights gate remains|
+|51|Final Required Deliverables|P|Beta 3 kits preserved. Siftwarden Beta 4 wheel, source and Windows SBOM verified. Public standalone release pending|
 |52|Final Completion Report|P|Evidence checkpoint available. No final acceptance claim|
 |53|Final Execution Directive|P|Continue verified milestones under current maintainer instructions|

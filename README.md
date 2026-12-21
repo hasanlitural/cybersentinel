@@ -4,7 +4,7 @@
 
 Siftwarden is an offline desktop application for investigating security logs. Import authorized records, follow a detection to its supporting events and keep an investigation timeline in a local SQLite workspace. The optional batch CLI remains available.
 
-**Beta 4 is an unsigned review target.** Public standalone binary distribution is on hold pending [native security and license checks](docs/licensing.md#beta-3-review-boundaries--december-20-2026). For evaluation, use the source instructions below and synthetic data. No account, server or API key is required.
+**Beta 4 is an unsigned review build.** [Get the Windows test kit and check its SHA-256](docs/beta4.md#personal-windows-test). Public standalone binary distribution is on hold pending [native security and license checks](docs/licensing.md#beta-3-review-boundaries--december-20-2026). For evaluation, use the source instructions below and synthetic data. No account, server or API key is required.
 
 [Six investigation exercises](docs/exercises.md) · [Candidate changes](CHANGELOG.md) · [Verification record](PROGRESS.md) · [Remaining gates](REQUIREMENTS.md)
 
@@ -28,7 +28,7 @@ For a first investigation, [download the synthetic log](https://raw.githubuserco
 Use an unsigned review build only after confirming its provenance and SHA-256 digest. The [build guide](docs/release.md) describes platform requirements, artifact checks and removal.
 
 - **Windows with Python** — [Install the project wheel](docs/windows-wheel.md) using 23 hash-locked dependencies obtained separately. The project wheel contains no native libraries.
-- **Standalone Windows x64** — In the Windows review artifact, verify the installer with `Get-FileHash .\Siftwarden-Setup.exe -Algorithm SHA256`. Follow the [Windows test guide](docs/windows-test.md) as a normal user. Launch Siftwarden from Start. To uninstall, use Installed apps. Manage evidence separately under Workspaces.
+- **Standalone Windows x64** — For authorized local builds only, verify the installer with `Get-FileHash .\Siftwarden-Setup.exe -Algorithm SHA256`. Follow the [Windows test guide](docs/windows-test.md) as a normal user. Launch Siftwarden from Start. To uninstall, use Installed apps. Manage evidence separately under Workspaces.
 - **Linux x86-64** — Extract the Linux tarball into a private folder and run `./Siftwarden/Siftwarden`. Keep the adjacent libraries and notices. A graphical desktop with Qt platform dependencies is required. Remove the extracted directory to uninstall.
 - **From this checkout** — Use Python 3.11 or 3.12 with a dedicated virtual environment. Build `siftwarden-desktop` from this repository. We have not published it to PyPI.
 
