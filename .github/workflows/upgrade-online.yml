@@ -1,0 +1,66 @@
+name: Upgrade and roll back graphical installations
+on:
+  push:
+    branches: [review-upgrade-b7]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  transition:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          name: Siftwarden-Beta6-Online
+          path: previous
+          run-id: 50811334421
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          name: Siftwarden-Beta7-Online
+          path: current
+          run-id: 50887894043
+          github-token: ${{ github.token }}
+      - name: Compare Unicode workspace, backup and settings across both versions
+        run: |
+          $env:PATH = "$env:SystemRoot\system32;$env:SystemRoot"
+          function Invoke-Installer($file) {
+            $p = Start-Process $file -ArgumentList '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -Wait -PassThru
+            if ($p.ExitCode) { throw "Installer error $($p.ExitCode)" }
+          }
+          function Test-Stage($app, $stage) {
+            & "$app\python.exe" -I -B benchmarks\online_upgrade.py $stage
+            if ($LASTEXITCODE) { throw "Check failed at $stage" }
+          }
+          $old = "$env:LOCALAPPDATA\Programs\Siftwarden-B6"
+          $new = "$env:LOCALAPPDATA\Programs\Siftwarden-B7"
+          $db = "$env:LOCALAPPDATA\Siftwarden\case-Équipe.sqlite"
+          if ((Get-FileHash previous/Siftwarden-Setup.exe).Hash -ne '31b202a798e5482e48364fb9e9d5b175d3c38f4da994f40575558c7ff9aba50c') { throw 'Unexpected previous setup' }
+          if ((Get-FileHash current/Siftwarden-Setup.exe).Hash -ne 'f2c1679aebe3fde6397abd10c94c2d757f19c15ae977c3e9064a7c18ac4ddf14') { throw 'Unexpected current setup' }
+          foreach ($app in $old,$new) {
+            if (Test-Path $app) { throw 'Dirty profile' }
+            New-NetFirewallRule -DisplayName 'Offline comparison' -Direction Outbound -Action Block -Program "$app\python.exe" | Out-Null
+          }
+          if (Get-NetFirewallProfile | Where-Object Enabled -ne True) { throw 'Firewall disabled' }
+          Invoke-Installer previous/Siftwarden-Setup.exe
+          Test-Stage $old seed
+          $hash = (Get-FileHash $db).Hash
+          Invoke-Installer current/Siftwarden-Setup.exe
+          Test-Stage $new upgrade
+          & "$new\python.exe" -I -B benchmarks\installed_inventory.py
+          if ($LASTEXITCODE) { throw 'Installed inventory mismatch' }
+          Invoke-Installer "$new\unins000.exe"
+          if (Test-Path "$new\python.exe") { throw 'Beta 7 removal failed' }
+          Test-Stage $old rollback
+          Invoke-Installer "$old\unins000.exe"
+          if ((Test-Path "$old\python.exe") -or (Get-FileHash $db).Hash -ne $hash) { throw 'Removal or preservation failed' }
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: Siftwarden-Beta7-online-inventory
+          path: online.cdx.json
+          if-no-files-found: error
+          retention-days: 7
