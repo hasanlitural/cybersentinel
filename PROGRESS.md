@@ -805,3 +805,17 @@ accessibility. Issue 7 tracks independent labels. No external adoption
 was verified. The six-field OSS draft remains private and unsubmitted.
 Keep prior artifacts and the unsigned online installer separate from the
 withheld frozen packages. No stable, signing or registry approval.
+
+### Post-install provenance
+
+Remote main advanced from 548768e to 857cd209284d9e5e9939aca6dc4971dfbc1966bb.
+The wheel check 50889813315 passed. Retrieved wheel files matched tracked
+Python sources after newline normalization. A local HTTP 403 prevented
+retrieving the official Python archive. Run 50890110806 at 7bc6f4f verified
+all 32 Authenticode statuses and reported publisher hashes. The independent
+archive comparison matched 541 installed files. The generated uninstaller
+accounts for the remaining file. A changed pythonw.exe hash was rejected.
+The [reproduction steps](docs/beta7-security.md#reproduce-the-native-file-comparison)
+use metadata only. The application, installer and tests remain identical
+to 60e2e20. The next release gates still require interactive Windows
+review and independent incident labels.
