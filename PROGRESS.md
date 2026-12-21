@@ -567,3 +567,30 @@ The keyboard check exposed a Tab loop. Both new regressions now pass, and
 all nine scale/theme combinations reached evidence. See the audit and
 docs/windows-wheel.md. Next check the rebuilt wheel separately from the
 earlier installer rehearsal.
+
+### 5fc36bf personal test kit and capacity
+
+The Windows wheel job 50753832339 passed. Rechecked the archive digest,
+all manifest entries and Python modules against the commit. Replayed the
+keyboard path at 100%, 150% and 200% in all three themes and reopened
+synthetic cases and backups from each of Betas 1–3 using those modules.
+All comparisons passed. Use /workspace/siftwarden/5fc36bf, not the earlier
+same-version wheel. The local suite passed 295 with 90% sentinel coverage.
+The 250,000-event case restored every row and adding a 250,001st record
+rolled back without changing database bytes. The two-file backlog drained
+all 156,000 lines and passed SQLite integrity. See docs/performance.md and
+docs/reliability.md. Source 0c76cc2 had already passed the full main matrix
+in 50753287699 with CodeQL and container jobs green.
+
+### Release gate · December 21, 2026
+
+At 5fc36bf [CI](https://github.com/hasanlitural/cybersentinel/actions/runs/50753876970)
+passed all six jobs including the fresh account, sequential installer
+upgrade, removal, native inventory and Linux smoke. Both Windows versions
+passed 292 with four documented skips each. Both Ubuntu versions passed
+295. Headless verification 50753877021 passed. Checked the archives,
+SBOM, 31 pins and all 311 native entries. See [the current hashes and
+limits](docs/beta4.md). Preserve previous artifacts. Combined distribution
+remains blocked on native security and redistribution. Next obtain actual
+offline Windows, Narrator and mixed-monitor results. Private OSS worksheet
+prepared separately. No application or public binary release submitted.

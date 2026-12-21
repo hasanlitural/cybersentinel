@@ -151,3 +151,14 @@ verified all 129,600 synthetic lines in insertion order over 17 rotations
 in 360.8 seconds. The producer paused two seconds before rotating.
 This run covers six minutes of drained rotations. A multi-hour soak and
 rotation while the reader is behind remain separate checks.
+
+## Two-file recovery at 5fc36bf
+
+On Debian 13 with Python 3.12, ran
+`python -c "from benchmarks.backlog import measure; measure(seconds=260, burst=300)"`.
+Each file received 300 lines per second for 260 ticks. At the end of
+writing, 29,500 of the 156,000 records remained pending. The backlog
+drained in 60.70 seconds, with 320.99 seconds elapsed overall. After
+reopening, both files had 78,000 exact records in order, SQLite integrity
+passed and the session was Stopped. Inputs stayed available until drained.
+This does not establish recovery of unread records after rotation.

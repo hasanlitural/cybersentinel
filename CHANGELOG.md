@@ -1,5 +1,10 @@
 # Siftwarden 1.0 Beta 4 · in review
 
+- Use the [5fc36bf Windows test kit](docs/beta4.md#personal-windows-test).
+  Earlier Beta 4 artifacts share the version number. Verify the ZIP digest.
+- Tab and Shift+Tab leave result tables and notes. Use arrows to select a row.
+- Preserve HTTP 400 peer and status fields when the request is incomplete.
+- Reuse event data across overview charts without changing database schemas.
 - New identity, desktop mark, launcher, reports and Windows installer.
 - `siftwarden-desktop` provides the new commands and both old entry points.
 - Reuse existing case files and preferences in place. Read legacy backups

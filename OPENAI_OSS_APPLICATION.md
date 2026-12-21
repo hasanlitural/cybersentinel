@@ -114,9 +114,9 @@ terms. The reported form has no separate project narrative field.
 [Program](https://developers.openai.com/community/codex-for-oss) ·
 [Terms](https://developers.openai.com/codex/codex-for-oss-terms)
 
-## Investigation quality after the Beta 4 package
+## Investigation quality in the refreshed Beta 4 package
 
-[Peer attribution on 72 additional records](docs/scenarios.md#rejected-http-requests-after-the-beta-4-package)
+[Peer attribution on 72 additional records](docs/scenarios.md#rejected-http-requests-in-the-refreshed-beta-4-package)
 improved from 66 to 71 correct on the same inputs. The remaining custom
 format is unresolved. These are upstream filter examples. No external
 deployment or improvement in incident-level accuracy is implied.

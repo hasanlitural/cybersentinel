@@ -181,7 +181,7 @@ A second field could also occur in a request. Guessing either address
 could implicate an unrelated host. This check measures peer extraction,
 not attack classification. The 56-case rule results are unchanged.
 
-## Rejected HTTP requests after the Beta 4 package
+## Rejected HTTP requests in the refreshed Beta 4 package
 
 At 7a879fb the unchanged peer evaluator scored the other eleven Apache
 and Nginx files in the [same Fail2ban 1.1.0 corpus](https://github.com/fail2ban/fail2ban/tree/61799e15e1dd4389dea0cc7595da0a287835a177/fail2ban/tests/files/logs).

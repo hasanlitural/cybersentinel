@@ -74,3 +74,26 @@ source and outcome. All returned fields compared equal on this fixture.
 SQLite still groups the rows and returns bounded chart results. No new
 columns, indexes or persistent caches are required. This paired observation
 does not measure other SQLite planners, import time or rendering.
+
+### Distinct addresses and session capacity
+
+On Debian 13 with Python 3.12 and SQLite 3.53.1, populated a single
+session directly through the store with 50,000 synthetic events from
+one file and 50,000 low-severity findings, each with a distinct IPv6
+documentation address. All event times were identical. The top ten
+addresses each had count one. The overview fields matched before and
+after the shared projection. Five warm calls took a median 304.87 ms
+at d9e4c39 and 197.03 ms at 5fc36bf. This isolates the query from parser
+and model costs.
+
+A separate 5fc36bf capacity check used one UTF-8 log with 250,000 unique
+lines of the form `2026-01-01T12:00:00Z host app: event N` numbered from
+zero, automatic parsing, default rules and models off. On a new case,
+analysis took 10.62 s and the first overview 634 ms. The database occupied
+162,766,848 bytes. Writing a 151,805,935-byte backup took 2.17 s and
+restoring to a fresh case took 5.38 s. Both cases returned every raw row
+in order, identical history and identical chart values. Integrity and
+reference checks passed. Appending one extra line and attempting a new
+import hit the session limit. The original database SHA-256 was unchanged
+after rollback. These observations reflect short synthetic lines and
+local storage. Large normalized records can hit byte limits much earlier.

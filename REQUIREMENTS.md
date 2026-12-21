@@ -29,13 +29,13 @@ B = Externally blocked. Evidence for the release baseline is in
 |19|IP Intelligence and Risk Scoring|P|Offline third-party IP and CIDR comparison. No network provider|
 |20|MITRE ATT&CK Integration|P|Partial mappings and attribution in docs/detection.md|
 |21|Incident Center|V|Timeline, evidence, notes and restored investigation checked|
-|22|Live Monitoring|P|120k backlog drain, 129,600 records across 17 drained rotations. Known unread input now stays Partial. Unseen writes can be lost|
+|22|Live Monitoring|P|156k two-file backlog drain, 129,600 records across 17 drained rotations. Known unread input now stays Partial. Unseen writes can be lost|
 |23|Reporting and Export|P|Four formats and redaction tested. Large reports can truncate|
 |24|Workspace and Analysis History|V|Betas 1–3 direct workspace and backup checks on Debian. Coexistence tested|
-|25|Database and Local Storage|P|SQLite recovery tested. Unencrypted files require OS protection|
+|25|Database and Local Storage|P|250k restore and overflow rollback verified. Unencrypted files require OS protection|
 |26|Security Hardening|P|Runtime pins, SBOM, project-only upload checks. Native advisory and licensing review open|
 |27|Offline-First and Privacy|V|Local analysis and non-networked container check|
-|28|Performance Engineering|P|50k overview measured before and after shared query. High cardinality pending|
+|28|Performance Engineering|P|50k distinct address overview and 250k import measured on Debian. Other hosts pending|
 |29|Reliability and Error Recovery|P|Disk full, interrupted batches, unread stop and rotation checked. Long soak pending|
 |30|Accessibility and Desktop Usability|B|Tab loop fixed. Nine theme and scale combinations reached evidence. Narrator and physical mixed DPI require Windows|
 |31|Automated Testing|V|Extended Python CI matrix, legacy scripts and security scans|
