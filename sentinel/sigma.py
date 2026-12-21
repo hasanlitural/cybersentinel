@@ -69,9 +69,14 @@ def validate(scope: Any) -> None:
     if (
         not isinstance(scope, dict)
         or scope.keys() != {"logsource", "detection"}
-        or scope["logsource"] != {"product": "windows", "service": "security"}
+        or scope["logsource"]
+        not in (
+            {"product": "windows", "service": "security"},
+            {"product": "windows", "service": "sysmon"},
+        )
     ):
-        raise ValueError("Expected the Windows Security log source.")
+        raise ValueError("Expected Windows Security or Sysmon.")
+    sysmon = scope["logsource"]["service"] == "sysmon"
     d = scope["detection"]
     if not isinstance(d, dict) or not (
         (d.keys() == {"selection", "condition"} and d["condition"] == "selection")
@@ -88,7 +93,10 @@ def validate(scope: Any) -> None:
         for key, values in selection.items():
             field, sep, op = key.partition("|")
             if (
-                field not in FIELDS
+                field
+                not in (
+                    {"EventID", "Image", "ParentImage", "User"} if sysmon else FIELDS
+                )
                 or op not in OPS
                 or (sep and not op)
                 or (field == "EventID" and sep)
@@ -105,7 +113,17 @@ def validate(scope: Any) -> None:
                     or not value.strip()
                     or len(value) > 128
                     or not value.isprintable()
-                    or any(c in value for c in "*?\\")
+                    or any(c in value for c in "*?")
+                    or (
+                        "\\" in value
+                        and not (
+                            sysmon
+                            and field in {"Image", "ParentImage"}
+                            and op == "endswith"
+                            and value.startswith("\\")
+                            and value.count("\\") == 1
+                        )
+                    )
                 ):
                     raise ValueError("Use short, printable literal Sigma values.")
                 if field == "EventID" and not (
@@ -114,25 +132,30 @@ def validate(scope: Any) -> None:
                     and 0 < int(value) <= 65535
                     and str(int(value)) == value
                 ):
-                    raise ValueError("Invalid Security event ID.")
+                    raise ValueError("Invalid Windows event ID.")
+                if sysmon and field == "EventID" and value != "1":
+                    raise ValueError("Only Sysmon process creation is supported.")
     if "EventID" not in d["selection"]:
         raise ValueError("Scope the selection to an EventID.")
 
 
 def matches(scope: dict, event: dict) -> bool:
+    sysmon = scope["logsource"]["service"] == "sysmon"
+    channel = "Microsoft-Windows-Sysmon/Operational" if sysmon else "Security"
+    provider = (
+        "Microsoft-Windows-Sysmon" if sysmon else "Microsoft-Windows-Security-Auditing"
+    )
     extra = event.get("extra")
     if (
         event.get("parser") not in {"evtx", "json", "csv"}
         or not isinstance(extra, dict)
-        or extra.get("Channel") != "Security"
+        or extra.get("Channel") != channel
     ):
         return False
     providers = [
         extra[key] for key in ("Provider", "SourceName", "ProviderName") if key in extra
     ]
-    if not providers or any(
-        p != "Microsoft-Windows-Security-Auditing" for p in providers
-    ):
+    if not providers or any(p != provider for p in providers):
         return False
     fields = extra.get("EventData", extra)
     if not isinstance(fields, dict) or str(extra.get("EventID")) != event.get(

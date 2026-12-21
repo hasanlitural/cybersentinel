@@ -355,7 +355,12 @@ def import_sigma(data: dict) -> Record:
         )
     ):
         raise ValueError("Use at most one locally mapped ATT&CK technique.")
-    rule = _sigma_identity(data, "Windows Security")
+    category = (
+        "Windows Sysmon"
+        if data["logsource"] == {"product": "windows", "service": "sysmon"}
+        else "Windows Security"
+    )
+    rule = _sigma_identity(data, category)
     rule["technique"] = tags[0][7:].upper() if tags else ""
     rule["sigma"] = {k: data[k] for k in ("logsource", "detection")}
     validate([rule])
@@ -702,7 +707,7 @@ class Engine:
                     continue
                 reason += f" Threshold {rule['threshold']} in {rule['seconds']} s."
             if code in self.scoped:
-                reason += f" Windows Security Event ID {event['event_id']} matched the scoped selection."
+                reason += f" {rule['category']} Event ID {event['event_id']} matched the scoped selection."
             if code in self.literals:
                 reason += f" Matched literal: {rule['contains']!r}."
             strength = (

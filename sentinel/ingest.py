@@ -482,6 +482,10 @@ def windows_record(raw: str) -> Event:
         "EventData": fields,
     }
     audited = source == "Microsoft-Windows-Security-Auditing" and channel == "Security"
+    sysmon = (
+        source == "Microsoft-Windows-Sysmon"
+        and channel == "Microsoft-Windows-Sysmon/Operational"
+    )
     login = audited and code in ("4624", "4625")
     return _event(
         raw,
@@ -489,7 +493,7 @@ def windows_record(raw: str) -> Event:
         extra=extra,
         host=host,
         original_time=time.get("SystemTime") if time is not None else None,
-        event_id=code if audited else None,
+        event_id=code if audited or (sysmon and code == "1") else None,
         category="auth" if login else "windows",
         user=fields.get("TargetUserName"),
         ip=fields.get("IpAddress"),

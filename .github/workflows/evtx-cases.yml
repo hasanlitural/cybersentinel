@@ -2,7 +2,7 @@ name: Siftwarden offline EVTX exercise comparison
 on:
   workflow_dispatch:
   push:
-    branches: [review-evtx-beta5]
+    branches: [review-evtx-beta6]
 permissions:
   contents: read
 jobs:
@@ -41,7 +41,14 @@ jobs:
               $_.ProviderName -eq 'Microsoft-Windows-Security-Auditing' -and
               $_.Id -in 4698,4702
             })
-            $counts[$archive.Name] = @{ rows = $rows.Count; matches = $matchesTask.Count }
+            $process = @($rows | Where-Object {
+              if ($_.LogName -ne 'Microsoft-Windows-Sysmon/Operational' -or
+                  $_.ProviderName -ne 'Microsoft-Windows-Sysmon' -or $_.Id -ne 1) { return $false }
+              $xml = [xml]$_.ToXml()
+              $image = $xml.Event.EventData.Data | Where-Object { $_.Name -eq 'Image' }
+              $image.InnerText -match '\\schtasks\.exe$'
+            })
+            $counts[$archive.Name] = @{ rows = $rows.Count; matches = $matchesTask.Count; process = $process.Count }
           }
           $counts | ConvertTo-Json | Set-Content -Encoding utf8 counts.json
           python -m benchmarks.evtx_cases cases counts.json

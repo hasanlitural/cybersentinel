@@ -1,0 +1,13 @@
+title: Task scheduler utility launched
+id: 4a365bda-9170-403f-b308-80d37d1bd6ea
+level: low
+description: Review the parent process and approved task changes. A launch alone does not prove a change.
+logsource:
+  product: windows
+  service: sysmon
+detection:
+  selection:
+    EventID: 1
+    Image|endswith: '\schtasks.exe'
+  condition: selection
+tags: [attack.t1053.005]

@@ -27,11 +27,12 @@ def cases(folder: Path):
 
 def compare(folder: Path, reference: dict):
     rule = read_rules(MANIFEST.parents[1] / "docs/scheduled-task.yml", [])[0]
+    process = read_rules(MANIFEST.parents[1] / "docs/task-process.yml", [])[0]
     summary = Counter()
     for path, label in cases(folder):
         with TemporaryDirectory() as temp:
             store = Store(Path(temp))
-            store.revise([rule])
+            store.revise([rule, process])
             sid = service.analyze(store, [path], "EVTX fixture", contamination=0)
             result = store.report(sid, ["detections"])
             meta = result["session"]
@@ -41,11 +42,13 @@ def compare(folder: Path, reference: dict):
                 meta["events"] != expected["rows"]
                 or meta["errors"]
                 or meta["truncated"]
-                or len(hits) != expected["matches"]
+                or sum(h["rule"] == rule["id"] for h in hits) != expected["matches"]
+                or sum(h["rule"] == process["id"] for h in hits) != expected["process"]
                 or any(h["technique"] != "T1053.005" for h in hits)
             ):
                 raise ValueError(f"Native event counts differ for {path.name}")
-            summary[label, bool(hits)] += 1
+            summary["security", label, bool(expected["matches"])] += 1
+            summary["combined", label, bool(hits)] += 1
             print(path.name, label, meta["events"], len(hits))
     return summary
 

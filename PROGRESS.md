@@ -686,3 +686,12 @@ Other losses remain possible as described in docs/reliability.md. Fixed
 the report lint finding. The second setup check located the Windows failure
 in WScript shortcut inspection under a Unicode profile. Retest the same
 target and argument assertions using the Unicode shell namespace.
+
+### Sysmon process evidence
+
+The new rule failed import before extending the bounded subset. Verified
+88 scoped and ingestion checks. An independent offline python-evtx 0.8.1
+reader with the same 15 pinned archives found matching records in 7 of
+9 target exercises and 0 of 6 contrast exercises, including 3 additional
+task utility launches. The panel is now development data. Preserve all
+labels and compare with Get-WinEvent before documenting the result.
