@@ -1,0 +1,24 @@
+name: Verify official Windows embedded Python archive
+on:
+  workflow_dispatch:
+  push:
+    branches: [review-python-embed]
+permissions:
+  contents: read
+jobs:
+  provenance:
+    runs-on: windows-2025
+    steps:
+      - shell: pwsh
+        run: |
+          $file = 'python-3.14.11-embed-amd64.zip'
+          Invoke-WebRequest "https://www.python.org/ftp/python/3.14.11/$file" -OutFile $file
+          $hash = (Get-FileHash $file).Hash
+          $page = Invoke-WebRequest 'https://www.python.org/downloads/release/python-31411/'
+          Write-Output "SHA256 $hash"
+          if ($page.Content -notmatch $hash) { throw 'Digest missing from release page' }
+          Expand-Archive $file -DestinationPath verified
+          foreach ($name in 'python.exe','pythonw.exe','python314.dll') {
+            $sig = Get-AuthenticodeSignature "verified/$name"
+            if ($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Subject -notmatch 'Python Software Foundation') { throw "Unexpected signer for $name" }
+          }
