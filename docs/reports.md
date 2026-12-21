@@ -39,10 +39,11 @@ the export time, section counts, detection severity counts, truncation markers
 and explanatory text. Even aggregate counts can identify small populations.
 Review the exported file before sharing.
 
-Each section is limited to the first 10,000 records or four million stored JSON
-characters, whichever limit comes first. Check `truncated_sections` before
-drawing conclusions. Summary counts refer to exported records. Session totals
-describe the full analysis. Evidence IDs can refer to events outside the export.
+Desktop JSON, HTML and CSV exports stream every selected row from one SQLite
+snapshot. Aggregate exports count all selected rows. Full PDF is limited to
+10,000 records and four million stored JSON characters per section. Larger
+PDF requests fail before replacement. The internal preview and older reports
+can be truncated. Check `truncated_sections` before drawing conclusions.
 
 | Format | Intended use |
 | --- | --- |

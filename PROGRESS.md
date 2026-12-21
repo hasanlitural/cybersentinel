@@ -667,3 +667,12 @@ This checks the published digest, without independently verifying the
 Sigstore signature. Added a separate per-user setup with a managed ZIP
 helper and pinned publisher downloads. Local desktop smoke, identity,
 model and bootstrap tests passed. Windows execution still pending.
+
+### Complete desktop reports
+
+A failing large-session export test reproduced the missing full-report path.
+The Qt worker now streams SQLite rows in one transaction. JSON, CSV and HTML
+include row 10,001 beyond both old limits. Aggregate totals remain complete.
+Full PDF rejects oversized sections before replacement. The 38 report and
+desktop tests passed, including cancellation and redaction. The first
+Windows setup job completed installation but failed profile check 40.

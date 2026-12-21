@@ -127,7 +127,7 @@ class Report(Form):
         self.redact.setChecked(True)
         self.form.addRow(self.redact)
         warning = label(
-            "Full reports can contain sensitive evidence. Each section is capped at 10,000 rows or 4 million JSON characters. Reports mark truncation.",
+            "Full reports can contain sensitive evidence. Use JSON, HTML or CSV for large reports. PDF allows 10,000 rows or 4 million JSON characters per section.",
             "warning",
         )
         warning.setWordWrap(True)

@@ -816,9 +816,8 @@ class Window(QMainWindow):
 
         def work(stop, update):
             update("Preparing selected sections")
-            data = store.report(sid, sections)
             update("Writing report")
-            export.write(path, data, redact, cancel=stop.is_set)
+            export.write_session(store, sid, sections, path, redact, cancel=stop.is_set)
             with store.connect() as db:
                 add(
                     db,
@@ -832,11 +831,7 @@ class Window(QMainWindow):
                         "file": path.name,
                     },
                 )
-            return (
-                "Saved "
-                + path.name
-                + (" · truncated sections" if data["session"]["truncated"] else "")
-            )
+            return "Saved " + path.name
 
         def done(message):
             self.notify(message)

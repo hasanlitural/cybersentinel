@@ -28,6 +28,82 @@ def _check(cancel: Cancel) -> None:
         raise InterruptedError("Report export cancelled")
 
 
+class _Rows:
+    """Repeatable cursor in the transaction owned by write_session."""
+
+    def __init__(self, db, sid, section, cancel):
+        self.db = db
+        self.keys = (sid, section)
+        self.cancel = cancel
+        self.count = db.execute(
+            "SELECT count(*) FROM records WHERE session=? AND kind=?", self.keys
+        ).fetchone()[0]
+
+    def __len__(self):
+        return self.count
+
+    def __iter__(self):
+        for (raw,) in self.db.execute(
+            "SELECT data FROM records WHERE session=? AND kind=? ORDER BY seq",
+            self.keys,
+        ):
+            _check(self.cancel)
+            yield json.loads(raw)
+
+
+def write_session(store, sid, sections, path, redact, *, cancel=None):
+    """Keep summary and streamed evidence on one SQLite snapshot."""
+    if not set(sections) <= set(SECTIONS):
+        raise ValueError("Unknown report section")
+    if path.resolve() == store.path.resolve():
+        raise ValueError("Choose a report destination outside the database")
+    with store.connect() as db:
+        db.execute("BEGIN")
+        session = json.loads(
+            db.execute("SELECT meta FROM sessions WHERE id=?", (sid,)).fetchone()[0]
+        )
+        session["truncated"] = []
+        data = {"session": session}
+        for kind in sections:
+            _check(cancel)
+            rows = _Rows(db, sid, kind, cancel)
+            if not redact and path.suffix.lower() == ".pdf":
+                if (
+                    len(rows) > 10000
+                    or db.execute(
+                        "SELECT coalesce(sum(length(data)),0) FROM records WHERE session=? AND kind=?",
+                        rows.keys,
+                    ).fetchone()[0]
+                    > 4000000
+                ):
+                    raise ValueError(
+                        "Section too large for PDF. Choose JSON, HTML or CSV for complete evidence."
+                    )
+            data[kind] = rows
+        write(path, data, redact, cancel=cancel)
+
+
+def _json(stream, report, cancel):
+    encoder = json.JSONEncoder(ensure_ascii=False, allow_nan=False)
+    stream.write("{")
+    for i, (name, value) in enumerate(report.items()):
+        _check(cancel)
+        if i:
+            stream.write(",")
+        stream.write(encoder.encode(name) + ":")
+        if isinstance(value, (_Rows, list)):
+            stream.write("[")
+            for j, row in enumerate(value):
+                _check(cancel)
+                if j:
+                    stream.write(",")
+                stream.write(encoder.encode(row))
+            stream.write("]")
+        else:
+            stream.write(encoder.encode(value))
+    stream.write("}")
+
+
 def _report(data: Row, redact: bool) -> Row:
     """Construct one common view. Nothing free-form crosses the redaction boundary."""
     session = data["session"]
@@ -42,7 +118,7 @@ def _report(data: Row, redact: bool) -> Row:
         "limitations": LIMITS,
     }
     for key, rows in selected.items():
-        if len(rows) > 10000:
+        if not isinstance(rows, _Rows) and len(rows) > 10000:
             raise ValueError(f"The {key} section exceeds 10,000 rows")
         summary[f"{key}_rows"] = len(rows)
     if "detections" in selected:
@@ -57,7 +133,7 @@ def _report(data: Row, redact: bool) -> Row:
 
 def _records(report: Row, cancel: Cancel) -> Iterator[tuple[str, int, Row]]:
     for section, values in report.items():
-        rows = values if isinstance(values, list) else [values]
+        rows = values if isinstance(values, (list, _Rows)) else [values]
         for number, row in enumerate(rows, start=1):
             _check(cancel)
             yield section, number, row
@@ -215,13 +291,7 @@ def write(
             else:
                 with TextIOWrapper(raw.file, encoding="utf-8", newline="") as stream:
                     if ext == ".json":
-                        encoder = json.JSONEncoder(
-                            ensure_ascii=False, indent=2, allow_nan=False
-                        )
-                        for i, part in enumerate(encoder.iterencode(report)):
-                            if i % 1024 == 0:
-                                _check(cancel)
-                            stream.write(part)
+                        _json(stream, report, cancel)
                     elif ext == ".html":
                         _html(stream, report, cancel)
                     else:
