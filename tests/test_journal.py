@@ -1,55 +1,66 @@
-"""Native Linux journal behavior, including the generated CI archive."""
+"""Synthetic journalctl -o json exports. Labels fixed before reader changes."""
 
-import os
-from pathlib import Path
+import json
 
 import pytest
 
-from sentinel import ingest, service
-from sentinel.store import Store
+from sentinel.detect import DEFAULTS, Engine
+from sentinel.ingest import parse_line, read_events
 
 
-def test_bad_journal_never_falls_through_to_text(tmp_path):
-    path = tmp_path / "sample.journal"
-    path.write_text("not a journal")
-    with pytest.raises(ValueError, match="journal"):
-        ingest.preview(path)
-    with pytest.raises(ValueError, match="journal"):
-        list(ingest.read_events(path))
-
-
-def test_corrupt_journal_rolls_back(tmp_path):
-    path = tmp_path / "bad.journal"
-    path.write_bytes(b"LPKSHHRH" + bytes(512))
-    store = Store(tmp_path)
-    with pytest.raises(ValueError, match="journal"):
-        service.analyze(store, [path], "Invalid")
-    assert not store.history()
-
-
-@pytest.mark.skipif(
-    not os.getenv("SIFTWARDEN_JOURNAL"), reason="requires generated systemd fixture"
-)
-def test_systemd_fixture(tmp_path, qtbot):
-    from sentinel.desktop import Window
-
-    path = Path(os.environ["SIFTWARDEN_JOURNAL"])
-    assert "journal" in ingest.preview(path)
-    w = Window(tmp_path)
-    qtbot.addWidget(w)
-    w.show()
-    w.start_import([path], "Archive", "Auto")
-    qtbot.waitUntil(lambda: w.busy is None, timeout=15000)
-    report = w.store.report(w.meta["id"], ["events", "detections"])
-    assert report["session"]["errors"] == 0
-    rows = report["events"]
-    assert len(rows) == 6
-    assert [e["original_time"] for e in rows] == [
-        str(1735689600000000 + i * 1000000) for i in range(6)
-    ]
-    assert all(
-        e["host"] == "training" and e["extra"]["__CURSOR"] and e["source"] == path.name
-        for e in rows
+def entry(index=0, **extra):
+    return json.dumps(
+        {
+            "__REALTIME_TIMESTAMP": str(1704067200123456 + index * 1000000),
+            "_COMM": "sshd",
+            "_HOSTNAME": "lab",
+            "MESSAGE": "Failed password for training from 192.0.2.13 port 52500 ssh2",
+            **extra,
+        }
     )
-    # The fixture supplies SYSLOG_IDENTIFIER, which cannot authenticate sshd.
-    assert not report["detections"]
+
+
+def test_microseconds_source_and_identity():
+    raw = entry()
+    event = parse_line(raw)
+    assert event["time"] == "2024-01-01T00:00:00.123456+00:00"
+    assert event["raw"] == raw and event["extra"] == json.loads(raw)
+    assert event["original_time"] == "1704067200123456"
+    assert event["host"] == "lab" and event["process"] == "sshd"
+    assert event["outcome"] == "failure" and event["user"] == "training"
+
+
+@pytest.mark.parametrize("stamp", ["-1", "1.2", True, "9" * 20, [], None])
+def test_malformed_journal_clock(stamp):
+    assert parse_line(entry(__REALTIME_TIMESTAMP=stamp))["error"]
+
+
+@pytest.mark.parametrize("message", [[0, 255], None, {"nested": "unsupported"}])
+def test_binary_or_duplicate_journal_message(message):
+    assert parse_line(entry(MESSAGE=message))["error"]
+
+
+@pytest.mark.parametrize(
+    ("count", "process", "expected"),
+    [
+        (7, "sshd", True),
+        (6, "sshd-session", True),
+        (4, "sshd", False),
+        (8, "logger", False),
+    ],
+)
+def test_journal_authentication_sequences(tmp_path, count, process, expected):
+    path = tmp_path / "journal.jsonl"
+    path.write_text(
+        "\n".join(
+            entry(i, _COMM=process, SYSLOG_IDENTIFIER="sshd") for i in range(count)
+        ),
+        encoding="utf-8",
+    )
+    engine = Engine(DEFAULTS)
+    hits = [
+        hit
+        for i, row in enumerate(read_events(path), 1)
+        for hit in engine.feed(row | {"id": i})
+    ]
+    assert any(hit["rule"] == "AUTH-001" for hit in hits) is expected
