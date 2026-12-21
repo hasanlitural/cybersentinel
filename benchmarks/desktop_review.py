@@ -130,6 +130,52 @@ def exercise(app, destination, name, width, height, minimum):
         w.write_report(root / "summary.json", ["events"], True)
         until(lambda: w.busy is None and (root / "summary.json").exists())
         assert list(json.loads((root / "summary.json").read_text())) == ["summary"]
+        w.go("help")
+        assert "Ctrl+L" in w.views["help"].toPlainText()
+        w.go("rules")
+        w.rules.search.setText("AUTH-001")
+        assert w.rules.model.rowCount() == 1
+        w.rules.search.clear()
+        for key, action in [
+            ("anomalies", "View evidence"),
+            ("ips", "Related events"),
+            ("incidents", "View evidence"),
+            ("techniques", "Detections"),
+            ("history", "Open session"),
+        ]:
+            w.go(key)
+            page = w.views[key]
+            until(lambda page=page: bool(page.model.rows))
+            if key == "techniques":
+                page.grid.selectRow(
+                    next(i for i, r in enumerate(page.model.rows) if r["detections"])
+                )
+            item = page.selected()
+            page.actions[action].click()
+            if key == "history":
+                until(lambda: w.key == "overview" and w.overview.isVisible())
+                assert w.meta["id"] == item["id"]
+            elif key == "techniques":
+                until(lambda: w.key == "detections" and bool(hits.model.rows))
+                assert all(r["technique"] == item["technique"] for r in hits.model.rows)
+            else:
+                until(lambda: w.key == "events" and bool(events.model.rows))
+                if key == "ips":
+                    assert all(r["ip"] == item["ip"] for r in events.model.rows)
+                else:
+                    assert [r["id"] for r in events.model.rows] == (
+                        item.get("evidence") or [item["id"]]
+                    )
+        w.go("storage")
+        w.switch("Blank")
+        assert not w.meta and not events.ids and not events.filters
+        assert not any(
+            page.model.rows
+            for page in w.views.values()
+            if hasattr(page, "grid") and hasattr(page, "criteria")
+        )
+        w.switch("Default")
+        until(lambda: w.meta.get("events") == 40 and w.overview.isVisible())
         w.close()
         print(name, width, len(NAV), round(minimum, 2), flush=True)
 

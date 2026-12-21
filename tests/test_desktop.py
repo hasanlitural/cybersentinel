@@ -416,3 +416,24 @@ def test_keyboard_investigation(qtbot, window, theme):
     assert w.rules.search.hasFocus()
     qtbot.keyClick(w.rules.search, Qt.Key_L, Qt.ControlModifier)
     assert w.rules.table.hasFocus()
+
+
+def test_previous_evidence_is_not_actionable_during_drill(qtbot, window, monkeypatch):
+    w = window
+    w.start_import([DEMO], "Prior evidence", "Auto")
+    qtbot.waitUntil(
+        lambda: w.busy is None and w.meta.get("events") == 40, timeout=20000
+    )
+    events = w.views["events"]
+    w.drill("events", {"ids": [33]})
+    qtbot.waitUntil(lambda: events.selected().get("id") == 33)
+    w.go("detections")
+    pending = []
+    monkeypatch.setattr(w, "read", lambda work, done: pending.append((work, done)))
+    w.drill("events", {"ids": [34]})
+    assert not events.selected() and not events.actions["Create incident"].isEnabled()
+    assert not events.details.toPlainText()
+    work, done = pending.pop()
+    done(work())
+    assert events.selected()["id"] == 34
+    assert events.actions["Create incident"].isEnabled()

@@ -602,6 +602,9 @@ class Window(QMainWindow):
         view.ids = tuple(filters.get("ids", []))
         view.filters = {k: v for k, v in filters.items() if k != "ids"}
         view.page = 0
+        # Make prior evidence unavailable before the asynchronous drill query.
+        view.setrows(0, [])
+        view.status.setText("Loading records…")
         self.go(key)
         view.grid.setFocus()
 
