@@ -622,3 +622,12 @@ Updated display identity, Windows resources and artifact names for
 the Beta 4 source workspace to Windows installer smoke alongside the
 existing pinned Beta 1–3 installer chain. Beta 4 setup bytes were never
 uploaded. Preserve that distinction when assessing upgrades.
+
+### Blind EVTX exercise protocol after e1304cf
+
+Froze the scoped task rule at e1304cf before selecting external EVTX
+archives by filename. The 15-file manifest pins upstream blob IDs,
+digests and title-based target or contrast labels. Local digest and YAML
+checks passed. Compare all native Windows counts with Get-WinEvent.
+No third-party logs, executables or archive contents in Git. Record
+incomplete telemetry and all disagreements, without changing the labels.

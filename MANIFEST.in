@@ -13,3 +13,4 @@ include packaging/*.cmd packaging/*.lock packaging/*.sh packaging/*.tsv
 include docs/web-peers.log.sample docs/pam.log.sample REQUIREMENTS.md MASTER_SPECIFICATION.md PROGRESS.md
 include docs/scheduled-task.yml
 include docs/task-events.jsonl
+include benchmarks/evtx_cases.tsv
