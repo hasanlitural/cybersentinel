@@ -42,18 +42,27 @@ def _unique(keys: list[tuple[str, object]]) -> dict:
 
 
 def read_rules(path: Path, active: list[dict] | None = None) -> list[dict]:
-    if str(path).startswith(("//", chr(92) * 2)) or not path.is_file():
-        raise ValueError("Choose a regular JSON file.")
+    if (
+        str(path).startswith(("//", chr(92) * 2))
+        or path.is_symlink()
+        or not path.is_file()
+    ):
+        raise ValueError("Choose a regular JSON or YAML file.")
     with path.open("rb") as stream:
         data = stream.read(MAX_IMPORT + 1)
     if len(data) > MAX_IMPORT:
         raise ValueError("Rule JSON exceeds 2 MiB.")
     try:
-        rules = json.loads(data.decode("utf-8-sig"), object_pairs_hook=_unique)
+        if path.suffix.lower() in {".yml", ".yaml"}:
+            from .sigma import load_yaml
+
+            rules = load_yaml(data)
+        else:
+            rules = json.loads(data.decode("utf-8-sig"), object_pairs_hook=_unique)
     except RecursionError as exc:
         raise ValueError("Rule JSON is nested too deeply.") from exc
     if isinstance(rules, dict) and active is not None:
-        rules = [*active, detect.sigma_keyword(rules)]
+        rules = [*active, detect.import_sigma(rules)]
     detect.validate(rules)
     return rules
 
@@ -93,7 +102,7 @@ class RuleManager(QWidget):
         self.restore = QPushButton("Restore")
         self.restore.clicked.connect(self._restore)
         controls.addWidget(self.restore)
-        load = QPushButton("Import JSON…")
+        load = QPushButton("Import rules…")
         load.clicked.connect(self._import)
         controls.addWidget(load)
         export = QPushButton("Export JSON…")
@@ -225,6 +234,11 @@ class RuleManager(QWidget):
         rule = self.rules[idx]
         self.description.setPlainText(
             f"{rule['category']}   ·   Threshold {rule['threshold']}   ·   Window {rule['seconds']} s\n{rule['description']}"
+            + (
+                "\n" + json.dumps(rule["sigma"], ensure_ascii=False)
+                if "sigma" in rule
+                else ""
+            )
         )
 
     def _edit(self) -> None:
@@ -260,7 +274,7 @@ class RuleManager(QWidget):
 
     def _import(self) -> None:
         file, _ = QFileDialog.getOpenFileName(
-            self, "Import rule list", "", "Rule lists (*.json)"
+            self, "Import rule list", "", "Rules (*.json *.yaml *.yml)"
         )
         if file:
             try:
@@ -341,6 +355,7 @@ class RuleDialog(QDialog):
         self.threshold = QSpinBox()
         self.threshold.setAccessibleName("Threshold")
         self.threshold.setRange(1, 100)
+        self.threshold.setEnabled("sigma" not in rule)
         self.threshold.setValue(rule.get("threshold", 1))
         self.seconds = QSpinBox()
         self.seconds.setAccessibleName("Correlation window in seconds")
@@ -410,6 +425,8 @@ class RuleDialog(QDialog):
             proposed.append(rule)
         else:
             rule["version"] = self.rules[self.index].get("version", 1) + 1
+            if "sigma" in self.rules[self.index]:
+                rule["sigma"] = self.rules[self.index]["sigma"]
             proposed[self.index] = rule
         detect.validate(proposed)
         return proposed

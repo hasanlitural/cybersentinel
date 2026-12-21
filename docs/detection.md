@@ -67,7 +67,7 @@ the other rules.
 
 A custom rule matches a case-insensitive literal in raw text. Its threshold
 above one groups by IP or, if unavailable, host plus user. No regular
-expressions, executable conditions, templates or Sigma conversion are supported.
+expressions or executable conditions are supported.
 Sigma field selections, Boolean conditions and modifiers cannot generally
 be represented by a single substring. Review any manual translation on
 positive and negative samples. Treat all custom labels and mappings as claims
@@ -147,7 +147,7 @@ FITNESS FOR A PARTICULAR PURPOSE.
 ## Import one global Sigma keyword · source after Beta 2
 
 Download the [training JSON](sigma-keyword.json). Open Detection rules,
-choose Import JSON and review Details before confirming. This object adds
+choose Import rules and review Details before confirming. This object adds
 one rule to the active set. The existing native JSON **list** format still
 replaces the whole set after confirmation. Keep a backup before changes.
 
@@ -155,7 +155,7 @@ The accepted subset uses the six fields in the example. A canonical
 lowercase UUID is encoded in base32 for a stable SIG- identifier. Use a
 standard Sigma level, an explicitly empty logsource and one literal string
 in the keywords list. The condition must equal keywords. The reader rejects
-source restrictions, additional fields, YAML syntax, patterns, escapes,
+source restrictions on keywords, additional fields, patterns, escapes,
 filters and compound conditions. Never remove a source restriction to force
 a conversion. No external rule code runs.
 
@@ -165,3 +165,40 @@ in a training workspace. The keyword matches six records including the copy
 from logger. The built-in AUTH-001 uses only the five SSH observations.
 Inspect why a text match and a behavioral indicator differ. Restore the
 previous revision afterward. Export writes native rules, not Sigma.
+
+## Windows Security Sigma subset
+
+Choose Detection rules → Import rules and select the
+[task change example](scheduled-task.yml). Inspect Details before
+confirming. Import a Security channel export with source name
+Microsoft-Windows-Security-Auditing. Look for T1053.005 in MITRE ATT&CK,
+then select the finding and open View evidence. Check task ownership and
+the change record. Creating a task alone does not establish misuse.
+
+Use UTF-8 JSON or one YAML document up to 32 KiB, eight nesting levels
+and 512 parser events. A Windows selection requires product windows,
+service security and an exact EventID. Other fields are TaskName,
+TargetUserName, SubjectUserName, TargetDomainName and IpAddress.
+Match literal strings case-insensitively with equality, contains,
+startswith or endswith. Field alternatives are OR, fields are AND.
+The only conditions are `selection` and `selection and not filter`.
+A missing field fails the corresponding field test. Use at most one
+locally supported attack.t tag. No patterns, escapes, aliases, duplicate
+keys or custom tags. Native export remains JSON. Imported conditions are
+read-only. Reimport from the original in a new rule revision when changing
+semantics. Earlier versions cannot read scoped revisions. Back up first.
+
+[PyYAML](https://github.com/yaml/pyyaml) 6.0.5 (MIT) supplies a bounded
+event and node reader. BaseLoader preserves scalar text without invoking
+custom object constructors. Compared with [pySigma](https://github.com/SigmaHQ/pySigma)
+(LGPL-2.1), this accepts fewer conditions and needs no backend or
+pipeline. The desktop checks the subset against its normalized event
+model and rejects unsupported semantics. See the [Sigma specification](https://github.com/SigmaHQ/sigma-specification/tree/main/specification).
+The [exercise comparison](scenarios.md#windows-task-changes-across-five-independent-exercises)
+measures the new input path. The previous importer accepted one unscoped
+JSON keyword only.
+
+Run `python -m benchmarks.attack /path/to/enterprise-attack-17.1.json`
+against the [MITRE STIX bundle](https://github.com/mitre-attack/attack-stix-data/blob/master/enterprise-attack/enterprise-attack-17.1.json).
+All 14 local IDs, names and selected tactics matched non-retired entries.
+Each row shows one relevant tactic. Descriptions are local summaries.

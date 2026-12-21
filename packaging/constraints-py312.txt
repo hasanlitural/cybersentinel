@@ -27,3 +27,4 @@ shiboken6==6.12.1
 threadpoolctl==3.8.0
 tzdata==2026.6
 defusedxml==0.7.1
+PyYAML==6.0.5

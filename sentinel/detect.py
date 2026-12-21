@@ -34,12 +34,19 @@ from typing import Any
 from urllib.parse import unquote_plus
 from uuid import UUID
 
+from . import sigma
+
 Record = dict[str, Any]
 SEVERITIES = ("INFO", "LOW", "MEDIUM", "HIGH", "CRITICAL")
 MAX_GROUPS = 4096
 
 # Selected Enterprise ATT&CK v17.1 techniques. One relevant tactic per technique.
 TECHNIQUES = {
+    "T1053.005": (
+        "Execution",
+        "Scheduled Task",
+        "Inspect the task owner, trigger, action and authorization for this Windows task.",
+    ),
     "T1110": (
         "Credential Access",
         "Brute Force",
@@ -330,6 +337,31 @@ _ADVICE = {
 }
 
 
+def import_sigma(data: dict) -> Record:
+    if data.get("logsource") == {}:
+        return sigma_keyword(data)
+    required = {"title", "id", "level", "description", "logsource", "detection"}
+    if not required <= data.keys() or data.keys() - required - {"tags"}:
+        raise ValueError("Missing or unsupported Sigma metadata.")
+    tags = data.get("tags", [])
+    if (
+        not isinstance(tags, list)
+        or len(tags) > 1
+        or any(
+            not isinstance(t, str)
+            or not t.startswith("attack.t")
+            or t[7:].upper() not in TECHNIQUES
+            for t in tags
+        )
+    ):
+        raise ValueError("Use at most one locally mapped ATT&CK technique.")
+    rule = _sigma_identity(data, "Windows Security")
+    rule["technique"] = tags[0][7:].upper() if tags else ""
+    rule["sigma"] = {k: data[k] for k in ("logsource", "detection")}
+    validate([rule])
+    return rule
+
+
 def sigma_keyword(data: dict) -> Record:
     """Convert only one global Sigma keyword. Never drop a scoped predicate."""
     required = {"title", "id", "description", "level", "logsource", "detection"}
@@ -347,16 +379,20 @@ def sigma_keyword(data: dict) -> Record:
     word = match["keywords"][0]
     if not isinstance(word, str) or any(c in word for c in "*?\\"):
         raise ValueError("Wildcards and escapes are unsupported.")
+    rule = _sigma_identity(data, "Sigma keyword")
+    rule["contains"] = word
+    validate([rule])
+    return rule
+
+
+def _sigma_identity(data, category):
     if not isinstance(data["id"], str) or str(UUID(data["id"])) != data["id"]:
         raise ValueError("Expected a canonical lowercase UUID.")
     code = "SIG-" + b32encode(UUID(data["id"]).bytes).decode().rstrip("=")
     if data["level"] not in ("informational", "low", "medium", "high", "critical"):
         raise ValueError("Unsupported Sigma level.")
     severity = "INFO" if data["level"] == "informational" else data["level"].upper()
-    rule = _rule(code, data["title"], "Sigma keyword", severity, data["description"])
-    rule["contains"] = word
-    validate([rule])
-    return rule
+    return _rule(code, data["title"], category, severity, data["description"])
 
 
 def validate(rules: object) -> None:
@@ -368,7 +404,7 @@ def validate(rules: object) -> None:
         if (
             not isinstance(rule, dict)
             or not _REQUIRED <= rule.keys()
-            or rule.keys() - _REQUIRED - {"version", "ignore_ips", "contains"}
+            or rule.keys() - _REQUIRED - {"version", "ignore_ips", "contains", "sigma"}
         ):
             raise ValueError(f"Rule {pos}: missing or unknown fields")
         for key, limit in (
@@ -405,21 +441,29 @@ def validate(rules: object) -> None:
             if type(num) is not int or not 1 <= num <= limit:
                 raise ValueError(f"{code}: {key} must be an integer in 1–{limit}")
         if code in _BUILTINS:
-            if "contains" in rule or any(
-                rule[key] != _BUILTINS[code][key]
-                for key in ("name", "description", "category", "technique")
+            if (
+                "contains" in rule
+                or "sigma" in rule
+                or any(
+                    rule[key] != _BUILTINS[code][key]
+                    for key in ("name", "description", "category", "technique")
+                )
             ):
                 raise ValueError(
                     f"{code}: built-in detection semantics cannot be replaced"
                 )
         elif (
-            "contains" not in rule
+            ("contains" in rule) == ("sigma" in rule)
             or not isinstance(rule["technique"], str)
             or (rule["technique"] and rule["technique"] not in TECHNIQUES)
         ):
             raise ValueError(
-                f"{code}: custom rules need contains and a known or empty technique"
+                f"{code}: custom rules need one literal or scoped selection and a known or empty technique"
             )
+        if "sigma" in rule:
+            sigma.validate(rule["sigma"])
+            if rule["threshold"] != 1:
+                raise ValueError("Scoped Sigma rules match individual events.")
         ignored = rule.get("ignore_ips", [])
         if not isinstance(ignored, list) or len(ignored) > 256:
             raise ValueError(f"{code}: expected up to 256 ignored addresses")
@@ -609,11 +653,17 @@ class Engine:
             for code, r in self.rules.items()
             if "contains" in r
         }
+        self.scoped = {
+            code: r["sigma"] for code, r in self.rules.items() if "sigma" in r
+        }
         self.windows: OrderedDict[tuple[str, ...], _Window] = OrderedDict()
 
     def feed(self, event: Record) -> list[Record]:
         timestamp = _utc(event.get("time"))
         matches = list(_matches(event, timestamp))
+        matches.extend(
+            code for code, scope in self.scoped.items() if sigma.matches(scope, event)
+        )
         if self.literals:
             raw = (event.get("raw") or "").casefold()
             matches.extend(
@@ -651,6 +701,8 @@ class Engine:
                 if not evidence:
                     continue
                 reason += f" Threshold {rule['threshold']} in {rule['seconds']} s."
+            if code in self.scoped:
+                reason += f" Windows Security Event ID {event['event_id']} matched the scoped selection."
             if code in self.literals:
                 reason += f" Matched literal: {rule['contains']!r}."
             strength = (

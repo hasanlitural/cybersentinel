@@ -1,0 +1,12 @@
+title: Scheduled task created or updated
+id: 74107b3e-58c0-40d3-9509-23160df2441f
+level: medium
+description: Compare task ownership and change records before escalating.
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: [4698, 4702]
+  condition: selection
+tags: [attack.t1053.005]

@@ -10,3 +10,4 @@ PySide6-Essentials>=6.8,<6.13
 pyqtgraph>=0.14
 reportlab>=4.4
 defusedxml>=0.7.1
+PyYAML>=6.0.5,<7

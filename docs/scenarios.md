@@ -211,3 +211,30 @@ first run. After inspecting misses, this became a regression comparison.
 It cannot measure independent incident detection accuracy. The synthetic
 56-case benchmark still has 22 true positives, 22 true negatives, six
 false positives and six false negatives.
+
+## Windows task changes across five independent exercises
+
+The [Open Threat Research Forge Security Datasets](https://github.com/OTRF/Security-Datasets/tree/d9d40ef123d2c87d5d3df28c96bcab4f0faccc87/datasets/atomic/windows)
+are [MIT licensed](https://github.com/OTRF/Security-Datasets/blob/d9d40ef123d2c87d5d3df28c96bcab4f0faccc87/LICENSE).
+Keep the upstream notices with the archives. Only aggregate counts and
+[file hashes](../benchmarks/otrf.sha256) are included. Obtain the five
+host archives below from that revision, keep them outside Git and run
+`python -m benchmarks.otrf /path/to/archives`. The offline runner checks
+each digest, reads the single log member into a disposable workspace and
+checks each finding against its stored event.
+
+| Host archive under datasets/atomic/windows | Records | Task change expected | Scoped hits |
+|---|---:|---|---:|
+| lateral_movement/host/schtask_create.zip | 1,041 | Yes | 1 |
+| lateral_movement/host/schtask_modification.zip | 2,657 | Yes | 1 |
+| persistence/host/empire_schtasks_creation_standard_user.zip | 1,297 | Yes | 1 |
+| discovery/host/cmd_seatbelt_group_user.zip | 451 | No | 0 |
+| discovery/host/empire_shell_net_localgroup_administrators.zip | 884 | No | 0 |
+
+The unit is one recorded exercise. The three task exercises generated
+findings and the two unrelated discovery exercises did not. All 6,330
+rows parsed without errors. The target was a task change, regardless
+of authorization. The controls are other security exercises, not a
+benign population. We inspected event identifiers before implementation.
+These are development fixtures from an independent producer, not a blind
+holdout or an incident verdict. Real incident dispositions remain missing.

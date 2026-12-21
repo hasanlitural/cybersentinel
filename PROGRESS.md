@@ -594,3 +594,14 @@ limits](docs/beta4.md). Preserve previous artifacts. Combined distribution
 remains blocked on native security and redistribution. Next obtain actual
 offline Windows, Narrator and mixed-monitor results. Private OSS worksheet
 prepared separately. No application or public binary release submitted.
+
+## Beta 5 from 06a1b49 · scoped detection
+
+Reviewed the 53 recovered sections and eight existing skill areas.
+Added bounded Windows Security Sigma YAML and JSON import and verified
+14 local ATT&CK mappings against pinned STIX. The two new positive
+workflows failed before implementation. All 14 new tests passed including
+Qt confirmation, persisted revision, scoped evidence and backup restore.
+Five OTRF exercises yielded three target sessions and two controls
+without cross-matches. See docs/scenarios.md for limits. Next check
+ordered correlation, model sampling and live interruption behavior.
