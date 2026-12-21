@@ -65,7 +65,7 @@ jobs:
           cd personal-test
           sha256sum *.whl windows-py314.lock windows-wheel.md demo.log.sample scheduled-task.yml task-events.jsonl LICENSE > SHA256SUMS
           sha256sum -c SHA256SUMS
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: Siftwarden-Beta7-Windows-personal-test
           path: personal-test/
