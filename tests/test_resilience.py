@@ -259,3 +259,46 @@ def test_partial_tail_clears_only_after_newline(tmp_path):
     assert "unread" in messages[0] and "unread" not in messages[1]
     assert case.history()[0]["state"] == "Stopped"
     assert case.history()[0]["events"] == 2
+
+
+def test_live_utc_replays_late_evidence_before_stop(tmp_path):
+    from pathlib import Path
+
+    success, failures = tmp_path / "auth.log", tmp_path / "gateway.log"
+    success.write_bytes(Path("docs/login.jsonl").read_bytes())
+    failures.touch()
+    store = Store(tmp_path)
+
+    def advance(clock):
+        if clock.tick == 1:
+            failures.write_bytes(Path("docs/gateway.log.sample").read_bytes())
+        else:
+            report = store.report(1, ["detections"])
+            hit = next(d for d in report["detections"] if d["rule"] == "AUTH-004")
+            assert hit["evidence"] == [2, 3, 4, 1]
+            assert hit["evidence_sources"] == ["gateway.log", "auth.log"]
+            clock.set()
+
+    analyze(
+        store, [success, failures], "UTC", interval=1, stop=Step(advance), ordered=True
+    )
+    assert store.history()[0]["state"] == "Stopped"
+
+
+def test_numbered_rotation_recovers_exact_unread_file(tmp_path):
+    source = tmp_path / "audit.log"
+    source.write_bytes(b"a\n" * 500 + b"last\n")
+    store = Store(tmp_path)
+
+    def advance(clock):
+        if clock.tick == 1:
+            source.rename(tmp_path / "audit.log.1")
+            source.write_bytes(b"replacement\n")
+        elif clock.tick == 3:
+            clock.set()
+
+    analyze(store, [source], "Rotate", interval=1, stop=Step(advance))
+    rows = store.report(1, ["events"])["events"]
+    assert len(rows) == 502
+    assert [r["raw"] for r in rows[-2:]] == ["last", "replacement"]
+    assert store.history()[0]["state"] == "Stopped"

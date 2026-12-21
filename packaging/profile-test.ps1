@@ -55,9 +55,13 @@ try {
     if (!(Test-Path $shortcut)) { throw 'Missing shortcut' }
     if ($online) {
         $step = 43
-        $link = (New-Object -ComObject WScript.Shell).CreateShortcut($shortcut)
+        # Use the Unicode shell namespace. WScript.Shell can open a blank
+        # shortcut when the profile is outside the system ANSI code page.
+        $shell = New-Object -ComObject Shell.Application
+        $folder = $shell.NameSpace([IO.Path]::GetDirectoryName($shortcut))
+        $link = $folder.ParseName([IO.Path]::GetFileName($shortcut)).GetLink
         $step = 44
-        if ($link.TargetPath -ne $exe -or $link.Arguments -ne '-I -B -m sentinel.desktop') { throw "Wrong shortcut $($link.TargetPath) $($link.Arguments)" }
+        if ($link.Path -ne $exe -or $link.Arguments -ne '-I -B -m sentinel.desktop') { throw "Wrong shortcut $($link.Path) $($link.Arguments)" }
     }
     $step = 50
     foreach ($scale in '1.25','2') {

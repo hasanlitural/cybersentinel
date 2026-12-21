@@ -176,3 +176,18 @@ monitored directory membership. The late-write regression covers a change
 after polling and before that check. Preserve the originals when a session
 is Partial. Same-size rewrites and changes after the check can still escape
 detection. A continuously busy producer may rotate before the reader drains.
+
+## Beta 6 live correlation
+
+Choose **Correlate in UTC order across files** to evaluate each poll
+before committing it. A late timestamp replays the stored session and
+replaces provisional findings in the same transaction. Ties follow
+input order. Undated records sort last. Raw IDs stay fixed. Frequent
+late arrivals can slow polling because replay includes prior history.
+
+When an unread .log is renamed to .log.1 and the original is replaced,
+the watcher checks for the same file identity and previous suffix before
+draining it. The replacement may wait until the next poll. Keep archives
+until the watcher catches up. An incomplete line, rapid second rotation,
+deleted input or copy-truncate can still cost data. The watcher cannot
+recover records it never observed. Review Partial sessions before use.

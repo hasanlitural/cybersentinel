@@ -21,7 +21,8 @@ MAX_BYTES = 256 * 1024 * 1024
 class Tail:
     """Only consume complete lines. Use a short previous suffix to detect copy-truncate."""
 
-    def __init__(self, path: Path):
+    def __init__(self, path: Path, separate=()):
+        self.separate = separate
         self.path = path
         self.offset = 0
         self.identity = None
@@ -44,15 +45,45 @@ class Tail:
         ):
             raise ValueError("Monitoring requires a regular local file")
 
+        # Only follow a numbered rotation if it is the very same input.
+        # Avoid consuming the tail twice if the archive was selected separately.
+        if (
+            self.unread
+            and self.identity != (before.st_dev, before.st_ino)
+            and self.path.name.endswith(".log")
+        ):
+            archive = self.path.with_name(self.path.name + ".1")
+            try:
+                old = archive.lstat()
+            except FileNotFoundError:
+                old = None
+            if (
+                old
+                and self.identity == (old.st_dev, old.st_ino)
+                and archive not in self.separate
+            ):
+                prior = self.offset
+                yield from self._read(archive, old, limit, rotated=True)
+                if self.offset > prior:
+                    return
+        yield from self._read(self.path, before, limit)
+
+    def _read(self, source, before, limit, *, rotated=False):
         def opener(path: str, flags: int) -> int:
             return os.open(
                 path,
                 flags | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0),
             )
 
-        with open(self.path, "rb", opener=opener) as f:
+        with open(source, "rb", opener=opener) as f:
             info = os.fstat(f.fileno())
-            if not stat.S_ISREG(info.st_mode) or not os.path.samestat(before, info):
+            if (
+                not stat.S_ISREG(info.st_mode)
+                or info.st_nlink != 1
+                or getattr(before, "st_file_attributes", 0)
+                & stat.FILE_ATTRIBUTE_REPARSE_POINT
+                or not os.path.samestat(before, info)
+            ):
                 raise ValueError(
                     "Source changed during open. Verify the file and restart monitoring."
                 )
@@ -63,6 +94,8 @@ class Tail:
                 or info.st_size < self.offset
                 or f.read(len(self.last)) != self.last
             ):
+                if rotated:
+                    return
                 if self.unread:
                     self.lost_on_rotation = True
                 self.offset = 0
@@ -151,7 +184,7 @@ def _monitor(db, paths, folder, meta, accept, checkpoint, progress, stop, interv
                 continue
             if len(tails) >= 32:
                 raise ValueError("Monitor at most 32 files per session.")
-            tails[path] = Tail(path)
+            tails[path] = Tail(path, paths)
             meta["sources"] = [source.name for source in tails]
         for path, tail in tails.items():
             previous = meta["events"]
@@ -236,8 +269,8 @@ def analyze(
     ordered: bool = False,
     uniform: bool = False,
 ) -> int:
-    if interval and (ordered or uniform):
-        raise ValueError("Ordering and model sampling require a completed import.")
+    if interval and uniform:
+        raise ValueError("Model sampling requires a completed import.")
     if ordered and len({p.name for p in paths}) != len(paths):
         raise ValueError("Choose distinct filenames for UTC correlation.")
     if not paths or len(paths) > 32 or not name.strip() or len(name) > 120:
@@ -289,7 +322,46 @@ def analyze(
             "INSERT INTO sessions(meta) VALUES(?)", (encode(meta),)
         ).lastrowid
 
+        last_seq = 0
+        last_time = None
+
+        def correlate():
+            nonlocal last_seq, last_time, engine
+            # Sort narrow references. Late events invalidate stateful thresholds.
+            query = """SELECT seq,json_extract(data,'$.time') AS stamp FROM records
+                WHERE session=? AND kind='events' AND seq>?
+                AND json_extract(data,'$.error') IS NULL
+                ORDER BY stamp IS NULL,stamp,seq"""
+            cursor = db.execute(query, (sid, last_seq))
+            first = cursor.fetchone()
+            if first is None:
+                return
+            if last_time is not None and (first[1] is None, first[1]) < last_time:
+                engine = detect.Engine(rules)
+                db.execute(
+                    "DELETE FROM records WHERE session=? AND kind='detections'", (sid,)
+                )
+                meta["detections"] = 0
+                cursor = db.execute(query, (sid, 0))
+                first = cursor.fetchone()
+            while first is not None:
+                if not interval and stop.is_set():
+                    raise InterruptedError
+                seq, stamp = first
+                evaluate(
+                    json.loads(
+                        db.execute(
+                            "SELECT data FROM records WHERE seq=?", (seq,)
+                        ).fetchone()[0]
+                    )
+                )
+                last_seq = max(last_seq, seq)
+                last_time = (stamp is None, stamp)
+                first = cursor.fetchone()
+
         def checkpoint():
+            if interval and ordered:
+                correlate()
             db.execute("UPDATE sessions SET meta=? WHERE id=?", (encode(meta), sid))
 
         def accept(row: dict, source: str) -> None:
@@ -377,23 +449,7 @@ def analyze(
                 raise ValueError("No events found. Check the format or file contents.")
             if ordered:
                 progress("Correlating by UTC time")
-                # Sort narrow row references, never whole evidence payloads.
-                cursor = db.execute(
-                    """SELECT seq,json_extract(data,'$.time') AS stamp FROM records
-                    WHERE session=? AND kind='events' AND json_extract(data,'$.error') IS NULL
-                    ORDER BY stamp IS NULL,stamp,seq""",
-                    (sid,),
-                )
-                for seq, _ in cursor:
-                    if stop.is_set():
-                        raise InterruptedError
-                    evaluate(
-                        json.loads(
-                            db.execute(
-                                "SELECT data FROM records WHERE seq=?", (seq,)
-                            ).fetchone()[0]
-                        )
-                    )
+                correlate()
             if contamination:
                 if uniform:
                     retained = 0

@@ -60,7 +60,10 @@ class Import(Form):
         )
         if live:
             self.form.addRow("Poll every", self.interval)
-            self.ordered.hide()
+            self.form.addRow("Correlation", self.ordered)
+            self.ordered.setToolTip(
+                "Late events replay the session before saving a poll. This can slow busy sources."
+            )
             self.uniform.hide()
         else:
             self.form.addRow("Format", self.mode)

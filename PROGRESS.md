@@ -676,3 +676,13 @@ include row 10,001 beyond both old limits. Aggregate totals remain complete.
 Full PDF rejects oversized sections before replacement. The 38 report and
 desktop tests passed, including cancellation and redaction. The first
 Windows setup job completed installation but failed profile check 40.
+
+### Late evidence and rotation
+
+The late authentication and numbered rotation tests failed before the fix.
+All 35 focused tests passed with UTC reconciliation before poll commit,
+preserved evidence links and 502 of 502 records across a numbered rotation.
+Other losses remain possible as described in docs/reliability.md. Fixed
+the report lint finding. The second setup check located the Windows failure
+in WScript shortcut inspection under a Unicode profile. Retest the same
+target and argument assertions using the Unicode shell namespace.

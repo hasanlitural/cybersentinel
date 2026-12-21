@@ -67,18 +67,21 @@ def write_session(store, sid, sections, path, redact, *, cancel=None):
         for kind in sections:
             _check(cancel)
             rows = _Rows(db, sid, kind, cancel)
-            if not redact and path.suffix.lower() == ".pdf":
-                if (
+            if (
+                not redact
+                and path.suffix.lower() == ".pdf"
+                and (
                     len(rows) > 10000
                     or db.execute(
                         "SELECT coalesce(sum(length(data)),0) FROM records WHERE session=? AND kind=?",
                         rows.keys,
                     ).fetchone()[0]
                     > 4000000
-                ):
-                    raise ValueError(
-                        "Section too large for PDF. Choose JSON, HTML or CSV for complete evidence."
-                    )
+                )
+            ):
+                raise ValueError(
+                    "Section too large for PDF. Choose JSON, HTML or CSV for complete evidence."
+                )
             data[kind] = rows
         write(path, data, redact, cancel=cancel)
 
