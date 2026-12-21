@@ -627,7 +627,7 @@ uploaded. Preserve that distinction when assessing upgrades.
 
 Froze the scoped task rule at e1304cf before selecting external EVTX
 archives by filename. The 15-file manifest pins upstream blob IDs,
-digests and title-based target or contrast labels. Local digest and YAML
+digests and title-based target or contrast labels. Initial YAML validation failed on the pip option at cdcffee. The shell continued past the failed check. After using a block scalar, digest and YAML
 checks passed. Compare all native Windows counts with Get-WinEvent.
 No third-party logs, executables or archive contents in Git. Record
 incomplete telemetry and all disagreements, without changing the labels.

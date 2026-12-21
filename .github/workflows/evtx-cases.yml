@@ -16,7 +16,8 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: '3.14.11'
-      - run: python -m pip --isolated install --only-binary=:all: --require-hashes -r packaging/windows-py314.lock
+      - run: |
+          python -m pip --isolated install --only-binary=:all: --require-hashes -r packaging/windows-py314.lock
       - name: Fetch pinned external log files only on this runner
         shell: bash
         env:
