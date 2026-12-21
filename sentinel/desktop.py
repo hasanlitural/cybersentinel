@@ -1129,6 +1129,13 @@ def main():
             raise RuntimeError("Upgrade evidence mismatch")
         export.write(path / "previous.html", restored)
     if smoke:
+        from .sigma import load_yaml
+
+        # Require a functioning YAML reader even in the frozen executable.
+        if load_yaml(b"selection: {EventID: 4698}") != {
+            "selection": {"EventID": "4698"}
+        }:
+            raise RuntimeError("Installer YAML check failed")
         # Exercise the installed parsers, model imports and report fonts as well as Qt.
         sample = path / "test.log"
         sample.write_text(

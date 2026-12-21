@@ -1,0 +1,3 @@
+{"TimeCreated":"2026-01-01T12:00:00Z","SourceName":"Microsoft-Windows-Security-Auditing","Channel":"Security","EventID":4698,"TaskName":"Training inventory","Computer":"lab"}
+{"TimeCreated":"2026-01-01T12:01:00Z","SourceName":"Training application","Channel":"Application","EventID":4698,"TaskName":"Training inventory","Computer":"lab"}
+{"TimeCreated":"2026-01-01T12:02:00Z","SourceName":"Microsoft-Windows-Security-Auditing","Channel":"Security","EventID":4702,"TaskName":"Training inventory","Computer":"lab"}

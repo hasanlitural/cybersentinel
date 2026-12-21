@@ -19,7 +19,7 @@ try {
     if ($local -ne "C:\Users\$name\AppData\Local") { throw 'Unexpected profile' }
     $step = 13
     $product = 'Siftwarden'
-    $version = '1.0.0.4'
+    $version = '1.0.0.5'
     if ($args -contains '-LegacyBeta3') {
         $product = 'CyberSentinel'
         $version = '1.0.0.3'

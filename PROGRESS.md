@@ -614,3 +614,11 @@ A seeded reservoir can sample later events. The default remains prefix.
 A final file identity and size check marks late changes Partial. All 47
 service, desktop, resilience and new workflow tests passed on Debian
 with Qt 6.12.1. Next run the full platform matrix and installed smoke.
+
+### Beta 5 release candidate
+
+Updated display identity, Windows resources and artifact names for
+1.0.0b5. The wheel kit includes a synthetic scoped rule exercise. Added
+the Beta 4 source workspace to Windows installer smoke alongside the
+existing pinned Beta 1–3 installer chain. Beta 4 setup bytes were never
+uploaded. Preserve that distinction when assessing upgrades.

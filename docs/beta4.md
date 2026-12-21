@@ -19,7 +19,7 @@ Expand-Archive -LiteralPath $zip -DestinationPath .\SiftwardenReview
 Set-Location .\SiftwardenReview
 ~~~
 
-Follow the [wheel instructions](windows-wheel.md) in a new standard-user
+Follow the [wheel instructions](https://github.com/hasanlitural/cybersentinel/blob/5fc36bf/docs/windows-wheel.md) in a new standard-user
 test account with x64 CPython 3.14.11. The ZIP contains the application
 wheel, dependency hashes, an exercise log, license, guide and checksums.
 Obtain locked dependencies separately before going offline. Import
@@ -40,7 +40,7 @@ The earlier [7a879fb wheel](https://github.com/hasanlitural/cybersentinel/action
 used the same package version. Prefer the 5fc36bf ZIP above. It includes
 the keyboard navigation fix and HTTP 400 parser change. Use a fresh
 environment to avoid pip reusing an older wheel with the same version.
-For accessible navigation, see the [keyboard check](windows-wheel.md#keyboard-check-for-the-refreshed-beta-4-wheel).
+For accessible navigation, see the [keyboard check](https://github.com/hasanlitural/cybersentinel/blob/5fc36bf/docs/windows-wheel.md#keyboard-check-for-the-refreshed-beta-4-wheel).
 On Debian with the extracted modules, the button was reachable and the
 correct five records opened at three simulated scales in all three themes.
 

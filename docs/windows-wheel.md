@@ -1,4 +1,4 @@
-# Installing the Siftwarden 1.0 Beta 4 Windows wheel without redistributing native runtimes
+# Installing the Siftwarden 1.0 Beta 5 Windows wheel without redistributing native runtimes
 
 For the maintainer's Windows x64 evaluation, the project wheel can be
 shared independently of Python and the native dependencies. This option
@@ -34,7 +34,7 @@ wheels. Disconnect the network before the next step.
 ```powershell
 py -3.14 -m venv review
 .\review\Scripts\python.exe -m pip --isolated install --no-index --find-links=deps --only-binary=:all: --require-hashes -r windows-py314.lock
-.\review\Scripts\python.exe -m pip --isolated install --no-deps --no-index .\siftwarden_desktop-1.0.0b4-py3-none-any.whl
+.\review\Scripts\python.exe -m pip --isolated install --no-deps --no-index .\siftwarden_desktop-1.0.0b5-py3-none-any.whl
 .\review\Scripts\python.exe -m pip check
 .\review\Scripts\siftwarden.exe
 ```
@@ -71,7 +71,7 @@ The installed entry point completed its desktop smoke check outside the
 source directory. The runner had network access and developer tools.
 A physically offline clean Windows installation remains unverified.
 
-## Keyboard check for the refreshed Beta 4 wheel
+## Keyboard check for the refreshed Beta 5 wheel
 
 From a fresh training workspace, import demo.log.sample with Auto.
 Press Ctrl+K, type Threat detection and press Enter. Press Tab until the
@@ -84,3 +84,14 @@ Open an incident on a synthetic finding. Tab out of the timeline note.
 Confirm that focus leaves the field and the note text is unchanged.
 If using Narrator, record the announced label and selected row at each
 step. Use only synthetic data in accessibility reports.
+
+## Try the scoped rule
+
+In a disposable training workspace open Detection rules, choose Import
+rules and select scheduled-task.yml. Check Details before confirming.
+Import task-events.jsonl using Auto. Expect three events and two task
+findings for records 1 and 3. Open MITRE ATT&CK and inspect T1053.005.
+The middle event has the same identifier but a different provider.
+Inspect its original record before deciding what the other findings mean.
+Older versions cannot open rule sets with scoped Sigma selections.
+Retain a separate backup from before your upgrade.

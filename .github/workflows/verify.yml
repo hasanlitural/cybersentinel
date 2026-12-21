@@ -242,6 +242,10 @@ jobs:
             echo "::error::Verified Beta 2 installer required for this upgrade gate"
             exit 1
           fi
+          beta4=5fc36bf8dd9564cef2ea51b29c16d566901c9d13
+          git fetch --no-tags --depth=1 "https://github.com/$GITHUB_REPOSITORY.git" "$beta4"
+          mkdir beta4
+          git archive "$beta4" | tar -xf - -C beta4
           mkdir baseline
           git archive "$prior" | tar -xf - -C baseline
           if gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17269335091/zip" > prior.zip 2>download-error.txt; then
@@ -278,6 +282,10 @@ jobs:
           $fixture = Join-Path $env:RUNNER_TEMP 'Upgrade evidence Ω'
           python packaging/upgrade_fixture.py "$fixture" baseline
           if ($LASTEXITCODE -ne 0) { throw 'Beta 1 fixture failed' }
+          $recent = Join-Path $env:RUNNER_TEMP 'Beta 4 case Ω'
+          python packaging/upgrade_fixture.py "$recent" beta4
+          if ($LASTEXITCODE -ne 0) { throw 'Beta 4 fixture failed' }
+          $recentBefore = (Get-FileHash "$recent\case-Default.sqlite").Hash
           $before = (Get-FileHash "$fixture\case-Default.sqlite").Hash
           Invoke-Checked 'beta2\CyberSentinel-Setup.exe' $install
           if ((Get-Item "$target\CyberSentinel.exe").VersionInfo.FileVersion -ne '1.0.0.2') { throw 'Beta 2 version mismatch' }
@@ -286,10 +294,12 @@ jobs:
           if ((Get-Item "$target\CyberSentinel.exe").VersionInfo.FileVersion -ne '1.0.0.3') { throw 'Beta 3 version mismatch' }
           Invoke-Checked "$target\CyberSentinel.exe" "--smoke --upgrade-check `"$fixture`""
           Invoke-Checked 'dist\Siftwarden-Setup.exe' $install
-          if ((Get-Item "$target\Siftwarden.exe").VersionInfo.FileVersion -ne '1.0.0.4') { throw 'Upgrade version mismatch' }
+          if ((Get-Item "$target\Siftwarden.exe").VersionInfo.FileVersion -ne '1.0.0.5') { throw 'Upgrade version mismatch' }
           if (Test-Path "$target\CyberSentinel.exe") { throw 'Legacy executable still present' }
           ./packaging/verify-runtime.ps1 "$target"
           $env:PATH = "$env:SystemRoot\system32;$env:SystemRoot"
+          Invoke-Checked "$target\Siftwarden.exe" "--smoke --upgrade-check `"$recent`""
+          if ((Get-FileHash "$recent\case-Default.sqlite").Hash -ne $recentBefore) { throw 'Beta 4 evidence changed' }
           $env:LANG = 'de_DE.UTF-8'
           foreach ($scale in '1', '1.5') {
             $env:QT_SCALE_FACTOR = $scale
@@ -329,7 +339,7 @@ jobs:
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         if: matrix.python == '3.14.11' && (github.event_name == 'workflow_dispatch' || github.ref_type == 'tag' || startsWith(github.ref, 'refs/heads/desktop-beta-'))
         with:
-          name: Siftwarden-Beta4-windows-runtime
+          name: Siftwarden-Beta5-windows-runtime
           path: evidence/
           if-no-files-found: error
           retention-days: 7
@@ -349,7 +359,7 @@ jobs:
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         if: runner.os == 'Linux' && matrix.python == '3.12' && (github.event_name == 'workflow_dispatch' || github.ref_type == 'tag' || startsWith(github.ref, 'refs/heads/desktop-beta-'))
         with:
-          name: Siftwarden-Beta4-python-Linux
+          name: Siftwarden-Beta5-python-Linux
           if-no-files-found: error
           retention-days: 7
           path: project-review/
