@@ -605,3 +605,12 @@ Qt confirmation, persisted revision, scoped evidence and backup restore.
 Five OTRF exercises yielded three target sessions and two controls
 without cross-matches. See docs/scenarios.md for limits. Next check
 ordered correlation, model sampling and live interruption behavior.
+
+### Beta 5 import and monitoring controls
+
+At 7a065fb the four new service and desktop regressions failed. Ordered
+UTC replay now correlates across files without renumbering evidence.
+A seeded reservoir can sample later events. The default remains prefix.
+A final file identity and size check marks late changes Partial. All 47
+service, desktop, resilience and new workflow tests passed on Debian
+with Qt 6.12.1. Next run the full platform matrix and installed smoke.

@@ -50,10 +50,22 @@ class Import(Form):
         self.interval.setRange(1, 300)
         self.interval.setValue(3)
         self.interval.setSuffix(" s")
+        self.ordered = QCheckBox("Correlate in UTC order across files")
+        self.uniform = QCheckBox("Sample across the full session")
+        self.ordered.setToolTip(
+            "Keep original event IDs. Process equal timestamps in selection order and undated events last."
+        )
+        self.uniform.setToolTip(
+            "Reproducible reservoir of up to 5,000 valid events within 16 MiB. Requires models enabled in Settings."
+        )
         if live:
             self.form.addRow("Poll every", self.interval)
+            self.ordered.hide()
+            self.uniform.hide()
         else:
             self.form.addRow("Format", self.mode)
+            self.form.addRow("Correlation", self.ordered)
+            self.form.addRow("Anomaly analysis", self.uniform)
         if directory:
             folder = viewer("Folder to monitor")
             folder.setPlainText(str(files[0]))
@@ -72,7 +84,7 @@ class Import(Form):
             + (
                 "Starts from the beginning. UTF-8, one record per line. Stop to finalize IP scores."
                 if live
-                else "Evidence is processed in selection order. Use chronological files."
+                else "By default, rules follow file order and models sample the beginning. UTC ordering keeps original evidence IDs."
             ),
             "hint",
         )

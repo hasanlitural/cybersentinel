@@ -1,10 +1,12 @@
 """Bounded offline analysis and polling. No Qt event loop required."""
 
+import json
 import os
 import stat
 from collections.abc import Callable, Iterator
 from hashlib import sha256
 from pathlib import Path
+from random import Random
 from sqlite3 import Connection
 from threading import Event
 
@@ -195,8 +197,29 @@ def _monitor(db, paths, folder, meta, accept, checkpoint, progress, stop, interv
             + (f" · {warning}" if warning else "")
         )
         stop.wait(interval)
+    # A stop can land after a poll or before the last source was visited.
     if not meta.get("monitor_warning"):
-        meta["state"] = "Stopped"
+        try:
+            complete = True
+            if folder:
+                complete = set(_directory_logs(folder, identity)) == set(tails)
+            for path, tail in tails.items():
+                info = path.lstat()
+                if (
+                    tail.identity != (info.st_dev, info.st_ino)
+                    or tail.offset != info.st_size
+                    or not stat.S_ISREG(info.st_mode)
+                    or info.st_nlink != 1
+                ):
+                    complete = False
+        except (OSError, ValueError):
+            complete = False
+        if complete:
+            meta["state"] = "Stopped"
+        else:
+            meta["monitor_warning"] = (
+                "Inputs changed before stop. Review the saved records and original files."
+            )
 
 
 def analyze(
@@ -210,7 +233,13 @@ def analyze(
     interval: int = 0,
     *,
     directory: bool = False,
+    ordered: bool = False,
+    uniform: bool = False,
 ) -> int:
+    if interval and (ordered or uniform):
+        raise ValueError("Ordering and model sampling require a completed import.")
+    if ordered and len({p.name for p in paths}) != len(paths):
+        raise ValueError("Choose distinct filenames for UTC correlation.")
     if not paths or len(paths) > 32 or not name.strip() or len(name) > 120:
         raise ValueError("Name this session and select 1–32 files")
     if any(str(p).startswith(("//", chr(92) * 2)) for p in paths):
@@ -234,6 +263,10 @@ def analyze(
         "created": now(),
         "sources": [] if folder else [p.name for p in paths],
         "mode": mode,
+        "correlation_order": "UTC" if ordered else "Input",
+        "sampling": ("Uniform" if uniform else "Prefix")
+        if contamination and not interval
+        else "Off",
         "events": 0,
         "detections": 0,
         "errors": 0,
@@ -245,6 +278,8 @@ def analyze(
         "state": "Partial" if interval else "Complete",
     }
     sample: list[dict] = []
+    reservoir: list[int] = []
+    rng = Random(42) if uniform else None
     budget = 0
     with store.connect() as db:
         db.execute(
@@ -283,14 +318,36 @@ def analyze(
                 meta["errors"] += 1
                 return
             # Retain repeats; identical lines can represent different actions.
-            if (
-                contamination
-                and not interval
-                and len(sample) < 5000
-                and budget <= 16 * 1024 * 1024
-            ):
-                sample.append(row)
+            if contamination and not interval:
+                if rng is not None:
+                    # Retain only event IDs until the final population is known.
+                    valid = i - meta["errors"]
+                    if len(reservoir) < models.MAX_EVENTS:
+                        reservoir.append(i)
+                    else:
+                        slot = rng.randrange(valid)
+                        if slot < models.MAX_EVENTS:
+                            reservoir[slot] = i
+                elif len(sample) < models.MAX_EVENTS and budget <= 16 * 1024 * 1024:
+                    sample.append(row)
+            if not ordered:
+                evaluate(row)
+
+        def evaluate(row: dict) -> None:
+            source = row["source"]
             for hit in engine.feed(row):
+                if meta["detections"] >= MAX_EVENTS:
+                    raise ValueError("Session finding limit reached.")
+                if len(meta["sources"]) > 1 and len(hit["evidence"]) > 1:
+                    hit["evidence_sources"] = list(
+                        dict.fromkeys(
+                            db.execute(
+                                "SELECT json_extract(data,'$.source') FROM records WHERE session=? AND kind='events' AND json_extract(data,'$.id')=?",
+                                (sid, key),
+                            ).fetchone()[0]
+                            for key in hit["evidence"]
+                        )
+                    )
                 hit.update(
                     time=row["time"],
                     ip=row["ip"],
@@ -318,7 +375,42 @@ def analyze(
                         )
             if not meta["events"]:
                 raise ValueError("No events found. Check the format or file contents.")
+            if ordered:
+                progress("Correlating by UTC time")
+                # Sort narrow row references, never whole evidence payloads.
+                cursor = db.execute(
+                    """SELECT seq,json_extract(data,'$.time') AS stamp FROM records
+                    WHERE session=? AND kind='events' AND json_extract(data,'$.error') IS NULL
+                    ORDER BY stamp IS NULL,stamp,seq""",
+                    (sid,),
+                )
+                for seq, _ in cursor:
+                    if stop.is_set():
+                        raise InterruptedError
+                    evaluate(
+                        json.loads(
+                            db.execute(
+                                "SELECT data FROM records WHERE seq=?", (seq,)
+                            ).fetchone()[0]
+                        )
+                    )
             if contamination:
+                if uniform:
+                    retained = 0
+                    for key in sorted(reservoir):
+                        if stop.is_set():
+                            raise InterruptedError
+                        raw = db.execute(
+                            "SELECT data FROM records WHERE session=? AND kind='events' AND json_extract(data,'$.id')=?",
+                            (sid, key),
+                        ).fetchone()[0]
+                        size = len(raw.encode("utf8"))
+                        if retained + size <= 16 * 1024 * 1024:
+                            sample.append(json.loads(raw))
+                            retained += size
+                        else:
+                            meta["sample_byte_limit"] = True
+                meta["sampled"] = len(sample)
                 progress("Comparing Isolation Forest and LOF")
                 try:
                     anomalies = models.analyze(sample, contamination)
@@ -330,6 +422,10 @@ def analyze(
                         if len(sample) >= 20
                         else "Insufficient data (<20)"
                     )
+                    if uniform:
+                        meta["model"] += " · seeded reservoir"
+                        if meta.get("sample_byte_limit"):
+                            meta["model"] += " · byte limit"
                     for item in anomalies:
                         add(db, sid, "anomalies", item)
                     meta["anomalies"] = len(anomalies)

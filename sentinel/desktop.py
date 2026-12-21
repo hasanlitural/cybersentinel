@@ -306,7 +306,7 @@ class Window(QMainWindow):
         self.ml.valueChanged.connect(lambda v: self.prefs.setValue("tail", v))
         f.addRow("Model tail per import", self.ml)
         hint = label(
-            "0 disables models. Uses the first 5,000 valid rows within 16 MiB of normalized input. Rules remain active. Settings apply to future imports.",
+            "0 disables models. Up to 5,000 valid rows within 16 MiB. Choose full-session sampling at import. Rules remain active. Settings apply to future imports.",
             "hint",
         )
         hint.setWordWrap(True)
@@ -710,11 +710,23 @@ class Window(QMainWindow):
                     form.mode.currentText(),
                     form.interval.value() if live else 0,
                     directory=directory,
+                    ordered=form.ordered.isChecked(),
+                    uniform=form.uniform.isChecked(),
                 )
         except (ValueError, OSError) as exc:
             self.error(exc)
 
-    def start_import(self, paths, name, mode="Auto", interval=0, *, directory=False):
+    def start_import(
+        self,
+        paths,
+        name,
+        mode="Auto",
+        interval=0,
+        *,
+        directory=False,
+        ordered=False,
+        uniform=False,
+    ):
         store = self.store
         tail = self.ml.value() / 100
 
@@ -746,6 +758,8 @@ class Window(QMainWindow):
                 update,
                 interval,
                 directory=directory,
+                ordered=ordered,
+                uniform=uniform,
             ),
             done,
             "Stop monitoring" if interval else "Cancel",
