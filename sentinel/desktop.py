@@ -433,6 +433,7 @@ class Window(QMainWindow):
         if hasattr(self, "animation"):
             self.animation.stop()
             self.animation.deleteLater()
+            del self.animation
         if self.motion.isChecked() or not animate:
             self.rail.setFixedWidth(end)
         else:

@@ -164,3 +164,32 @@ def test_pre_rename_backup(source, tmp_path):
     path.write_bytes(body + sha256(body).hexdigest().encode() + b"\n")
     backup.restore(tmp_path, "Legacy", path)
     assert Store(tmp_path, "Legacy").history() == source.history()
+
+
+def test_replaced_snapshot_cannot_restore_unselected_case(
+    tmp_path, source, monkeypatch
+):
+    path = tmp_path / "first.swbackup"
+    other = tmp_path / "other.swbackup"
+    backup.write(source, path)
+    backup.write(Store(tmp_path, "Other"), other)
+    original = Path.open
+    raw_open = os.open
+
+    def change(name):
+        if Path(name) == path and other.exists():
+            os.replace(other, path)
+
+    def changed(self, *args, **kwargs):
+        change(self)
+        return original(self, *args, **kwargs)
+
+    def replaced(name, *args, **kwargs):
+        change(name)
+        return raw_open(name, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "open", changed)
+    monkeypatch.setattr(os, "open", replaced)
+    with pytest.raises(ValueError, match="changed"):
+        backup.restore(tmp_path, "New", path)
+    assert not (tmp_path / "case-New.sqlite").exists()

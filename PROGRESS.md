@@ -695,3 +695,15 @@ reader with the same 15 pinned archives found matching records in 7 of
 9 target exercises and 0 of 6 contrast exercises, including 3 additional
 task utility launches. The panel is now development data. Preserve all
 labels and compare with Get-WinEvent before documenting the result.
+
+### Backup identity and reduced motion
+
+The original restore accepted a different valid snapshot substituted at
+open time. It now checks the descriptor identity and metadata before
+parsing. All 14 backup tests passed. A second reduced-motion toggle after
+a completed animation raised a deleted Qt object error. Clear the stale
+reference after scheduling deletion. All three theme regressions passed.
+The Windows setup at 7ea9165 passed the standard-user installation,
+shortcut, offline application and removal gates after Unicode shell
+inspection. Windows EVTX comparison at f5ea2e1 confirmed 7/9 task-related
+titles and 0/6 contrasts. Next verify the integrated Windows payload.

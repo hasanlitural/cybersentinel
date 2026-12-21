@@ -368,3 +368,22 @@ def test_keyboard_leaves_multiline_note_and_rule_table(qtbot, window):
     qtbot.keyClick(dialog.note, Qt.Key_Tab)
     assert not dialog.note.hasFocus()
     assert dialog.note.toPlainText() == "Keep evidence"
+
+
+@pytest.mark.parametrize("theme", ["Dark", "Light", "AMOLED"])
+def test_reduce_motion_after_transition(window, qtbot, theme):
+    window.colors.setCurrentText(theme)
+    assert not window.windowIcon().isNull()
+    assert window.brand.text() == "Siftwarden"
+    window.collapse()
+    qtbot.waitUntil(lambda: window.rail.width() == 64, timeout=2000)
+    window.motion.setChecked(True)
+    window.collapse()
+    assert window.rail.width() == 210
+    qtbot.wait(25)
+    window.collapse()
+    assert window.rail.width() == 64
+    assert window.toggle.accessibleName().startswith("Expand")
+    window.command()
+    assert window.rail.width() == 210
+    qtbot.waitUntil(window.jump.hasFocus)

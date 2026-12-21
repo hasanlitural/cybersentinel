@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import stat
 from hashlib import sha256
 from pathlib import Path
 from sqlite3 import Connection
@@ -179,7 +180,13 @@ def restore(root: Path, name: str, path: Path) -> None:
     """Restore trusted snapshots into a new workspace, with no overwrite or merge."""
     _local(root)
     _local(path)
-    if not path.is_file() or path.stat().st_size > _MAX_BACKUP:
+    expected = path.lstat()
+    if (
+        not stat.S_ISREG(expected.st_mode)
+        or expected.st_size > _MAX_BACKUP
+        or getattr(expected, "st_file_attributes", 0)
+        & stat.FILE_ATTRIBUTE_REPARSE_POINT
+    ):
         raise ValueError("Select a regular backup file up to 8 GiB.")
     root.mkdir(parents=True, exist_ok=True, mode=0o700)
     with TemporaryDirectory(dir=root) as directory:
@@ -187,7 +194,21 @@ def restore(root: Path, name: str, path: Path) -> None:
         target = root / fresh.path.name
         if target.exists() or target.is_symlink():
             raise ValueError("Restore requires a new workspace name.")
-        with path.open("rb") as source, fresh.connect() as db:
+        flags = (
+            os.O_RDONLY
+            | getattr(os, "O_BINARY", 0)
+            | getattr(os, "O_NOFOLLOW", 0)
+            | getattr(os, "O_NONBLOCK", 0)
+        )
+        with os.fdopen(os.open(path, flags), "rb") as source, fresh.connect() as db:
+            actual = os.fstat(source.fileno())
+            if (
+                not stat.S_ISREG(actual.st_mode)
+                or not os.path.samestat(expected, actual)
+                or actual.st_size != expected.st_size
+                or actual.st_mtime_ns != expected.st_mtime_ns
+            ):
+                raise ValueError("Backup changed while opening. Select the file again.")
             header = source.readline(len(_LEGACY_HEADER) + 1)
             if header not in (_HEADER, _LEGACY_HEADER):
                 raise ValueError("Unrecognized workspace backup or version.")
