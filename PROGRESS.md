@@ -772,3 +772,36 @@ a Qt import passed on Debian with the systemd-generated six-record
 archive from run 50885221628. The reader uses the local journalctl
 on a selected file descriptor. It preserved cursors, timestamps and
 the sender-only SSH identity without producing false authentication hits.
+
+### Beta 7 verification · December 21, 2026
+
+Resume here. Entry 548768e on main. Tested application 60e2e20.
+Later commits add comparison tools, upgrade verification and documentation.
+The 53 [acceptance checks](MASTER_SPECIFICATION.md) are unchanged.
+See the [matrix](REQUIREMENTS.md), [installer and test hosts](docs/beta7.md),
+[security audit](docs/beta7-security.md) and [comparison commands](docs/beta7-comparison.md).
+
+| Change from entry | Failure or need | Exit evidence |
+|---|---|---|
+| ed1493b online setup | Older SQLite and two surplus OpenMP copies | Publisher archive checked. Wrong Python digest refused in 50885624049. Final install, user isolation, blocked outbound paths and scale passed in 50887894043 |
+| ade3f74 and 54684fe archive reader | No binary journal support | Restored original JSON tests after a filename collision. All 17 journal tests passed together with generated input |
+| 35122eb ingestion and storage | Four of 45 Dovecot positives recognized and duplicate JSON encoding | 17 recognized with correct peers. Five-event service checks and single serialization regression. Overview slowed in the local sample |
+| a074e55 keyboard and monitoring | Missing direct results focus and two-file late write coverage | Theme and rotation tests passed. Superseded by 60e2e20 after a stale selection was found |
+| 60e2e20 linked evidence | Previous row remained actionable during a query | Failing paused-query test passed after clearing the old row. Six desktop reviews passed. pySigma queries agreed on 40 decisions |
+| 01c37f8 verification tools | Need to verify actual online rollback and inventory | 50888776445 passed both installers and 542-file inventory. Digest checks are automated, neither installer is signed |
+| a778e60 public evidence | Contributor exercise and independent comparisons | Six synthetic mail records yield AUTH-001 evidence 1–5. netaddr matched all cases |
+
+Run 50887894702 passed the four test hosts, original scripts, static
+checks and restricted packaging. Run 50887894639 passed the offline
+container. Local checks used SIFTWARDEN_JOURNAL with the generated
+fixture, python -m pytest tests --cov=sentinel, benchmarks.desktop_review,
+benchmarks.recovery, benchmarks.scenarios, Ruff, mypy, Bandit, Gitleaks
+and the two pip-audit inventories. See the linked guides for counts,
+warnings, historical build limitations and remaining distribution holds.
+
+Recheck the remote SHA against this record before resuming. Use the
+[consumer test](docs/beta7.md) and issue 6 for interactive Windows
+accessibility. Issue 7 tracks independent labels. No external adoption
+was verified. The six-field OSS draft remains private and unsubmitted.
+Keep prior artifacts and the unsigned online installer separate from the
+withheld frozen packages. No stable, signing or registry approval.

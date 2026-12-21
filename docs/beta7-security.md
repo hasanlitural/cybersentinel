@@ -53,3 +53,24 @@ medium or high ones. Gitleaks found no leaks in scanned Git history.
 These checks cannot certify the native runtime, compiler, linked
 libraries or bootloader. The installer and distribution gates remain
 separate from stable release approval. See the [matrix](../REQUIREMENTS.md).
+
+## Retrieved inventories
+
+Both CycloneDX documents passed strict version 1.5 JSON schema validation.
+
+- The [online setup transition](https://github.com/hasanlitural/cybersentinel/actions/runs/50888776445)
+  recorded 542 installed EXE, DLL and PYD files. Of these, 508 matched
+  locked wheel RECORD hashes, 32 were in the private interpreter
+  directory, one was SQLite and one was the generated uninstaller.
+  The interpreter archive was pinned as a whole. Individual file
+  provenance is less specific for the 32 interpreter files.
+- The [frozen build](https://github.com/hasanlitural/cybersentinel/actions/runs/50887894702)
+  contained 311 native files. 282 matched wheel records, 27 matched
+  CPython, and two were Siftwarden and the separately built SQLite.
+  Only those last two hashes changed from Beta 6. All 31 frozen build
+  Python pins passed pip-audit with no skips. The existing [review of
+  rights and advisory coverage](licensing.md) continues to apply.
+
+Neither inventory establishes that all native code is free of known
+vulnerabilities. Vendor review, licensing evidence and any signing
+decision remain outstanding for wider deployment.

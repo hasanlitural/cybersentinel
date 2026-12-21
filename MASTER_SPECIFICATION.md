@@ -15,6 +15,11 @@ and earlier binaries. Preserve legacy entry points, upgrade identity
 and [workspace compatibility](docs/storage.md#upgrading-to-siftwarden).
 Do not publish combined native builds until security and rights review pass.
 
+The [Beta 7 checkpoint](PROGRESS.md#beta-7-verification--december-21-2026)
+links the tested revision, [Windows installer](docs/beta7.md),
+[security review](docs/beta7-security.md) and [benchmarks](docs/beta7-comparison.md).
+The recovered acceptance checks below remain unchanged for this review.
+
 ## Product and evidence
 
 Build a native, offline-first defensive log investigation application. Preserve

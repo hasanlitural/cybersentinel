@@ -62,3 +62,33 @@ and [desktop audit](../reports/ANTI_AI_SLOP_AUDIT.md). The clean consumer
 Windows walkthrough, Narrator and mixed physical displays still need
 human verification. Record observations in [issue 6](https://github.com/hasanlitural/cybersentinel/issues/6)
 without posting private logs or user paths.
+
+## Upgrade and rollback
+
+The [transition run](https://github.com/hasanlitural/cybersentinel/actions/runs/50888776445)
+verified the hashes of both original setup downloads before execution.
+It installed Beta 6, seeded an Équipe case with 40 events, two findings,
+an incident and a backup, then installed Beta 7 alongside it. The new
+version reopened the case and restored the backup to a second name.
+After removing Beta 7, Beta 6 read both cases. Both versions matched
+the reports, saved query and Light preference. Original database and
+snapshot bytes were unchanged, and removing Beta 6 retained the database.
+This tests side-by-side rollback of a Beta 6 case. Back up before making
+new changes and avoid running both versions simultaneously.
+
+## Source and test evidence
+
+- [Exact installer source](https://github.com/hasanlitural/cybersentinel/archive/60e2e2069191547d0c6d2df35dab5c1ad2efeed8.zip)
+- [Pure wheel and source distribution](https://github.com/hasanlitural/cybersentinel/actions/runs/50887894702/artifacts/17476455622)
+- [Regression matrix](https://github.com/hasanlitural/cybersentinel/actions/runs/50887894702)
+  and [offline container](https://github.com/hasanlitural/cybersentinel/actions/runs/50887894639)
+
+Ubuntu 24.04 on Python 3.11 and 3.12 passed 341 tests each. Windows
+Server 2025 on 3.12 and 3.14.11 passed 337 each. Four Windows skips
+require symlink privileges or POSIX file flags and FIFOs. The fifth
+requires a generated systemd journal. All three legacy scripts passed.
+Debian 13 on 3.12 passed 341 tests at 90% statement coverage.
+Qt's synthetic drag event and Python 3.14's yearless legacy date
+parsing have deprecation warnings. The separate restricted build passed
+its Beta 1 → 2 → 3 → 7 chain, Beta 4 case check, standard-user smoke
+and removal. It is withheld from distribution.
