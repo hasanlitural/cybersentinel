@@ -180,3 +180,34 @@ it attributed the wrong peer. It now retains the line with a parsing error.
 A second field could also occur in a request. Guessing either address
 could implicate an unrelated host. This check measures peer extraction,
 not attack classification. The 56-case rule results are unchanged.
+
+## Rejected HTTP requests after the Beta 4 package
+
+At 7a879fb the unchanged peer evaluator scored the other eleven Apache
+and Nginx files in the [same Fail2ban 1.1.0 corpus](https://github.com/fail2ban/fail2ban/tree/61799e15e1dd4389dea0cc7595da0a287835a177/fail2ban/tests/files/logs).
+The upstream license and eligibility rules above apply. Download the files
+outside Git and check the [hash list](../benchmarks/web_peers.sha256).
+Run from the checkout with the fixture folder as the argument.
+
+~~~bash
+python -m benchmarks.web_peers /path/to/logs/{apache-badbots,apache-botsearch,apache-fakegooglebot,apache-modsecurity,apache-noscript,apache-overflows,apache-pass,apache-shellshock,nginx-bad-request,nginx-botsearch,nginx-limit-req}
+~~~
+
+| File group | Eligible | Correct before | Correct after | Unresolved after |
+|---|---:|---:|---:|---:|
+| nginx-bad-request | 8 | 3 | 8 | 0 |
+| apache-fakegooglebot | 1 | 0 | 0 | 1 |
+| Other nine files | 63 | 63 | 63 | 0 |
+| Total | 72 | 66 | 71 | 1 |
+
+Three annotations were excluded. No wrong numeric peer was assigned.
+Five Nginx records contained a complete access log envelope and status
+400 but lacked a complete request line. The new parser retains the peer,
+time and status. It leaves missing request fields unset. The remaining
+Apache line uses a custom prefix and an extra host field. Its field
+mapping needs a documented log format. The original four fixtures remained
+at 56 correct peers out of 57. The new eleven were unseen before the
+first run. After inspecting misses, this became a regression comparison.
+It cannot measure independent incident detection accuracy. The synthetic
+56-case benchmark still has 22 true positives, 22 true negatives, six
+false positives and six false negatives.

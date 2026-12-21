@@ -409,3 +409,26 @@ def test_web_error_envelopes(raw, peer):
 def test_apache_client_text_in_request_is_not_a_peer():
     raw = "[Wed Jan 08 04:15:12 2025] [core:error] failed request [client 192.0.2.3]"
     assert ingest.parse_line(raw)["ip"] is None
+
+
+@pytest.mark.parametrize("request_text", ["", "-", "incomplete", r"\x01\x02", "GET /"])
+@pytest.mark.parametrize("mode", ["Auto", "Web"])
+def test_rejected_web_request_preserves_envelope(request_text, mode):
+    from sentinel.detect import _matches
+
+    raw = f'2001:db8::1 - - [01/Jan/2026:12:00:00 +0200] "{request_text}" 400 12 "-" "-" "-"'
+    event = ingest.parse_line(raw, mode)
+    assert event["raw"] == raw and not event["error"]
+    assert event["category"] == "web" and event["ip"] == "2001:db8::1"
+    assert event["time"] == "2026-01-01T10:00:00.000000+00:00"
+    assert event["status"] == 400 and event["bytes"] == 12
+    assert all(event.get(k) is None for k in ("uri", "method", "action", "protocol"))
+    assert list(_matches(event, None)) == ["WEB-004"]
+
+
+@pytest.mark.parametrize(
+    "tail", ['"" 400 2bad', '"" 400', '"partial 400 3', '"" 400 3 "bad', '"" 200 1']
+)
+def test_untrusted_incomplete_access_envelope(tail):
+    line = "192.0.2.1 - - [01/Jan/2026:12:00:00 +0000] " + tail
+    assert ingest.parse_line(line, "Web")["error"]

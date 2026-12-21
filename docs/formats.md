@@ -7,7 +7,7 @@ Choose **Auto** for mixed text lines. The reader looks at the first 4,096 charac
 | Text | Literal TXT or LOG lines, even when a line resembles JSON. |
 | Syslog | Traditional month/day or ISO timestamp followed by host, process and message. Auto also inspects the payload. |
 | Auth | OpenSSH Accepted and Failed messages, some PAM and sudo messages, or ISO timestamp followed by IP, SUCCESS or FAILED, and user. The IP and result can be reversed. |
-| Web | Apache and Nginx common or combined access lines and selected error prefixes with client addresses. |
+| Web | Apache and Nginx common or combined access lines and selected error prefixes with client addresses. Source after 7a879fb also recognizes HTTP 400 access records with a quoted incomplete request and complete status and size fields. |
 | Firewall | Kernel or iptables records with SRC and DST, optional SPT, DPT and PROTO. |
 | DNS | dnsmasq query[type] and BIND client query lines. |
 | CSV | Comma-delimited header and one physical line per record, up to 256 distinct column names of at most 128 characters each. |

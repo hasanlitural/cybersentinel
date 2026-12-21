@@ -25,7 +25,7 @@ B = Externally blocked. Evidence for the release baseline is in
 |15|Threat Detection Engine|P|22 rules, SSH, PAM, Loghub and web peer attribution. More independent incident labels needed|
 |16|Security Event Correlation|P|Entity windows available. Extend cross-source sequences|
 |17|Detection Rule Manager|P|One unscoped Sigma JSON keyword supported. Scoped logic and YAML unsupported|
-|18|Machine Learning and Anomaly Analysis|P|IF and LOF tested. Bound 5,000 rows and quantify sample bias|
+|18|Machine Learning and Anomaly Analysis|P|IF and LOF compared on 5,000-row prefix, reservoir and stride. Independent labels missing|
 |19|IP Intelligence and Risk Scoring|P|Offline third-party IP and CIDR comparison. No network provider|
 |20|MITRE ATT&CK Integration|P|Partial mappings and attribution in docs/detection.md|
 |21|Incident Center|V|Timeline, evidence, notes and restored investigation checked|
@@ -40,7 +40,7 @@ B = Externally blocked. Evidence for the release baseline is in
 |30|Accessibility and Desktop Usability|B|Keyboard, Qt announcement and restored warning verified. Narrator and physical mixed DPI require Windows|
 |31|Automated Testing|V|Extended Python CI matrix, legacy scripts and security scans|
 |32|Real Application GUI Testing|P|Qt event loop and three themes. Interactive clean OS checks pending|
-|33|Realistic Security Benchmarks|P|Independent Loghub templates and 57 web peers. Incident-level labels missing|
+|33|Realistic Security Benchmarks|P|Loghub templates and 129 eligible web records across 15 fixtures. Incident-level labels missing|
 |34|Windows Standalone Application|P|Beta 4 passed sequential upgrades, fresh Unicode standard-user install, shortcut, smoke and removal. Clean disconnected VM pending|
 |35|Linux Desktop Distribution|P|91 Ubuntu hashes matched. Linux Qt metadata replacement tested. Native rights and portability pending|
 |36|PyPI Packaging|P|Source inputs and pure wheel verified. Registry rights and publishing pending|

@@ -71,10 +71,15 @@ _OUTCOMES = {
     "success": "success",
     "successful": "success",
 }
+_ACCESS_PREFIX = r"^(?P<ip>\S+) \S+ (?P<user>\S+) \[(?P<stamp>[^\]]+)\] "
 _ACCESS = re.compile(
-    r"^(?P<ip>\S+) \S+ (?P<user>\S+) \[(?P<stamp>[^\]]+)\] "
-    r'"(?P<method>\S+) (?P<uri>\S+) (?P<protocol>[^"]+)" '
+    _ACCESS_PREFIX + r'"(?P<method>\S+) (?P<uri>\S+) (?P<protocol>[^"]+)" '
     r'(?P<status>\d{3}) (?P<bytes>\d+|-)(?: "[^"]*" "(?P<user_agent>[^"]*)")?'
+)
+# Rejected requests can lack a request line. Require a complete envelope
+# and retain the raw text without inferring a method, URI or user agent.
+_REJECTED_ACCESS = re.compile(
+    _ACCESS_PREFIX + r'"[^"]*" (?P<status>400) (?P<bytes>[0-9]+|-)(?: "[^"]*"){0,3}'
 )
 _SSH = re.compile(
     r"^(?P<result>Failed|Accepted) (?P<auth_method>\S+) for (?:invalid user )?"
@@ -149,7 +154,7 @@ def _event(raw: str, parser: str, **fields: Any) -> Event:
 
 
 def _web(line: str) -> Event | None:
-    access = _ACCESS.match(line)
+    access = _ACCESS.match(line) or _REJECTED_ACCESS.fullmatch(line)
     if access:
         fields = access.groupdict()
         if fields["user"] == "-":
@@ -159,7 +164,7 @@ def _web(line: str) -> Event | None:
             "apache",
             original_time=fields.pop("stamp"),
             category="web",
-            action=fields["method"],
+            action=fields.get("method"),
             **fields,
         )
     envelope = re.match(

@@ -537,3 +537,13 @@ were 277 passed with 90% sentinel coverage and one Qt deprecation warning.
 The 129,600-line rotation check passed. Public profile and MIT repository
 confirmed, zero stars and forks, only the owner listed as contributor.
 No application submitted. Next investigate six unresolved web records.
+
+### Source after the verified Beta 4 wheel
+
+The new HTTP 400 regression failed ten positive cases before the change
+while five malformed or unsupported controls passed. All 15 now pass.
+Local Debian 13, Python 3.12 and Qt 6.12.1 passed 292 tests with 90%
+sentinel coverage, one Qt deprecation warning, Ruff and store mypy.
+See docs/scenarios.md for the 66 to 71 out of 72 peer comparison.
+This source change is absent from the 7a879fb package. Check main CI
+before attributing results to other platforms.
