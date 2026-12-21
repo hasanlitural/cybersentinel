@@ -128,3 +128,31 @@ The last record cannot justify an address-based action. Request a trusted
 proxy log with an independent request identifier before attributing it.
 A peer may itself be a proxy. Compare the
 [external fixture results](scenarios.md#independent-web-error-peer-check).
+
+## Can identical Windows event IDs mean different things?
+
+In a new training workspace, open **Detection rules → Import rules** and
+review [scheduled-task.yml](scheduled-task.yml) before saving. Import
+[task-events.jsonl](task-events.jsonl) with Auto. Select the first task
+finding and open **View evidence**. Compare the channel and provider in
+events 1 and 2. Both say 4698. Only the first came from the scoped
+Security provider. Event 3 updates the task. Check T1053.005 and record
+what change approval or owner confirmation would justify closing the case.
+The task name alone cannot establish authorization.
+
+![Two matching task records with the first evidence reference selected](screens/task-finding.png)
+
+## Can a success appear before its failures?
+
+Save [login.jsonl](login.jsonl) and [gateway.log.sample](gateway.log.sample)
+in one folder. Choose both with the success file first in the preview.
+If the file picker sorts by name, prefix login with 1 and gateway with 2.
+Import once with defaults, then repeat with **Correlate in UTC order
+across files**. Keep the filenames distinct.
+
+![Import dialog showing the two independent batch options](screens/ordered-import.png)
+
+Input order misses the sequence. UTC replay produces AUTH-004 with evidence
+2, 3, 4, 1. Record 1 is still the first imported event. Verify the address,
+account and host across both sources. Check for clock skew before treating
+the order as reliable. Ties retain input order and undated rows sort last.

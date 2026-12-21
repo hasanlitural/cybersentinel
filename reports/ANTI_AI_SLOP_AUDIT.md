@@ -143,3 +143,14 @@ AMOLED at 1024 × 720 and Dark at 1366 × 720 at each of 100%, 150% and
 200% simulated scale. Separate tests cover reverse traversal, keeping
 the second selection and leaving incident notes. Physical Windows
 screen reader output remains untested.
+
+## Beta 5 · December 21
+
+Reviewed the wheel in Qt offscreen with the scheduled task exercise.
+Light and AMOLED at requested 1024 × 720 and Dark at 1366 × 720 produced
+one filtered rule and two findings after the worker finished. The narrow
+rule column elides the identifier. The detail pane exposes the full value
+and evidence reference. Space and Tab operated the new import choices.
+[Populated screens and exercises](../docs/exercises.md) show what the
+analyst can check. Physical display transitions, focus announcements
+and motion comfort still need interactive review.

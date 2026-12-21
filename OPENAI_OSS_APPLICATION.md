@@ -1,4 +1,4 @@
-# Siftwarden 1.0 Beta 4 · Codex for Open Source evidence
+# Siftwarden 1.0 Beta 5 · Codex for Open Source evidence
 
 **Unsubmitted.** Reviewed December 21, 2026 against the program criteria
 supplied by the maintainer on December 19. The form was inaccessible from
@@ -9,6 +9,16 @@ references are the [maintainer profile](https://github.com/hasanlitural),
 self-attested role of **Primary maintainer**.
 
 ## What reviewers can verify
+
+[Beta 5 verification](docs/beta5.md) links the installable project wheel.
+The [Windows comparison](docs/scenarios.md#external-windows-event-archives)
+shows why the absence of a scoped finding is weak evidence. Five task
+exercises lacked qualifying telemetry. Contributors can reproduce this
+comparison without uploading private logs. The [sampling exercise](docs/models.md#sampling-in-the-beta-5-desktop)
+demonstrates why investigators should review events outside an anomaly queue.
+[Screen reader testing](https://github.com/hasanlitural/cybersentinel/issues/6)
+and [fixture review](https://github.com/hasanlitural/cybersentinel/issues/7)
+remain open invitations. No external participation is assumed.
 
 [Beta 4 verification](docs/beta4.md) links the exact Windows wheel, upgrade
 checks and platform results. The [overview comparison](docs/performance.md#siftwarden-10-beta-4-overview)
@@ -27,7 +37,7 @@ The rename does not establish new adoption or an additional project.
 | Public open source | GitHub reports public visibility and MIT on main. The [license](LICENSE) names Tural Hasanli. Third-party terms remain separate. GitHub [private vulnerability reporting](SECURITY.md) was confirmed enabled on December 21. |
 | Active maintenance | [Beta 2 checks](https://github.com/hasanlitural/cybersentinel/actions/runs/50597750806) passed at c1623fe. Ubuntu passed 182 tests per Python version. Windows passed 178 with four filesystem skips. [Upgrade regression](https://github.com/hasanlitural/cybersentinel/commit/c1623fe) and [concurrent monitoring](https://github.com/hasanlitural/cybersentinel/commit/36e0011) document recent work. |
 | Responsibilities | The original creator and owner reports responsibility for direction, development oversight, architecture, security review, testing, documentation, releases and repository administration. GitHub confirms the public profile and repository owner. |
-| Educational value | [Six exercises](docs/exercises.md) cover time normalization, corroboration, journal provenance, offline address lists, PAM attribution and conflicting web log fields. The [56-case benchmark](docs/scenarios.md) exposes six false alarms and six misses. It measures synthetic cases only. |
+| Educational value | [Eight exercises](docs/exercises.md) cover time normalization, corroboration, journal provenance, offline address lists, PAM attribution conflicting web log fields, Windows provider scope and cross-file ordering. The [56-case benchmark](docs/scenarios.md) exposes six false alarms and six misses. It measures synthetic cases only. |
 | Usage and impact | The [repository API](https://api.github.com/repos/hasanlitural/cybersentinel) showed zero stars and zero forks on December 21. The [contributors endpoint](https://api.github.com/repos/hasanlitural/cybersentinel/contributors) returned only the owner. Traffic data was unavailable. No verified downloads, deployments or downstream adoption are claimed. |
 
 ## Source milestones after Beta 2

@@ -1,3 +1,12 @@
+# Siftwarden 1.0 Beta 5 · in review
+
+- [Test the Windows wheel](docs/beta5.md) in a separate workspace.
+- Import a limited Windows Security Sigma selection and check ATT&CK
+  references against [independent exercises](docs/scenarios.md).
+- Correlate files in UTC order while preserving original event IDs.
+- Sample across a session for anomaly review. Both options are opt-in.
+- Mark a monitor session partial when the final check detects late changes.
+
 # Siftwarden 1.0 Beta 4 · in review
 
 - Use the [5fc36bf Windows test kit](docs/beta4.md#personal-windows-test).

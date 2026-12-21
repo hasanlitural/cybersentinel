@@ -631,3 +631,15 @@ digests and title-based target or contrast labels. Initial YAML validation faile
 checks passed. Compare all native Windows counts with Get-WinEvent.
 No third-party logs, executables or archive contents in Git. Record
 incomplete telemetry and all disagreements, without changing the labels.
+
+### Beta 5 educational and evaluation checkpoint
+
+At 090de6c the Windows EVTX workflow agreed with Get-WinEvent on all
+183 records and four scoped matches across 15 archives. Five target
+titles had no qualifying telemetry. The 56 synthetic cases remain at
+22 TP, 22 TN, 6 FP and 6 FN. See docs/scenarios.md for denominators.
+The extracted e1304cf project wheel reproduced AUTH-004 from the new
+two-file exercise, the seeded sampling comparison and the Beta 4
+workspace restore. Reviewed the three Qt themes. Confirmed public MIT
+metadata, profile, private reporting and the owner-only contributor list.
+All 53 sections reviewed. Preserve the unverified details in 8 and 10.

@@ -4,9 +4,9 @@
 
 Siftwarden is an offline desktop application for investigating security logs. Import authorized records, follow a detection to its supporting events and keep an investigation timeline in a local SQLite workspace. The optional batch CLI remains available.
 
-**Beta 5 is in verification.** [Get the previous Beta 4 Windows test kit and check its SHA-256](docs/beta4.md#personal-windows-test). Public standalone binary distribution is on hold pending [native security and license checks](docs/licensing.md#beta-3-review-boundaries--december-20-2026). For evaluation, use the source instructions below and synthetic data. No account, server or API key is required.
+[Get the Beta 5 Windows test kit and check its SHA-256](docs/beta5.md#personal-windows-test). Public standalone binary distribution is on hold pending [native security and license checks](docs/licensing.md#beta-3-review-boundaries--december-20-2026). For evaluation, use the source instructions below and synthetic data. No account, server or API key is required.
 
-[Six investigation exercises](docs/exercises.md) · [Candidate changes](CHANGELOG.md) · [Verification record](PROGRESS.md) · [Remaining gates](REQUIREMENTS.md)
+[Eight investigation exercises](docs/exercises.md) · [Candidate changes](CHANGELOG.md) · [Verification record](PROGRESS.md) · [Remaining gates](REQUIREMENTS.md)
 
 ![Dark overview showing the four included log samples](docs/screens/overview.png)
 

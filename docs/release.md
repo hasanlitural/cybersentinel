@@ -1,4 +1,4 @@
-# Building and reviewing Siftwarden 1.0 Beta 4
+# Building and reviewing Siftwarden 1.0 Beta 5
 
 Keep all artifacts private until rights, third-party notices, security
 findings and platform tests are resolved. All builds here are unsigned.
@@ -105,7 +105,7 @@ upgrade for stale libraries. Remove via Windows Installed apps.
 
 The Windows CI job installs the pinned Beta 1 baseline and launches it in a
 Unicode path with spaces. It creates a synthetic investigation with the prior
-source, installs Beta 2 over Beta 1 and upgrades through Beta 3 to Siftwarden 1.0 Beta 4. It checks
+source, installs Beta 2 over Beta 1 and upgrades through Beta 3 to Siftwarden 1.0 Beta 5. It checks
 the executable versions and opens
 a copy of the investigation at two scales with a restricted PATH. It removes
 the app and compares the original database digest. Separately
@@ -155,7 +155,7 @@ an unavailable baseline or use an unverified replacement.
     steps:
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
         with:
-          name: Siftwarden-Beta4-python-Linux
+          name: Siftwarden-Beta5-python-Linux
           path: reviewed
       - run: |
           (cd reviewed && sha256sum -c SHA256SUMS)

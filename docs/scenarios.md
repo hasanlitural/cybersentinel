@@ -238,3 +238,30 @@ of authorization. The controls are other security exercises, not a
 benign population. We inspected event identifiers before implementation.
 These are development fixtures from an independent producer, not a blind
 holdout or an incident verdict. Real incident dispositions remain missing.
+
+## External Windows event archives
+
+After freezing the task rule, we selected nine task-related titles and
+six comparison titles from [EVTX-ATTACK-SAMPLES](https://github.com/sbousseaden/EVTX-ATTACK-SAMPLES/tree/4ceed2f4706daf601c212a8f91c113dd85349a2c).
+The [manifest](../benchmarks/evtx_cases.tsv) pins blob IDs, labels and
+SHA-256 digests. Re-run the [Windows workflow](../.github/workflows/evtx-cases.yml)
+with workflow_dispatch. It retrieves the external GPL-3.0 archives on
+the runner and retains aggregate results only.
+
+[Windows results](https://github.com/hasanlitural/cybersentinel/actions/runs/50758214056)
+cover 183 events in 15 independent imports without parse errors or
+truncation. Per-file record and finding counts agreed with Get-WinEvent
+for the specified provider, channel and IDs. Both readers rely on Windows
+event services, so they can share limitations.
+
+| Exercise titles | Cases | At least one matching event |
+|---|---|---:|
+| Task-related | 05, 06, 08, 11 | 4 |
+| Task-related | 01, 04, 07, 14, 15 | 0 |
+| Other | 02, 03, 09, 10, 12, 13 | 0 |
+
+The five misses all lack matching Security 4698 or 4702 records. A task
+exercise can include other telemetry. Removing the provider check would
+misattribute unrelated events. The denominator is archived exercises,
+not independently adjudicated incidents. Contrast archives can also
+contain malicious activity. Do not infer incident precision or recall.

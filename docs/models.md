@@ -90,8 +90,7 @@ excluding models and native memory. Neither estimator can recover omitted
 rows. Other flags can reflect variation among ordinary rows. These are
 size outliers without threat labels. A stride can systematically miss
 periodic activity. A reservoir changes peer frequencies and sacrifices
-the complete initial sequence. Keep the current prefix explicit until a
-broader comparison supports a user-selectable alternative.
+the complete initial sequence. The prefix remains the default.
 
 ## OpenSSH review queue overlap
 
@@ -121,3 +120,21 @@ or an analyst's decision. The groups share a corpus previously examined
 during parser development and can contain related events. The comparison
 measures queue overlap within samples. It gives no estimate of future
 incident accuracy and uses no new production threshold.
+
+## Sampling in the Beta 5 desktop
+
+In a batch import, choose **Sample across the full session** to retain a
+reservoir of up to 5,000 valid event IDs with seed 42. The scorer reads
+selected records in original order, independently of UTC correlation.
+A 16 MiB limit on serialized sample rows can omit large records and bias
+the result. Check the session's sample_byte_limit and sampled fields.
+Live monitoring does not offer this setting.
+
+For an end-to-end check we wrote the stream from [the sampling experiment](../benchmarks/sampling.py)
+to JSON Lines with time as timestamp, raw as message, bytes and status.
+The Beta 5 wheel analyzed all 10,000 rows twice with a 5% tail.
+Each run sampled 5,000. The prefix flagged 425 records and none of the
+last 20 large transfers. The reservoir flagged 449 and both models flagged
+12 of those last 20. Parsing changes the feature vectors relative to the
+direct scorer experiment. The remaining eight transfers never entered
+the sample. Use the full log for evidence review.
