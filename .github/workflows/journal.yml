@@ -9,22 +9,13 @@ jobs:
   fixture:
     runs-on: ubuntu-24.04
     steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
       - run: |
           sudo apt-get update -qq
           sudo apt-get install --no-install-recommends -y systemd-journal-remote
-          python - <<'PY' > records.export
-          for i in range(6):
-              print(f"__REALTIME_TIMESTAMP={1735689600000000+i*1000000}")
-              print(f"__MONOTONIC_TIMESTAMP={1000000+i*1000000}")
-              print("_BOOT_ID=abcd1234abcd1234abcd1234abcd1234")
-              print("_HOSTNAME=training")
-              print("SYSLOG_IDENTIFIER=sshd")
-              result = "Failed" if i < 5 else "Accepted"
-              print(f"MESSAGE={result} password for trainee from 192.0.2.44 port {1024+i} ssh2")
-              print()
-          PY
-          /usr/lib/systemd/systemd-journal-remote --output="$PWD/training.journal" - < records.export
-          test "$(journalctl --file=training.journal --no-pager -o json | wc -l)" -eq 6
+          bash benchmarks/journal.sh
           sha256sum training.journal
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:

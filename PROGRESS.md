@@ -763,3 +763,12 @@ scikit-learn and none elsewhere. Exclude both older copies and verify
 the remaining DLL and SQLite by digest. Added installed scale checks
 and a second account read/write denial check. Eight local bootstrap
 and identity checks passed. Windows evidence pending.
+
+### Native journal integration
+
+Before integration the reader accepted a renamed text file as a journal
+and failed to identify a corrupt binary archive. Both regressions and
+a Qt import passed on Debian with the systemd-generated six-record
+archive from run 50885221628. The reader uses the local journalctl
+on a selected file descriptor. It preserved cursors, timestamps and
+the sender-only SSH identity without producing false authentication hits.

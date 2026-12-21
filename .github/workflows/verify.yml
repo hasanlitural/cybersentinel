@@ -100,6 +100,12 @@ jobs:
         run: |
           sudo apt-get update -o APT::Update::Error-Mode=any
           sudo apt-get install -y libegl1 libgl1 libxcb-cursor0 libxcb-icccm4 libxcb-keysyms1 libxcb-xkb1 libxcb-image0 libxcb-render-util0 libxkbcommon-x11-0 libx11-xcb1 libxcb-shape0 libxcb-sync1 libxcb-randr0 libxcb-xfixes0 libxcb-util1 libxcb-shm0 libxcb-render0 xvfb xauth
+      - name: Render a synthetic binary journal
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get install -y --no-install-recommends systemd-journal-remote
+          bash benchmarks/journal.sh
+          echo "SIFTWARDEN_JOURNAL=$PWD/training.journal" >> "$GITHUB_ENV"
       - name: Refresh affected Ubuntu libraries before testing
         if: runner.os == 'Linux'
         run: |

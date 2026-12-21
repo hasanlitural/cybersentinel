@@ -8,12 +8,15 @@ import json
 import os
 import re
 import stat
+import subprocess
+import sys
 from collections.abc import Iterator
 from contextlib import contextmanager
 from datetime import UTC, datetime, timedelta
 from ipaddress import ip_address, ip_network
 from pathlib import Path
 from threading import Event as StopEvent
+from threading import Timer
 from typing import Any, TextIO
 
 from . import evtx
@@ -651,12 +654,73 @@ def _open(path: Path) -> Iterator[TextIO]:
             yield text
 
 
+def _check_journal(stream: TextIO) -> None:
+    if (
+        not sys.platform.startswith("linux")
+        or not Path("/usr/bin/journalctl").is_file()
+    ):
+        raise ValueError(
+            "Use Linux with journalctl or export the journal to JSON Lines."
+        )
+    if os.fstat(stream.fileno()).st_size > 256 * 1024 * 1024:
+        raise ValueError("Select a journal up to 256 MiB.")
+    if os.pread(stream.fileno(), 8, 0) != b"LPKSHHRH":
+        raise ValueError("Invalid journal signature.")
+
+
+def _native_journal(stream: TextIO) -> Iterator[Event]:
+    """Use a fixed decoder on an open regular file, never the machine journal."""
+    _check_journal(stream)
+    # The text preview wrapper may have buffered the header. The child reads
+    # directly from the descriptor, not the wrapper.
+    os.lseek(stream.fileno(), 0, os.SEEK_SET)
+    command = [
+        "/usr/bin/journalctl",
+        "--file=-",
+        "--no-pager",
+        "--quiet",
+        "--all",
+        "--output=json",
+    ]
+    with subprocess.Popen(
+        command,
+        stdin=stream.fileno(),
+        stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL,
+        env={"LC_ALL": "C"},
+    ) as reader:
+        assert reader.stdout is not None
+        watchdog = Timer(120, reader.kill)
+        watchdog.start()
+        total = 0
+        try:
+            while raw := reader.stdout.readline(MAX_RECORD * 4 + 2):
+                total += len(raw)
+                if total > 256 * 1024 * 1024 or not raw.endswith(b"\n"):
+                    raise ValueError(
+                        "Rendered journal exceeds the record or session limit."
+                    )
+                event = parse_line(raw.decode("utf-8"), "JSON Lines")
+                if "__REALTIME_TIMESTAMP" not in (event.get("extra") or {}):
+                    raise ValueError("Unexpected journal output.")
+                yield event
+            if reader.wait() != 0 or not total:
+                raise ValueError("No readable journal records or decoder timeout.")
+        finally:
+            watchdog.cancel()
+            if reader.poll() is None:
+                reader.kill()
+
+
 def preview(path: Path) -> str:
     """Return a bounded preview, without writing, executing or rendering content."""
     if Path(path).suffix.lower() == ".evtx":
         evtx.check(Path(path))
         return "Windows EVTX archive. Events will be read locally during analysis."
     with _open(Path(path)) as stream:
+        if Path(path).suffix.lower() == ".journal":
+            _check_journal(stream)
+            return "Linux systemd journal. Local journalctl will render this file only."
         data = stream.read(4096)
         if "\0" in data:
             raise ValueError("Binary data is unsupported")
@@ -790,6 +854,11 @@ def read_events(path: Path, mode: str = "Auto") -> Iterator[Event]:
             raise ValueError("No records found")
         return
     with _open(path) as stream:
+        if path.suffix.lower() == ".journal":
+            if mode != "Auto":
+                raise ValueError("Select Auto for a binary journal.")
+            yield from _native_journal(stream)
+            return
         if mode == "Auto":
             mode = _detect(path, stream.read(4096).lstrip())
             stream.seek(0)
