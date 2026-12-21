@@ -92,3 +92,32 @@ size outliers without threat labels. A stride can systematically miss
 periodic activity. A reservoir changes peer frequencies and sacrifices
 the complete initial sequence. Keep the current prefix explicit until a
 broader comparison supports a user-selectable alternative.
+
+## OpenSSH review queue overlap
+
+Use the [pinned Loghub research files and license](scenarios.md#independent-openssh-record-comparison)
+and run `python -m benchmarks.model_agreement /path/to/directory`.
+The evaluator processes four consecutive groups of 500 in file order.
+Each group gets its own frequency counts, scaling and model fits with
+the default 5% tail. Only after scoring does it join template annotations
+by line number and content. All 2,000 records parsed. No records ship here.
+
+| Review queue | Distinct records |
+|---|---:|
+| Isolation Forest | 95 |
+| Local Outlier Factor | 91 |
+| Flagged by both | 18 |
+| Flagged by either | 168 |
+
+On Debian 13 with Python 3.12, combining queues added 73 records beyond
+Isolation Forest alone. Of 1,016 records annotated as individual failures,
+93 appeared in the combined queue. Ordinary authentication failures can be
+frequent. Filtering an investigation to just anomaly flags would omit 923
+of these failure records. Check the full event timeline and authentication
+rules before making a case decision.
+
+Template annotations describe messages. They cannot validate a compromise
+or an analyst's decision. The groups share a corpus previously examined
+during parser development and can contain related events. The comparison
+measures queue overlap within samples. It gives no estimate of future
+incident accuracy and uses no new production threshold.

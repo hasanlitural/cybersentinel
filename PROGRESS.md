@@ -547,3 +547,13 @@ sentinel coverage, one Qt deprecation warning, Ruff and store mypy.
 See docs/scenarios.md for the 66 to 71 out of 72 peer comparison.
 This source change is absent from the 7a879fb package. Check main CI
 before attributing results to other platforms.
+
+### Research benchmark after 40de209
+
+Added an offline comparison of model review queues across four disjoint
+500-record Loghub blocks. See docs/models.md for data terms, counts and
+limitations. The targeted test passed, including negative controls for
+annotation misalignment and incomplete input. Ruff passed. No application
+or package dependency changed. Replayed the personal wheel's Python files
+on Debian with the included sample. Confirmed 40 events, three anomaly
+flags, AUTH-001 evidence 33–37 and AUTH-004 evidence 35–38.

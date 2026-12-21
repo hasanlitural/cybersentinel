@@ -25,7 +25,7 @@ B = Externally blocked. Evidence for the release baseline is in
 |15|Threat Detection Engine|P|22 rules, SSH, PAM, Loghub and web peer attribution. More independent incident labels needed|
 |16|Security Event Correlation|P|Entity windows available. Extend cross-source sequences|
 |17|Detection Rule Manager|P|One unscoped Sigma JSON keyword supported. Scoped logic and YAML unsupported|
-|18|Machine Learning and Anomaly Analysis|P|IF and LOF compared on 5,000-row prefix, reservoir and stride. Independent labels missing|
+|18|Machine Learning and Anomaly Analysis|P|IF and LOF compared on 5,000-row prefix, reservoir and stride. Loghub queue overlap measured. Incident labels missing|
 |19|IP Intelligence and Risk Scoring|P|Offline third-party IP and CIDR comparison. No network provider|
 |20|MITRE ATT&CK Integration|P|Partial mappings and attribution in docs/detection.md|
 |21|Incident Center|V|Timeline, evidence, notes and restored investigation checked|

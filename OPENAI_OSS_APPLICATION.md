@@ -120,3 +120,9 @@ terms. The reported form has no separate project narrative field.
 improved from 66 to 71 correct on the same inputs. The remaining custom
 format is unresolved. These are upstream filter examples. No external
 deployment or improvement in incident-level accuracy is implied.
+
+The [model comparison](docs/models.md#openssh-review-queue-overlap)
+shows why analysts should retain the complete event timeline. Only 93
+of 1,016 annotated single-failure messages appeared in either anomaly
+queue. The evaluation uses external template annotations for interpretation
+after scoring. No upstream records are distributed.
