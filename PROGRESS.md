@@ -857,3 +857,18 @@ registry publication, signing, adoption or OSS submission.
   third-party distribution grants, Qt corresponding source provision
   and independent incident evaluation open. The application and private
   builder sources have not changed since the offline verification.
+
+### Pause checkpoint · December 22, 2026
+
+Resume on review-offline-b8. Main remains bdf396c pending legacy upgrade
+diagnostics. Run 50982569333 passed 350 tests on each Ubuntu version
+and 346 with five platform skips on each Windows version. The frozen
+upgrade step stalled after runtime verification and was cancelled.
+Check [diagnostic run 50984416189](https://github.com/hasanlitural/cybersentinel/actions/runs/50984416189)
+at afce5ac first. It was running at handoff. Do not repeat completed builds.
+
+Private offline setup verification 50981467010 and visible wizard check
+50982639013 passed. [Builder, SHA-256 and instructions](docs/offline-windows.md).
+The combined EXE existed on the disposable runner only. No reusable copy
+was published. Retained the verified builder, checksums, inventory and
+test evidence in /workspace/siftwarden/b8. Earlier beta files untouched.
