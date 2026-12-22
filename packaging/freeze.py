@@ -175,4 +175,9 @@ if __name__ == "__main__":
         previous = json.loads(
             Path("packaging/beta2-native.json").read_text(encoding="utf-8")
         )
-        Path("build/retire.iss").write_text(cleanup(bundle, previous), encoding="utf-8")
+        retired_pdf = json.loads(
+            Path("packaging/retired-pdf.json").read_text(encoding="utf-8")
+        )
+        Path("build/retire.iss").write_text(
+            cleanup(bundle, previous) + cleanup(bundle, retired_pdf), encoding="utf-8"
+        )

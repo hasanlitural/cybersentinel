@@ -157,3 +157,13 @@ def test_synthetic_report_preserves_evidence_links(tmp_path: Path):
     assert [row["rule"] for row in data["detections"]] == ["AUTH-001", "AUTH-004"]
     assert data["detections"][1]["evidence"] == [35, 36, 37, 38]
     assert data["ips"][0]["ip"] == "203.0.113.78"
+
+
+def test_pdf_delimiters_stay_literal_without_links(tmp_path: Path):
+    path = tmp_path / "literal.pdf"
+    message = "review > Tj ET Q /URI (https://example.invalid/) <"
+    write(path, {"session": {}, "incidents": [{"note": message}]})
+    page = PdfReader(path).pages[0]
+    assert message in page.extract_text()
+    assert not page.get("/Annots")
+    assert b"example.invalid" not in page.get_contents().get_data()

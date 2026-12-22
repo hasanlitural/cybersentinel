@@ -1,0 +1,10 @@
+{
+  "_internal/PIL/_avif.cp314-win_amd64.pyd": "5a11e1e5a381572355e3ecbcf65ff5a9f4a9876f65c7264a530a3b4d08fbe9e6",
+  "_internal/PIL/_imaging.cp314-win_amd64.pyd": "9ca27b1a45178437d9b57e0d3024ed535226f5150ff16fd2363d90171856f0d8",
+  "_internal/PIL/_imagingcms.cp314-win_amd64.pyd": "358c2378268f96e283c590e45a4c8864df0f5400814f1b84e555336a15484ee3",
+  "_internal/PIL/_imagingft.cp314-win_amd64.pyd": "c999b975a2504bd79543167d9bf3b777041983296c49ab2b8b69328c2a002fe9",
+  "_internal/PIL/_imagingtk.cp314-win_amd64.pyd": "b4e95439db8008cdede934b11ae8984b48ebf658140cb243d48fe5751dd7b96e",
+  "_internal/PIL/_webp.cp314-win_amd64.pyd": "0a52c832b08413721f0bb09b7bdd496ef7b10e5e22a27e64a756f7daa184b425",
+  "_internal/charset_normalizer/cd.cp314-win_amd64.pyd": "8ce062b754e1353dec99501732dc1c8a035e1d2cd7b80d99018f5c642b71f959",
+  "_internal/charset_normalizer/md.cp314-win_amd64.pyd": "c900c85bf56d94e801f4596e790eef8274530443848ba943aa9df93a0702f8a8"
+}

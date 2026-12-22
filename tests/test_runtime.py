@@ -63,3 +63,16 @@ def test_changed_openmp_staging_file_is_preserved(tmp_path, monkeypatch):
     with pytest.raises(ValueError, match="changed Shiboken"):
         runtime["trim_openmp"](tmp_path)
     assert path.read_bytes() == b"replacement"
+
+
+def test_retire_only_known_pdf_binaries(tmp_path):
+    import json
+
+    manifest = json.loads(Path("packaging/retired-pdf.json").read_text())
+    assert len(manifest) == 8
+    generated = runtime["cleanup"](tmp_path, manifest)
+    assert generated.count("Check: LegacyMatch(") == len(manifest)
+    for name, digest in manifest.items():
+        assert name.startswith(("_internal/PIL/", "_internal/charset_normalizer/"))
+        assert name.endswith(".cp314-win_amd64.pyd")
+        assert name.replace("/", "\\") in generated and digest in generated
