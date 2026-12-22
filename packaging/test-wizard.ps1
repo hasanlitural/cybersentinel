@@ -13,8 +13,18 @@ $desktop = [Windows.Automation.AutomationElement]::RootElement
 $any = [Windows.Automation.Condition]::TrueCondition
 $children = [Windows.Automation.TreeScope]::Children
 $descendants = [Windows.Automation.TreeScope]::Descendants
+Add-Type @'
+using System;
+using System.Runtime.InteropServices;
+public static class FixtureButton {
+    [DllImport("user32.dll")]
+    public static extern IntPtr SendMessage(IntPtr handle, uint message, IntPtr w, IntPtr l);
+}
+'@
 function Invoke-WizardButton($button) {
-    $button.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+    if (!$button.Current.NativeWindowHandle) { throw 'Missing button handle' }
+    # Delphi radio buttons do not implement UIA SelectionItem.
+    [FixtureButton]::SendMessage($button.Current.NativeWindowHandle,0xF5,[IntPtr]::Zero,[IntPtr]::Zero) | Out-Null
 }
 $selected = $false
 for ($i=0; $i -lt 30; $i++) {
@@ -29,7 +39,7 @@ for ($i=0; $i -lt 30; $i++) {
     if ($i -lt 8) { $controls | ForEach-Object { "$($_.Current.ClassName) $($_.Current.Name)" } }
     $accept = $controls | Where-Object { $_.Current.Name -like 'I accept*' } | Select-Object -First 1
     if ($accept) {
-        $accept.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select()
+        Invoke-WizardButton $accept
     }
     $browse = $controls | Where-Object { $_.Current.Name -like 'Browse*' }
     if ($browse) {
