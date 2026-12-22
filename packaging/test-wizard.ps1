@@ -19,6 +19,8 @@ using System.Runtime.InteropServices;
 public static class FixtureButton {
     [DllImport("user32.dll")]
     public static extern IntPtr SendMessage(IntPtr handle, uint message, IntPtr w, IntPtr l);
+    [DllImport("user32.dll", EntryPoint="SendMessageW", CharSet=CharSet.Unicode)]
+    public static extern IntPtr SetText(IntPtr handle, uint message, IntPtr w, string value);
 }
 '@
 function Invoke-WizardButton($button) {
@@ -44,10 +46,9 @@ for ($i=0; $i -lt 30; $i++) {
     $browse = $controls | Where-Object { $_.Current.Name -like 'Browse*' }
     if ($browse) {
         $edit = $controls | Where-Object { $_.Current.ClassName -like '*Edit' } | Select-Object -First 1
-        $value = $edit.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern)
-        if (!$value.Current.Value.EndsWith('\Programs\Siftwarden-Offline')) { throw 'Wrong initial folder' }
-        $value.SetValue($folder)
-        if ($value.Current.Value -ne $folder) { throw 'Folder change failed' }
+        if (!$edit.Current.Name.EndsWith('\Programs\Siftwarden-Offline')) { throw 'Wrong initial folder' }
+        $result = [FixtureButton]::SetText($edit.Current.NativeWindowHandle,0xC,[IntPtr]::Zero,$folder)
+        if (!$result.ToInt64() -or $edit.Current.Name -ne $folder) { throw 'Folder change failed' }
         $selected = $true
     }
     $install = $controls | Where-Object { $_.Current.Name -eq 'Install' }
