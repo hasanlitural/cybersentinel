@@ -41,6 +41,9 @@ begin
   if CurPageID = wpSelectDir then begin
     Error := DestinationError;
     Result := Error = '';
-    if not Result then MsgBox(Error, mbError, MB_OK);
+    if not Result then begin
+      Log(Error);
+      if not WizardSilent then MsgBox(Error, mbError, MB_OK);
+    end;
   end;
 end;

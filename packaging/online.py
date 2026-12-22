@@ -5,7 +5,7 @@ from pathlib import Path
 
 
 def downloads(urls, pins):
-    if len(urls) != 24 or len(set(urls)) != 24:
+    if len(urls) != 22 or len(set(urls)) != 24:
         raise ValueError("Unexpected dependency count")
     for i, (url, line) in enumerate(zip(urls, pins, strict=True)):
         spec, digest = line.split(" --hash=sha256:")

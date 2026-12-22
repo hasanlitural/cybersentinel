@@ -11,7 +11,7 @@ from .installed_inventory import SKIPPED, SQLITE, digest
 
 
 def wheels(paths):
-    pins = Path("packaging/windows-py314.lock").read_text().splitlines()[1:]
+    pins = Path("packaging/beta7/windows-py314.lock").read_text().splitlines()[1:]
     pending = {line.split(" --hash=sha256:")[1] for line in pins}
     assert len(pending) == 24
     files = {}

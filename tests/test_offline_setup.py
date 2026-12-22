@@ -34,3 +34,38 @@ def test_build_only_network():
     assert builder.index("Unpack.exe', '',") < builder.index("ISCC.exe',")
     assert "Uninstallable=no" in builder
     assert "GetSHA256OfFile" in builder
+
+
+def test_media_keeps_terms_and_avoids_reparse_points():
+    builder = (ROOT / "make-offline.iss").read_text()
+    setup = (ROOT / "offline.iss").read_text()
+    for name in ("GPL-3", "LGPL-3", "windows-py314.lock", "windows-py314.urls"):
+        assert f"ExtractTemporaryFile('{name}')" in builder
+        assert f'Source: "{name}"; DestDir: "{{app}}\\notices"' in setup
+    validation = (ROOT / "destination.iss").read_text()
+    assert "Attr and $400" in validation
+    assert "not WizardSilent" in validation
+
+
+def test_workflow_never_uploads_private_kit():
+    import yaml
+
+    steps = yaml.safe_load(Path(".github/workflows/offline.yml").read_text())["jobs"][
+        "setup"
+    ]["steps"]
+    uploads = [
+        s["with"]["path"] for s in steps if "upload-artifact@" in s.get("uses", "")
+    ]
+    assert len(uploads) == 2
+    assert uploads.pop(0) == "${{ runner.temp }}/installed.cdx.json"
+    assert uploads[0].splitlines() == [
+        "builder/Siftwarden-Build-Offline.exe",
+        "builder/SHA256SUMS",
+    ]
+
+
+def test_no_unused_image_runtime():
+    for path in ("requirements.txt", "packaging/windows-py314.lock"):
+        deps = Path(path).read_text().lower()
+        assert "pillow" not in deps and "reportlab" not in deps
+        assert "pypdf" in deps

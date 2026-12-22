@@ -2,7 +2,7 @@ Siftwarden 1.0 Beta 7 for Windows x64
 
 This unsigned evaluation build needs internet access during setup and about 3 GB of free space. Use a standard account on a supported Windows installation. Keep Windows security controls enabled.
 
-Setup downloads Python 3.14.11 from www.python.org, SQLite 3.55.0 from www.sqlite.org and 24 packages from files.pythonhosted.org. Their publishers receive ordinary download information including your IP address. SHA-256 checks are required for each file. Analysis runs locally after installation.
+Setup downloads Python 3.14.11 from www.python.org, SQLite 3.55.0 from www.sqlite.org and 22 packages from files.pythonhosted.org. Their publishers receive ordinary download information including your IP address. SHA-256 checks are required for each file. Analysis runs locally after installation.
 
 The packages retain their respective licenses. See LICENSE.txt and packages in the application folder. This installer uses Inno Setup by Jordan Russell and Martijn Laan, https://jrsoftware.org/.
 

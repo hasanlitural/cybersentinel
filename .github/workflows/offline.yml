@@ -53,6 +53,12 @@ jobs:
           Write-Output "Private offline setup $hash"
       - name: Exercise offline setup
         run: ./packaging/test-offline.ps1
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: Siftwarden-Offline-Inventory
+          path: ${{ runner.temp }}/installed.cdx.json
+          if-no-files-found: error
+          retention-days: 30
       - name: Hash builder only
         shell: bash
         run: cd builder && sha256sum Siftwarden-Build-Offline.exe > SHA256SUMS

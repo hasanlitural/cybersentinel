@@ -1,11 +1,16 @@
 from pathlib import Path
 from urllib.parse import urlsplit
 
+import pytest
 
-def test_online_installer_inputs():
-    lock = Path("packaging/windows-py314.lock").read_text().splitlines()[1:]
-    urls = Path("packaging/windows-py314.urls").read_text().splitlines()
-    assert len(lock) == len(urls) == len(set(urls)) == 24
+
+@pytest.mark.parametrize(
+    ("directory", "count"), [("packaging/beta7", 24), ("packaging", 22)]
+)
+def test_online_installer_inputs(directory, count):
+    lock = Path(directory, "windows-py314.lock").read_text().splitlines()[1:]
+    urls = Path(directory, "windows-py314.urls").read_text().splitlines()
+    assert len(lock) == len(urls) == len(set(urls)) == count
     for line, url in zip(lock, urls, strict=True):
         parsed = urlsplit(url)
         assert (parsed.scheme, parsed.netloc) == ("https", "files.pythonhosted.org")

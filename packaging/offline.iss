@@ -24,6 +24,10 @@ LicenseFile=LICENSE
 InfoBeforeFile=offline.txt
 
 [Files]
+Source: "windows-py314.urls"; DestDir: "{app}\notices"
+Source: "windows-py314.lock"; DestDir: "{app}\notices"
+Source: "LGPL-3"; DestDir: "{app}\notices"
+Source: "GPL-3"; DestDir: "{app}\notices"
 Source: "stage\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdirs
 Source: "icon.ico"; DestDir: "{app}"
 Source: "LICENSE"; DestDir: "{app}"; DestName: "Siftwarden-LICENSE.txt"

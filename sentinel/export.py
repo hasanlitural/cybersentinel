@@ -216,12 +216,46 @@ def _lines(fields: list[str]) -> Iterator[str]:
 
 def _pdf(stream: IO[bytes], report: Row, cancel: Cancel) -> None:
     # Use literal text exclusively. Never parse imported strings as markup or URLs.
-    from reportlab.lib.pagesizes import A4
-    from reportlab.pdfgen.canvas import Canvas
+    from pypdf import PdfWriter
+    from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject
 
-    page = Canvas(stream, pagesize=A4, pageCompression=1)
-    page.setTitle("Siftwarden 1.0 Beta 7 analysis report")
-    width, height = A4
+    document = PdfWriter()
+    document.add_metadata({"/Title": "Siftwarden 1.0 Beta 7 analysis report"})
+    width, height = 595, 842
+    fonts = DictionaryObject()
+    for alias, name in (
+        ("Body", "Courier"),
+        ("Label", "Helvetica-Bold"),
+        ("Note", "Helvetica"),
+    ):
+        fonts[NameObject("/" + alias)] = DictionaryObject(
+            {
+                NameObject("/Type"): NameObject("/Font"),
+                NameObject("/Subtype"): NameObject("/Type1"),
+                NameObject("/BaseFont"): NameObject("/" + name),
+            }
+        )
+    lines: list[str] = []
+
+    def draw(font, size, x, baseline, text):
+        # Hexadecimal PDF strings keep every literal delimiter inside the text.
+        literal = text.encode("ascii").hex()
+        color = "0.08 0.13 0.18" if font == "Body" else "0 0.32 0.32"
+        lines.append(
+            f"BT /{font} {size} Tf {color} rg {x} {baseline} Td <{literal}> Tj ET"
+        )
+
+    def flush():
+        if lines:
+            page = document.add_blank_page(width, height)
+            page[NameObject("/Resources")] = DictionaryObject(
+                {NameObject("/Font"): fonts}
+            )
+            content = DecodedStreamObject()
+            content.set_data("\n".join(lines).encode("ascii"))
+            page.replace_contents(content.flate_encode())
+            lines.clear()
+
     y = 0.0
     for section, number, row in _records(report, cancel):
         if number == 1:
@@ -244,34 +278,36 @@ def _pdf(stream: IO[bytes], report: Row, cancel: Cancel) -> None:
             new_page = y < (first_line if i == 0 else 52)
             if new_page:
                 _check(cancel)
-                if y > 0:
-                    page.showPage()
-                if page.getPageNumber() > 1500:
+                flush()
+                page_number = len(document.pages) + 1
+                if page_number > 1500:
                     raise ValueError(
                         "PDF exceeds 1,500 pages. Select fewer sections or export JSON."
                     )
-                page.setFont("Helvetica-Bold", 14)
-                page.setFillColorRGB(0.0, 0.32, 0.32)
-                page.drawString(
-                    40, height - 46, "Siftwarden 1.0 Beta 7   /   Analysis report"
+                draw(
+                    "Label",
+                    14,
+                    40,
+                    height - 46,
+                    "Siftwarden 1.0 Beta 7   /   Analysis report",
                 )
-                page.setFont("Helvetica", 9)
-                page.drawString(
-                    40, 30, "Sensitive data   /   Unicode shown as JSON escapes"
+                draw(
+                    "Note",
+                    9,
+                    40,
+                    30,
+                    "Sensitive data   /   Unicode shown as JSON escapes",
                 )
-                page.drawRightString(width - 40, 30, f"Page {page.getPageNumber()}")
+                draw("Note", 9, width - 90, 30, f"Page {page_number}")
                 y = height - 74
             if i == 0 or new_page:
-                page.setFillColorRGB(0.0, 0.32, 0.32)
-                page.setFont("Helvetica-Bold", 10)
-                page.drawString(40, y, label + (" (continued)" if i else ""))
+                draw("Label", 10, 40, y, label + (" (continued)" if i else ""))
                 y -= 14
-            page.setFillColorRGB(0.08, 0.13, 0.18)
-            page.setFont("Courier", 9)
-            page.drawString(40, y, line)
+            draw("Body", 9, 40, y, line)
             y -= 12
         y -= 6
-    page.save()
+    flush()
+    document.write(stream)
 
 
 def write(

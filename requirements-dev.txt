@@ -3,7 +3,6 @@ pytest>=8
 pytest-qt>=4.5
 pytest-cov>=6
 hypothesis>=6
-pypdf>=6.7
 ruff==0.17.7
 mypy>=1.17
 bandit>=1.8

@@ -26,6 +26,10 @@ WizardInstalling=Building the offline installer
 FinishedLabelNoIcons=The offline installer and SHA-256 checksum are ready in the selected folder.
 
 [Files]
+Source: "windows-py314.urls"; Flags: dontcopy
+Source: "windows-py314.lock"; Flags: dontcopy
+Source: "notices\LGPL-3"; Flags: dontcopy
+Source: "notices\GPL-3"; Flags: dontcopy
 Source: "..\build\Unpack.exe"; Flags: dontcopy
 Source: "..\build\project.whl"; Flags: dontcopy
 Source: "..\sentinel\icon.ico"; Flags: dontcopy
@@ -75,6 +79,10 @@ begin
   try
     try
       DownloadPage.Download;
+      ExtractTemporaryFile('windows-py314.urls');
+      ExtractTemporaryFile('windows-py314.lock');
+      ExtractTemporaryFile('LGPL-3');
+      ExtractTemporaryFile('GPL-3');
       ExtractTemporaryFile('Unpack.exe');
       ExtractTemporaryFile('project.whl');
       ExtractTemporaryFile('LICENSE');

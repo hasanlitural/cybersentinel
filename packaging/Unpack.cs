@@ -49,7 +49,7 @@ class Unpack {
             Expand("sqlite.zip", "stage");
             const string packages = @"stage\packages";
             Expand("project.whl", packages);
-            for (int i = 0; i < 24; i++)
+            for (int i = 0; i < 22; i++)
                 Expand("vendor" + i + ".whl", packages);
             var copies = Directory.GetFiles("stage", "vcomp140.dll", SearchOption.AllDirectories);
             if (copies.Length != 1 || !String.Equals(copies[0],

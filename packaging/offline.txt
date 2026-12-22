@@ -4,4 +4,4 @@ This unsigned personal build includes its own interpreter and runtime. Installat
 
 Close other versions and back up workspaces first. This installation uses your existing profile data. Uninstalling the app leaves that data in place. Use synthetic records for testing.
 
-Keep this copy private. The installed libraries retain their own terms and notices in LICENSE.txt and packages. Qt libraries remain separate and replaceable. Inno Setup by Jordan Russell and Martijn Laan, https://jrsoftware.org/.
+Keep this copy private. The installed libraries retain their own terms and notices in LICENSE.txt and packages. Qt for Python 6.12.1 and Qt are dynamically linked. See notices for LGPL-3, GPL-3 and package origins. You may replace compatible Qt libraries and debug such modifications. Inno Setup by Jordan Russell and Martijn Laan, https://jrsoftware.org/.
