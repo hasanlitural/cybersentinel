@@ -66,7 +66,9 @@ def trim_openmp(bundle: Path) -> None:
 
 
 def cleanup(bundle: Path, previous: dict[str, str]) -> str:
+    """Emit hash-guarded deletes and prune newly empty retired subdirectories."""
     lines = []
+    dirs: set[str] = set()
     for path, digest in previous.items():
         if (
             not re.fullmatch(
@@ -83,6 +85,16 @@ def cleanup(bundle: Path, previous: dict[str, str]) -> str:
             lines.append(
                 f"""Type: files; Name: "{{app}}\\{relative}"; Check: LegacyMatch('{relative}', '{digest}')"""
             )
+            parent = Path(path).parent
+            while parent != Path("_internal"):
+                if not (bundle / parent).exists():
+                    dirs.add(parent.as_posix())
+                parent = parent.parent
+    # Prune empty retired directories (e.g., _internal\PIL) so Python cannot
+    # import them as PEP 420 namespace packages lacking __version__.
+    for directory in sorted(dirs, key=lambda item: (-item.count("/"), item)):
+        relative = directory.replace("/", chr(92))
+        lines.append(f'Type: dirifempty; Name: "{{app}}\\{relative}"')
     return "\n".join(lines) + "\n"
 
 

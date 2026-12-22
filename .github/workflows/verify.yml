@@ -316,6 +316,7 @@ jobs:
           Invoke-Checked 'dist\Siftwarden-Setup.exe' $install
           if ((Get-Item "$target\Siftwarden.exe").VersionInfo.FileVersion -ne '1.0.0.7') { throw 'Upgrade version mismatch' }
           if (Test-Path "$target\CyberSentinel.exe") { throw 'Legacy executable still present' }
+          if (Test-Path "$target\_internal\PIL") { throw 'Legacy PIL directory still present' }
           ./packaging/verify-runtime.ps1 "$target"
           $env:PATH = "$env:SystemRoot\system32;$env:SystemRoot"
           Invoke-Checked "$target\Siftwarden.exe" "--smoke --upgrade-check `"$recent`""

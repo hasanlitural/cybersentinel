@@ -36,12 +36,23 @@ def test_reject_old_or_mixed_runtime():
 
 def test_retired_files_are_exact_and_hash_guarded(tmp_path):
     generate = runtime["cleanup"]
-    previous = {"_internal/python312.dll": "a" * 64, "_internal/keep.dll": "b" * 64}
+    previous = {
+        "_internal/python312.dll": "a" * 64,
+        "_internal/keep.dll": "b" * 64,
+        "_internal/oldpkg/sub/old.dll": "c" * 64,
+    }
     (tmp_path / "_internal").mkdir()
     (tmp_path / "_internal/keep.dll").touch()
     output = generate(tmp_path, previous)
+    lines = output.splitlines()
     assert "python312.dll" in output and "keep.dll" not in output
     assert "Check: LegacyMatch" in output and "a" * 64 in output
+    assert 'Type: dirifempty; Name: "{app}\\_internal\\oldpkg\\sub"' in lines
+    assert 'Type: dirifempty; Name: "{app}\\_internal\\oldpkg"' in lines
+    assert 'Type: dirifempty; Name: "{app}\\_internal"' not in lines
+    assert lines.index(
+        'Type: dirifempty; Name: "{app}\\_internal\\oldpkg\\sub"'
+    ) < lines.index('Type: dirifempty; Name: "{app}\\_internal\\oldpkg"')
     for name in [
         "../x.dll",
         "_internal/*",
@@ -68,6 +79,7 @@ def test_changed_openmp_staging_file_is_preserved(tmp_path, monkeypatch):
 def test_retire_only_known_pdf_binaries(tmp_path):
     import json
 
+    (tmp_path / "_internal/charset_normalizer").mkdir(parents=True)
     manifest = json.loads(Path("packaging/retired-pdf.json").read_text())
     assert len(manifest) == 8
     generated = runtime["cleanup"](tmp_path, manifest)
@@ -76,3 +88,10 @@ def test_retire_only_known_pdf_binaries(tmp_path):
         assert name.startswith(("_internal/PIL/", "_internal/charset_normalizer/"))
         assert name.endswith(".cp314-win_amd64.pyd")
         assert name.replace("/", "\\") in generated and digest in generated
+    lines = generated.splitlines()
+    pil_dir = 'Type: dirifempty; Name: "{app}\\_internal\\PIL"'
+    assert pil_dir in lines
+    assert lines.index(pil_dir) > max(
+        i for i, line in enumerate(lines) if line.startswith("Type: files;")
+    )
+    assert 'Type: dirifempty; Name: "{app}\\_internal\\charset_normalizer"' not in lines
