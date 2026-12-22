@@ -9,9 +9,9 @@ with attribution preserved under the [engine terms](https://github.com/jrsoftwar
 It contains the MIT project wheel, [license](../LICENSE), icon and
 project-built managed extractor. The wheel check rejects embedded
 executables and native payloads. The wizard downloads CPython 3.14.11
-from www.python.org, SQLite from www.sqlite.org and [24 wheels](../packaging/windows-py314.urls)
+from www.python.org, SQLite from www.sqlite.org and [24 wheels](../packaging/beta7/windows-py314.urls)
 from files.pythonhosted.org. Publishers see normal connection information.
-The [lock](../packaging/windows-py314.lock) and installer specify SHA-256
+The [lock](../packaging/beta7/windows-py314.lock) and installer specify SHA-256
 for every download. An [incorrect Python digest](https://github.com/hasanlitural/cybersentinel/actions/runs/50885624049)
 prevented setup. The installer remains unsigned. An independently
 trusted hash is necessary to check the initial download.
@@ -89,7 +89,7 @@ A changed pythonw.exe hash triggered a failure in a disposable copy.
 Use the online inventory and interpreter.txt from the review package,
 or extract lines containing PSF-archive followed by the 64-digit digest
 from the linked publisher check. Supply only the exact 24 files in
-[the URL list](../packaging/windows-py314.urls) in an isolated directory.
+[the URL list](../packaging/beta7/windows-py314.urls) in an isolated directory.
 The script reads the wheel archives without installing or importing them.
 
 ```sh

@@ -35,7 +35,7 @@ B = Externally blocked. Evidence for the release baseline is in
 |23|Reporting and Export|V|Complete JSON, HTML, CSV, aggregate totals, oversized PDF refusal and cancellation in test_complete_export and test_export|
 |24|Workspace and Analysis History|V|Workspace isolation and legacy checks retained. Beta 6 to 7 online restore and rollback preserved original bytes|
 |25|Database and Local Storage|V|Integrity, source identity, failure rollback, POSIX modes and cross-account read/write denial on Windows database and backup verified. No at-rest encryption|
-|26|Security Hardening|P|Static and dependency checks, locked native hashes and access denial verified. Full native advisory and redistribution review open. Combined binaries withheld|
+|26|Security Hardening|P|Pillow removed from the new kit. All 22 pins scanned and 531 native inputs matched. Full native advisory and redistribution review open. Private kit withheld|
 |27|Offline-First and Privacy|V|Local analysis and non-networked container check|
 |28|Performance Engineering|V|250,000 events, 50,000 addresses, cancellation, time and memory measured in Debian and installed Windows. Overview regression recorded|
 |29|Reliability and Error Recovery|V|Crash recovery benchmark plus test_resilience and test_backup cover committed state, missing sources, interrupted batches and disk exhaustion|
@@ -43,7 +43,7 @@ B = Externally blocked. Evidence for the release baseline is in
 |31|Automated Testing|V|Extended Python CI matrix, legacy scripts and security scans|
 |32|Real Application GUI Testing|P|Six offscreen reviews, live Qt event loop and Windows installed GUI. Clean consumer OS pending|
 |33|Realistic Security Benchmarks|P|External task exercises and 55 Dovecot filter labels. Reproducible scores in docs/beta7-comparison.md. No adjudicated incident set|
-|34|Windows Standalone Application|P|Unsigned graphical installer, restricted PATH, offline application, non-admin Unicode profile, shortcut and removal verified. Interactive clean consumer test pending|
+|34|Windows Standalone Application|P|[Private offline installer](docs/offline-windows.md) passed account-wide outbound denial, custom Unicode destination, launch and removal. Consumer Windows without development tools pending|
 |35|Linux Desktop Distribution|P|91 Ubuntu hashes matched. Linux Qt metadata replacement tested. Native rights and portability pending|
 |36|PyPI Packaging|P|Source inputs and pure wheel verified. Registry rights and publishing pending|
 |37|Optional Docker Support|V|Non-root offline CLI workflow passed|

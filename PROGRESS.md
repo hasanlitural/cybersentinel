@@ -819,3 +819,41 @@ The [reproduction steps](docs/beta7-security.md#reproduce-the-native-file-compar
 use metadata only. The application, installer and tests remain identical
 to 60e2e20. The next release gates still require interactive Windows
 review and independent incident labels.
+
+### Offline Windows media checkpoint · December 22, 2026
+
+Entry bdf396c. Keep the Beta 7 identity, original artifacts and remaining
+Beta 8 work. The [offline guide](docs/offline-windows.md) records verified
+downloads, digests and the private build boundary. Targets 26, 34 and 50.
+The combined installer stays private. No public redistribution approval,
+registry publication, signing, adoption or OSS submission.
+
+- Observed the online edition required downloads and hid the directory
+  page. The new private builder separates the online compilation step
+  from self-contained installation. The first compiler rejected a comment
+  in Pascal code. Stopped the superseded unattended run after a stall.
+  Added a timeout and suppressed the interactive path warning in silent
+  mode while retaining rejection. The next build caught an outdated
+  distinct-wheel count. A regression now executes the actual generator.
+- A fresh audit detected CVE-2026-137940 in the old Pillow pin. Replaced
+  the ReportLab path with the existing pypdf dependency for text-only
+  PDF generation. Preserved the old lock for reproducing historical checks.
+  The 22-pin audit returned zero advisories and zero skips. Poppler
+  independently rendered and read an eight-page exercise through row 149.
+  Literal delimiter, redaction, cancellation and pagination checks passed.
+- Application and media revision 97f3f75 passed Windows run 50981467010.
+  Retrieved and verified the 2,363,515-byte builder and installed inventory.
+  Run benchmarks.verify_online --offline against the 22 exact wheels,
+  inventory and PSF digest list. 531 payload hashes matched. The remaining
+  executable was the generated uninstaller. No combined installer uploaded.
+- Windows wizard run 50982639013 passed at 127d072 after UI Automation
+  lacked SelectionItem and Value support for the Delphi controls. The
+  fixture uses native handles to operate the buttons and edit field.
+- Legacy frozen chain 50981314409 correctly rejected a leftover PIL
+  extension. cbb0669 retires eight obsolete files only on an exact hash
+  match across the Beta 3 through Beta 7 inventories. Keep the existing
+  untracked-binary gate. Headless verification passed in 50982569435.
+- Keep clean consumer Windows, Narrator, physical mixed DPI, signing,
+  third-party distribution grants, Qt corresponding source provision
+  and independent incident evaluation open. The application and private
+  builder sources have not changed since the offline verification.

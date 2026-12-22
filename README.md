@@ -4,7 +4,9 @@
 
 Siftwarden is an offline desktop application for investigating security logs. Import authorized records, follow a detection to its supporting events and keep an investigation timeline in a local SQLite workspace. The optional batch CLI remains available.
 
-[Install Beta 7 on Windows x64](docs/beta7.md#graphical-installation). Setup obtains verified prerequisites online. No separate Python installation or terminal is needed. Use a disposable account and synthetic data. The application works offline after setup.
+[Create a private offline Windows installer](docs/offline-windows.md) with a selectable installation folder. The builder needs internet access once. The generated installer works offline.
+
+[Original Beta 7 online setup](docs/beta7.md#graphical-installation). Setup obtains verified prerequisites online. No separate Python installation or terminal is needed. Use a disposable account and synthetic data. The application works offline after setup.
 
 [Try a six-record mail investigation](docs/exercises.md#how-many-mail-connections-failed) · [Benchmark comparison](docs/beta7-comparison.md)
 
@@ -31,7 +33,7 @@ For a first investigation, [download the synthetic log](https://raw.githubuserco
 
 Use an unsigned review build only after confirming its provenance and SHA-256 digest. The [build guide](docs/release.md) describes platform requirements, artifact checks and removal.
 
-- **Windows with Python** — [Install the project wheel](docs/windows-wheel.md) using 24 hash-locked dependencies obtained separately. The project wheel contains no native libraries.
+- **Windows with Python** — [Install the project wheel](docs/windows-wheel.md) using 22 hash-locked dependencies obtained separately. The project wheel contains no native libraries.
 - **Standalone Windows x64** — For authorized local builds only, verify the installer with `Get-FileHash .\Siftwarden-Setup.exe -Algorithm SHA256`. Follow the [Windows test guide](docs/windows-test.md) as a normal user. Launch Siftwarden from Start. To uninstall, use Installed apps. Manage evidence separately under Workspaces.
 - **Linux x86-64** — Extract the Linux tarball into a private folder and run `./Siftwarden/Siftwarden`. Keep the adjacent libraries and notices. A graphical desktop with Qt platform dependencies is required. Remove the extracted directory to uninstall.
 - **From this checkout** — Use Python 3.11 or 3.12 with a dedicated virtual environment. Build `siftwarden-desktop` from this repository. We have not published it to PyPI.

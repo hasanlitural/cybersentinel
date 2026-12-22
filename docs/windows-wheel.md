@@ -1,6 +1,6 @@
 # Installing the Siftwarden 1.0 Beta 7 Windows wheel without redistributing native runtimes
 
-For graphical installation with automatic prerequisites, use the [Beta 7 setup guide](beta7.md).
+For graphical setup without installation-time downloads, use the [offline builder](offline-windows.md).
 
 For the maintainer's Windows x64 evaluation, the project wheel can be
 shared independently of Python and the native dependencies. This option

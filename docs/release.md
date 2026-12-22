@@ -1,6 +1,6 @@
 # Building and reviewing Siftwarden 1.0 Beta 7
 
-For the graphical edition see [Beta 7](beta7.md) and its [build workflow](../.github/workflows/online.yml).
+For private offline media see [the graphical builder](offline-windows.md). For the historical online edition see [Beta 7](beta7.md) and its [build workflow](../.github/workflows/online.yml).
 Keep combined native artifacts private until rights, third-party notices, security
 findings and platform tests are resolved. All builds here are unsigned.
 A digest detects changed bytes only if the expected digest comes from a
