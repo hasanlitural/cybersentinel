@@ -1,4 +1,4 @@
-; Validate the actual target again in silent mode before any files are copied.
+// Validate the actual target again in silent mode before any files are copied.
 function Attributes(Path: String): LongWord;
   external 'GetFileAttributesW@kernel32.dll stdcall';
 function DriveType(Path: String): LongWord;
