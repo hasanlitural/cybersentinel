@@ -1,0 +1,7 @@
+Create a private Siftwarden offline installer
+
+Run this builder once on a connected Windows x64 computer. Choose an empty private output folder. Allow 4 GB of temporary space. The builder retrieves the pinned Python, SQLite, PyPI and Inno Setup files from www.python.org, www.sqlite.org, files.pythonhosted.org and GitHub. Publishers receive normal download metadata.
+
+The compiler runs in portable mode. Review the Inno Setup terms at https://github.com/jrsoftware/issrc/blob/is-6_7_1/license.txt before proceeding. This builder uses Inno Setup by Jordan Russell and Martijn Laan, https://jrsoftware.org/.
+
+The result is Siftwarden-Setup.exe. Keep it private. Compare its SHA-256 with the generated checksum after copying. Run that file on the offline PC. No installer download or manual prerequisite installation is needed there.

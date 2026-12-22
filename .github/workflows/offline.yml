@@ -1,0 +1,66 @@
+name: Verify private offline setup
+on:
+  workflow_dispatch:
+  push:
+    branches: [review-offline-b8]
+permissions:
+  contents: read
+jobs:
+  setup:
+    runs-on: windows-2025
+    timeout-minutes: 24
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.14.11'
+      - name: Build only the project wheel
+        run: python -m pip wheel --no-deps . -w dist
+      - name: Reject native libraries and embedded installers
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import zipfile
+          wheel, = Path("dist").glob("*.whl")
+          assert wheel.name.endswith("-py3-none-any.whl")
+          with zipfile.ZipFile(wheel) as z:
+              for name in z.namelist():
+                  assert not name.lower().endswith((".pyd", ".exe", ".dll", ".msi", ".whl", ".so"))
+                  assert not z.read(name).startswith((b"MZ", b"\x7fELF"))
+          PY
+      - name: Compile setup using only the project payload
+        run: |
+          New-Item -ItemType Directory build -Force
+          Copy-Item dist/*.whl build/project.whl
+          python packaging/online.py
+          if ($LASTEXITCODE) { throw 'Invalid pins' }
+          & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /target:exe /out:build\Unpack.exe /reference:System.IO.Compression.dll /reference:System.IO.Compression.FileSystem.dll packaging\Unpack.cs
+          if ($LASTEXITCODE) { throw 'Compiler error' }
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" packaging\make-offline.iss
+          if ($LASTEXITCODE) { throw 'Installer compiler error' }
+      - name: Build offline media with the graphical builder
+        run: |
+          $env:PATH = "$env:SystemRoot\system32;$env:SystemRoot"
+          $kit = "$env:RUNNER_TEMP\Private kit"
+          $log = "$env:RUNNER_TEMP\maker.log"
+          $p = Start-Process builder\Siftwarden-Build-Offline.exe -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /DIR=""$kit"" /LOG=""$log""" -Wait -PassThru
+          if ($p.ExitCode) { Get-Content $log -Tail 35; throw "Builder failed $($p.ExitCode)" }
+          $hash = (Get-FileHash "$kit\Siftwarden-Setup.exe").Hash
+          if ((Get-Content "$kit\SHA256SUMS") -ne "$hash  Siftwarden-Setup.exe") { throw 'Digest mismatch' }
+          Write-Output "Private offline setup $hash"
+      - name: Exercise offline setup
+        run: ./packaging/test-offline.ps1
+      - name: Hash builder only
+        shell: bash
+        run: cd builder && sha256sum Siftwarden-Build-Offline.exe > SHA256SUMS
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: Siftwarden-Offline-Builder
+          path: |
+            builder/Siftwarden-Build-Offline.exe
+            builder/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 30
