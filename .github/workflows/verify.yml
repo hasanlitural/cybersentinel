@@ -272,7 +272,21 @@ jobs:
           & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" packaging\windows.iss
           if ($LASTEXITCODE -ne 0) { throw 'ISCC failed' }
           function Invoke-Checked([string] $Path, [string] $Options) {
-            $p = Start-Process -FilePath $Path -ArgumentList $Options -PassThru -Wait
+            Write-Output "Checking $Path $Options"
+            if ($Options.StartsWith('--smoke')) {
+              $p = Start-Process -FilePath $Path -ArgumentList $Options -PassThru
+              if (!$p.WaitForExit(120000)) {
+                $p.Refresh()
+                Write-Output "Window title $($p.MainWindowTitle), responding $($p.Responding)"
+                Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
+                $window = [Windows.Automation.AutomationElement]::FromHandle($p.MainWindowHandle)
+                $window.FindAll([Windows.Automation.TreeScope]::Descendants, [Windows.Automation.Condition]::TrueCondition) |
+                  Select-Object -First 15 | ForEach-Object { $_.Current.Name }
+                throw "Desktop smoke timeout for $Path"
+              }
+            } else {
+              $p = Start-Process -FilePath $Path -ArgumentList $Options -PassThru -Wait
+            }
             if ($p.ExitCode -ne 0) { throw "$Path returned $($p.ExitCode)" }
           }
           $clean = Join-Path $env:RUNNER_TEMP 'Clean Ω'
