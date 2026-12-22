@@ -69,3 +69,19 @@ def test_no_unused_image_runtime():
         deps = Path(path).read_text().lower()
         assert "pillow" not in deps and "reportlab" not in deps
         assert "pypdf" in deps
+
+
+def test_compile_active_download_manifest():
+    from runpy import run_path
+
+    import pytest
+
+    compile_lines = run_path(str(ROOT / "online.py"))["downloads"]
+    urls = (ROOT / "windows-py314.urls").read_text().splitlines()
+    pins = (ROOT / "windows-py314.lock").read_text().splitlines()[1:]
+    lines = list(compile_lines(urls, pins))
+    assert len(lines) == 22
+    for i, line in enumerate(lines):
+        assert f"vendor{i}.whl" in line and pins[i].split(":")[-1] in line
+    with pytest.raises(ValueError, match="count"):
+        list(compile_lines(urls[:-1] + [urls[0]], pins))

@@ -63,12 +63,12 @@ try {
     New-Item -ItemType Directory $target | Out-Null
     $guard = Join-Path $target 'existing.txt'
     'preserve' | Set-Content $guard
-    $p = Start-Process $setup -ArgumentList "$options /LOG=reject.log" -Wait -PassThru
+    $p = Start-Process $setup -ArgumentList "$options /LOG=""$profileRoot\reject.log""" -Wait -PassThru
     if ($p.ExitCode -eq 0) { throw "Nonempty directory accepted" }
     if (!$p.ExitCode -or (Get-Content $guard) -ne 'preserve' -or !(Select-String 'Choose an empty' reject.log)) { throw 'Unsafe directory accepted' }
     Remove-Item -LiteralPath $guard
     'Nonempty directory rejected' | Add-Content $log
-    $p = Start-Process $setup -ArgumentList "$options /LOG=install.log" -Wait -PassThru
+    $p = Start-Process $setup -ArgumentList "$options /LOG=""$profileRoot\install.log""" -Wait -PassThru
     if ($p.ExitCode) { Get-Content install.log -Tail 15 | Add-Content $log; throw 'Installation failed' }
     if ((Test-Path "$target\packages\PIL") -or (Test-Path "$target\packages\reportlab")) { throw "Unexpected image runtime" }
     foreach ($notice in "LGPL-3","GPL-3","windows-py314.lock","windows-py314.urls") {
