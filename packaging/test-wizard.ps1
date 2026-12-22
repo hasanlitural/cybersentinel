@@ -1,0 +1,59 @@
+# Disposable CI only. The standard account install test uses the complete kit.
+$ErrorActionPreference = 'Stop'
+Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
+$root = New-Item -ItemType Directory "$env:RUNNER_TEMP\fixture"
+Copy-Item LICENSE, sentinel\icon.ico, packaging\offline.iss, packaging\offline.txt, packaging\destination.iss, packaging\windows-py314.*, packaging\notices\*-3 $root.FullName
+New-Item -ItemType Directory "$root\stage"
+'test only' | Set-Content "$root\stage\marker.txt"
+& 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe' /Q "$root\offline.iss"
+if ($LASTEXITCODE) { throw 'Wizard compilation failed' }
+$folder = "$root\Selected folder"
+Start-Process "$root\ready\Siftwarden-Setup.exe" -ArgumentList '/SP- /NORESTART'
+$desktop = [Windows.Automation.AutomationElement]::RootElement
+$any = [Windows.Automation.Condition]::TrueCondition
+$children = [Windows.Automation.TreeScope]::Children
+$descendants = [Windows.Automation.TreeScope]::Descendants
+function Invoke-WizardButton($button) {
+    $button.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+}
+$selected = $false
+for ($i=0; $i -lt 30; $i++) {
+    Start-Sleep 1
+    $wizard = $desktop.FindAll($children,$any) | Where-Object {
+        $_.Current.ClassName -eq 'TWizardForm' -and $_.Current.Name -like '*Siftwarden*'
+    } | Select-Object -First 1
+    if (!$wizard) { continue }
+    $controls = $wizard.FindAll($descendants,$any) | Where-Object {
+        !$_.Current.IsOffscreen -and $_.Current.ClassName -match 'Button|Edit'
+    }
+    if ($i -lt 8) { $controls | ForEach-Object { "$($_.Current.ClassName) $($_.Current.Name)" } }
+    $accept = $controls | Where-Object { $_.Current.Name -like 'I accept*' } | Select-Object -First 1
+    if ($accept) {
+        $accept.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select()
+    }
+    $browse = $controls | Where-Object { $_.Current.Name -like 'Browse*' }
+    if ($browse) {
+        $edit = $controls | Where-Object { $_.Current.ClassName -like '*Edit' } | Select-Object -First 1
+        $value = $edit.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern)
+        if (!$value.Current.Value.EndsWith('\Programs\Siftwarden-Offline')) { throw 'Wrong initial folder' }
+        $value.SetValue($folder)
+        if ($value.Current.Value -ne $folder) { throw 'Folder change failed' }
+        $selected = $true
+    }
+    $install = $controls | Where-Object { $_.Current.Name -eq 'Install' }
+    if ($install) {
+        if (!$selected) { throw 'Destination page skipped' }
+        Invoke-WizardButton $install
+        for ($wait=0; $wait -lt 20; $wait++) {
+            Start-Sleep 1
+            if (Test-Path "$folder\marker.txt") {
+                Write-Output 'Visible destination page, Browse and selected folder verified'
+                exit 0
+            }
+        }
+        throw 'Selected folder did not receive fixture'
+    }
+    $next = $controls | Where-Object { $_.Current.Name -like 'Next*' }
+    if ($next -and $next.Current.IsEnabled) { Invoke-WizardButton $next }
+}
+throw 'Wizard did not reach the destination check'

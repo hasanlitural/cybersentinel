@@ -1,0 +1,18 @@
+name: Exercise the offline destination page
+on:
+  workflow_dispatch:
+  push:
+    branches: [review-dir-b8]
+permissions:
+  contents: read
+jobs:
+  wizard:
+    runs-on: windows-2025
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Exercise the original wizard with a disposable marker payload
+        shell: powershell
+        run: ./packaging/test-wizard.ps1
