@@ -22,10 +22,10 @@ or [contribute a regression test](CONTRIBUTING.md#pick-a-first-contribution).
 ## Install and launch
 
 **Upgrading from CyberSentinel?** [Back up your workspaces first](docs/storage.md#upgrading-to-siftwarden).
-The repository stays at [hasanlitural/cybersentinel](https://github.com/hasanlitural/cybersentinel).
+The repository is now at [hasanlitural/siftwarden](https://github.com/hasanlitural/siftwarden).
 Earlier beta downloads retain their original names.
 
-For a first investigation, [download the synthetic log](https://raw.githubusercontent.com/hasanlitural/cybersentinel/main/docs/demo.log.sample) and follow the [walkthrough](#investigate-a-sign-in). The unsigned standalone packages are under review. The source installation below is publicly available. For Python-free exercises, compare the [raw log](docs/demo.log.sample) with the [example report](docs/example.html).
+For a first investigation, [download the synthetic log](https://raw.githubusercontent.com/hasanlitural/siftwarden/main/docs/demo.log.sample) and follow the [walkthrough](#investigate-a-sign-in). The unsigned standalone packages are under review. The source installation below is publicly available. For Python-free exercises, compare the [raw log](docs/demo.log.sample) with the [example report](docs/example.html).
 
 [Contributor tasks](CONTRIBUTING.md#pick-a-first-contribution) · [Security policy](SECURITY.md) · [Project status](PROGRESS.md)
 
@@ -36,7 +36,7 @@ Use an unsigned review build only after confirming its provenance and SHA-256 di
 - **Linux x86-64** — Extract the Linux tarball into a private folder and run `./Siftwarden/Siftwarden`. Keep the adjacent libraries and notices. A graphical desktop with Qt platform dependencies is required. Remove the extracted directory to uninstall.
 - **From this checkout** — Use Python 3.11 or 3.12 with a dedicated virtual environment. Build `siftwarden-desktop` from this repository. We have not published it to PyPI.
 
-[Download the current source](https://github.com/hasanlitural/cybersentinel/archive/refs/heads/main.zip)
+[Download the current source](https://github.com/hasanlitural/siftwarden/archive/refs/heads/main.zip)
 or clone the repository. Extract the archive first. Open a terminal in the
 folder containing pyproject.toml. The package version is `1.0.0b7`. Record the commit when reporting issues.
 
@@ -95,7 +95,7 @@ Original Siftwarden code is [MIT licensed](LICENSE), copyright 2026 Tural Hasanl
 
 ## Historical Beta 3 verification
 
-[Candidate 5d8b970](https://github.com/hasanlitural/cybersentinel/actions/runs/50628889379)
+[Candidate 5d8b970](https://github.com/hasanlitural/siftwarden/actions/runs/50628889379)
 uses a Windows build with CPython 3.14.11, Qt 6.12.1, SQLite 3.55.0
 and OpenSSL 3.5.10. Settings shows the versions loaded by your installation.
 For an authorized review copy, follow the [private test procedure](docs/windows-test.md)
